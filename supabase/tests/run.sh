@@ -838,6 +838,13 @@ echo "$OUT87"
 OUT="$OUT
 $OUT87"
 
+# ‏88: עריכת לקוח בפרט של משימה מורידה מאישור את המשימה בלבד (0245). אירוע ב-current_date + 1150;
+# מהלו״ז ומטופס האירוע, ערך זהה, עריכת משרד, ושינוי ברמת האירוע.
+OUT88=$($PSQL -d vl -f "$HERE/88_a_task_edit_unapproves_the_task.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT88"
+OUT="$OUT
+$OUT88"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"
