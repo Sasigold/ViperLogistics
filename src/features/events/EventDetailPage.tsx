@@ -22,6 +22,7 @@ import {
   STROKE,
   Trash2,
   Users,
+  XCircle,
 } from '../../components/ui/icons'
 import {
   Badge,
@@ -75,6 +76,9 @@ import { sumAddons, useEventPriceAddons } from '../pricing/addonQueries'
 import { useEventSignatures } from './signatureQueries'
 import { useEventViperflowTaskLinks } from '../tasks/viperflowTaskLinkQueries'
 import { ViperflowTaskLinkButton } from '../tasks/ViperflowTaskLinkButton'
+import { TaskApprovalControl } from './TaskApprovalControl'
+import { approvalProgress, stateOf, type ApprovalChoice } from './taskApproval'
+import { useEventTaskApprovals, useSetEventApproval, useSetTaskApproval } from './taskApprovalQueries'
 import type { EventPriceAddon, EventRow, PerformedBy, WorkBoardRow } from '../../types/domain'
 
 type TaskTab = 'all' | 'setup' | 'teardown' | 'other'
@@ -321,19 +325,72 @@ export default function EventDetailPage() {
    * ולכן המתג כאן אינו השער אלא רק הדלת: מי שאינו אדמין פשוט לא רואה אותו.
    */
   const isAdmin = !!me?.profile.is_admin
-  const approve = useMutation({
-    mutationFn: async (on: boolean) => {
-      const { error } = await supabase.rpc('set_event_approved', { p_event_id: id, p_on: on })
-      if (error) throw error
-    },
-    onSuccess: (_d, on) => {
-      toast.success(on ? 'האירוע אושר לביצוע' : 'האישור בוטל')
-      void qc.invalidateQueries({ queryKey: ['events'] })
-      void qc.invalidateQueries({ queryKey: ['calendar'] })
-      void qc.invalidateQueries({ queryKey: ['event_activity', id] })
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
+  /**
+   * ‏0244: האישור הוא פר משימה, והכפתור למעלה חל על כל משימות וייפר באירוע.
+   * ‏`events.approved_at` = כולן מאושרות; השרת שומר אותו כך. "לא מאושר"
+   * מעביר את המשימה לביצוע ארקו — רק אצל לקוח שמבצע בעצמו (`performed_by_enabled`).
+   */
+  const { data: approvals = [] } = useEventTaskApprovals(id)
+  const approvalOf = useMemo(() => new Map(approvals.map((a) => [a.id, a.approval])), [approvals])
+  const progress = approvalProgress(approvals)
+  const showTaskApproval = performedByEnabled && (isAdmin || isCustomerUser)
+  const setTaskApproval = useSetTaskApproval(id)
+  const setEventApproval = useSetEventApproval(id)
+  const approvalBusy = setTaskApproval.isPending || setEventApproval.isPending
+
+  const changeTaskApproval = async (taskId: string, choice: ApprovalChoice) => {
+    if (
+      choice === 'declined' &&
+      !(await confirm(
+        'המשימה תעבור לביצוע ארקו: המחיר יתאפס, השיבוצים של וייפר יוסרו והיא תיעלם מהלו״ז. ' +
+          'ארקו יקבלו התראה ויוכלו להחזיר אותה אליכם.',
+        { title: 'לא מאושר לביצוע', confirmLabel: 'לא מאשר', tone: 'danger' },
+      ))
+    )
+      return
+    // המשימה האחרונה של וייפר שלא אושרה — האירוע כולו יוצא מהראייה שלנו.
+    const lastViperTask = choice === 'declined' && progress.total <= 1
+    setTaskApproval.mutate(
+      { taskId, state: stateOf(choice) },
+      {
+        onSuccess: () => {
+          toast.success(
+            choice === 'declined'
+              ? 'המשימה לא אושרה ועברה לארקו'
+              : choice === 'approved'
+                ? 'המשימה אושרה לביצוע'
+                : 'המשימה חזרה להמתין לאישור',
+          )
+          if (lastViperTask) navigate('/events')
+        },
+        onError: (e) => toast.error(errorMessage(e)),
+      },
+    )
+  }
+
+  const approveEvent = (on: boolean) =>
+    setEventApproval.mutate(on ? 'approved' : null, {
+      onSuccess: () => toast.success(on ? 'האירוע אושר לביצוע' : 'האישור בוטל'),
+      onError: (e) => toast.error(errorMessage(e)),
+    })
+
+  const declineEvent = async () => {
+    if (
+      !(await confirm(
+        'כל משימות וייפר באירוע יעברו לביצוע ארקו, והאירוע ייעלם לכם מהלו״ז ומלוח השנה. ' +
+          'ארקו יקבלו התראה ויוכלו להחזיר משימות אליכם.',
+        { title: 'האירוע לא מאושר לביצוע', confirmLabel: 'לא מאשר', tone: 'danger' },
+      ))
+    )
+      return
+    setEventApproval.mutate('declined', {
+      onSuccess: () => {
+        toast.success('האירוע לא אושר והועבר לארקו')
+        navigate('/events')
+      },
+      onError: (e) => toast.error(errorMessage(e)),
+    })
+  }
 
   /**
    * עצירת הסנכרון מ-ViperFlow לאירוע הזה (0204). אותו מפתח שמנהל את החיבור
@@ -509,6 +566,28 @@ export default function EventDetailPage() {
             },
           ] as Column<WorkBoardRow>[])
         : []),
+      ...(showTaskApproval
+        ? ([
+            {
+              key: 'approval',
+              header: 'אישור לביצוע',
+              width: 150,
+              sortValue: (t) => approvalOf.get(t.id) ?? '',
+              render: (t) => (
+                <span onClick={(e) => e.stopPropagation()}>
+                  <TaskApprovalControl
+                    approval={approvalOf.get(t.id)}
+                    performedBy={t.performed_by}
+                    editable={isAdmin}
+                    canDecline={performedByEnabled}
+                    disabled={approvalBusy}
+                    onChange={(c) => void changeTaskApproval(t.id, c)}
+                  />
+                </span>
+              ),
+            },
+          ] as Column<WorkBoardRow>[])
+        : []),
       ...(pricing
         ? ([
             {
@@ -532,7 +611,9 @@ export default function EventDetailPage() {
           ] as Column<WorkBoardRow>[])
         : []),
     ],
-    [pricing, travelGap, showStaffing, crewShows, performedByEnabled, canSetPerformedBy, setPerformedBy],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- changeTaskApproval נבנה בכל רינדור; מה שהוא קורא נמצא ברשימה
+    [pricing, travelGap, showStaffing, crewShows, performedByEnabled, canSetPerformedBy, setPerformedBy,
+     showTaskApproval, approvalOf, isAdmin, approvalBusy, progress.total],
   )
 
   if (isLoading || !data) {
@@ -753,6 +834,13 @@ export default function EventDetailPage() {
                 מאושר לביצוע
               </Badge>
             )}
+            {/* ‏0244: אושר בחלקו — כמה ממשימות וייפר כבר מאושרות. */}
+            {!event.approved_at && progress.approved > 0 && (
+              <Badge tone="neutral">
+                <Check size={ICON.xs} strokeWidth={STROKE} />
+                {`אושרו ${progress.approved} מתוך ${progress.total}`}
+              </Badge>
+            )}
           </span>
         }
         subtitle={
@@ -843,11 +931,25 @@ export default function EventDetailPage() {
               <Button
                 size="sm"
                 variant={event.approved_at ? 'ghost' : 'primary'}
-                loading={approve.isPending}
-                onClick={() => approve.mutate(!event.approved_at)}
+                loading={setEventApproval.isPending && setEventApproval.variables !== 'declined'}
+                disabled={approvalBusy}
+                onClick={() => approveEvent(!event.approved_at)}
               >
                 <Check size={ICON.sm} strokeWidth={STROKE} />
                 {event.approved_at ? 'ביטול אישור לביצוע' : 'אישור לביצוע'}
+              </Button>
+            )}
+            {/* ‏0244: לא מאושר — כל משימות וייפר עוברות לארקו. רק אצל לקוח שמבצע בעצמו. */}
+            {isAdmin && performedByEnabled && progress.total > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                loading={setEventApproval.isPending && setEventApproval.variables === 'declined'}
+                disabled={approvalBusy}
+                onClick={() => void declineEvent()}
+              >
+                <XCircle size={ICON.sm} strokeWidth={STROKE} />
+                לא מאושר לביצוע
               </Button>
             )}
             {has(PERM.EVENTS_EDIT) && (
@@ -1272,6 +1374,24 @@ export default function EventDetailPage() {
                                   <option value="viper">וייפר</option>
                                   <option value="arko">ארקו</option>
                                 </Select>
+                              </div>
+                            )}
+
+                            {/* אישור לביצוע (0244) — בורר למנהל, תג לארקו */}
+                            {showTaskApproval && (
+                              <div
+                                className="flex items-center gap-2"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {isAdmin && <span className="type-caption text-ink-tertiary">אישור</span>}
+                                <TaskApprovalControl
+                                  approval={approvalOf.get(t.id)}
+                                  performedBy={t.performed_by}
+                                  editable={isAdmin}
+                                  canDecline={performedByEnabled}
+                                  disabled={approvalBusy}
+                                  onChange={(c) => void changeTaskApproval(t.id, c)}
+                                />
                               </div>
                             )}
 

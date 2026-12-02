@@ -1226,6 +1226,12 @@ export interface WorkBoardRow {
 export type PerformedBy = 'viper' | 'arko'
 
 /**
+ * אישור משימה לביצוע (0244). null = ממתין; `declined` = וייפר לא אישרה,
+ * והמשימה עברה לביצוע ארקו (`performed_by = 'arko'`).
+ */
+export type TaskApproval = 'approved' | 'declined' | null
+
+/**
  * מה שדרוש כדי לשאול "האם המשימה הזו היא שלי לבצע" (0179).
  *
  * שתי עמודות ולא שורה שלמה, כדי שאותה שאלה תישאל מכל מקום שבו יושבת
