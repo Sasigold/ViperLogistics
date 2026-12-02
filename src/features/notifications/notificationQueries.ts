@@ -66,6 +66,8 @@ export const SCOPE_KINDS: { key: NotificationScopeKind; label: string }[] = [
 const SCOPE_MAP: Record<string, NotificationScopeKind[]> = {
   event_created: ['customer'],
   event_approved: ['customer'],
+  /* ‏0244: "וייפר לא אישרה" נבדק מול תחולת הלקוח, כמו "האירוע אושר". */
+  execution_declined: ['customer'],
   event_updated: ['customer'],
   event_cancelled: ['customer'],
   spec_uploaded: ['customer'],

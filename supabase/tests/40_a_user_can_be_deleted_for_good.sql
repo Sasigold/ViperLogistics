@@ -59,6 +59,18 @@ select '61000000-0000-0000-0000-000000040001', '30000000-0000-0000-0000-00000000
        '20000000-0000-0000-0000-0000000040a3'
   from task_types tt where tt.code = 'setup' limit 1;
 
+-- ‏0244: אירוע מאושר = כל משימות וייפר שלו מאושרות, ומשימה חדשה מורידה את
+-- האישור. המשימות (כולל שתי ברירות המחדל) מאושרות כאן, והאירוע אחריהן.
+begin;
+select app.system_write(true);
+select app.approval_sync_flag(true);
+update tasks set approval = 'approved', approval_at = now(),
+                 approval_by = '20000000-0000-0000-0000-0000000040a3'
+ where event_id = '30000000-0000-0000-0000-00000000040a';
+update events set approved_at = now(), approved_by = '20000000-0000-0000-0000-0000000040a3'
+ where id = '30000000-0000-0000-0000-00000000040a';
+commit;
+
 insert into receipts (id, customer_id, amount, received_at, created_by) values
   ('62000000-0000-0000-0000-000000040001', '10000000-0000-0000-0000-00000000040a',
    1000, current_date + 570, '20000000-0000-0000-0000-0000000040a3');
