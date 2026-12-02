@@ -73,6 +73,8 @@ import { crewPeople, crewSize } from '../tasks/crew'
 import { useCrewVisibility } from '../tasks/crewVisibility'
 import { sumAddons, useEventPriceAddons } from '../pricing/addonQueries'
 import { useEventSignatures } from './signatureQueries'
+import { useEventViperflowTaskLinks } from '../tasks/viperflowTaskLinkQueries'
+import { ViperflowTaskLinkButton } from '../tasks/ViperflowTaskLinkButton'
 import type { EventPriceAddon, EventRow, PerformedBy, WorkBoardRow } from '../../types/domain'
 
 type TaskTab = 'all' | 'setup' | 'teardown' | 'other'
@@ -172,6 +174,11 @@ export default function EventDetailPage() {
     isSetupLead ||
     me?.profile.user_kind === 'customer_user'
   const { data: signatures = [] } = useEventSignatures(id ?? '', !!id && signAudience)
+
+  /* ‏0243: באירוע מ-ViperFlow ראש הצוות מבצע את ההקמה והפירוק — כולל חתימת
+     הלקוח — בדף הביצוע של ViperFlow. RLS מחזירה רק את הקישורים שמותר לקורא
+     לראות (ראש הצוות של המשימה, או `events.viperflow_task_link`). */
+  const { data: taskLinks = [] } = useEventViperflowTaskLinks(id, !!id && !!viperflowLink)
 
   usePageTitle(data?.event.end_client_name ?? null)
 
@@ -581,8 +588,15 @@ export default function EventDetailPage() {
      לעובד מן השורה ולא לרכז אקראי. `has()` מחזיר true לאדמין על כל מפתח. */
   const isEventCustomerUser =
     me?.profile.user_kind === 'customer_user' && me?.profile.customer_id === event.customer_id
-  const canCaptureSignature = has(PERM.EVENTS_SIGN_CAPTURE) || isSetupLead || isEventCustomerUser
-  const canViewSignature = canCaptureSignature || has(PERM.EVENTS_SIGN_VIEW)
+  /* ‏0243: באירוע שמגיע מ-ViperFlow אין החתמה כאן — היא בדף הביצוע של ViperFlow
+     (השרת חוסם גם הוא, `event_signatures_insert`). חתימה שכבר נקלטה נשארת
+     גלויה, ולכן הכפתור נשאר רק כשיש מה לראות. */
+  const fromViperflow = !!viperflowLink
+  const signAllowed = has(PERM.EVENTS_SIGN_CAPTURE) || isSetupLead || isEventCustomerUser
+  const canCaptureSignature = !fromViperflow && signAllowed
+  const canViewSignature = fromViperflow
+    ? signatures.length > 0 && (signAllowed || has(PERM.EVENTS_SIGN_VIEW))
+    : canCaptureSignature || has(PERM.EVENTS_SIGN_VIEW)
 
   const remove = async () => {
     if (
@@ -814,6 +828,9 @@ export default function EventDetailPage() {
                 הצעת מחיר
               </Button>
             )}
+            {taskLinks.map((l) => (
+              <ViperflowTaskLinkButton key={l.task_id} link={l} />
+            ))}
             {canViewSignature && (
               <Button size="sm" onClick={() => setSignOpen(true)}>
                 <PencilLine size={ICON.sm} strokeWidth={STROKE} />

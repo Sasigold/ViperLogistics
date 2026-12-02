@@ -40,6 +40,8 @@ import { navLinks } from '../../lib/navLinks'
 const NAV_BTN =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 type-button text-ink shadow-xs transition-colors hover:bg-hover active:scale-[.98]'
 import { useShiftTasks } from './attendanceQueries'
+import { useTaskViperflowLink } from '../tasks/viperflowTaskLinkQueries'
+import { ViperflowTaskLinkButton } from '../tasks/ViperflowTaskLinkButton'
 import {
   ASSIGNMENT_ROLE_LABELS,
   WORK_SITE_LABELS,
@@ -469,6 +471,12 @@ function TaskDetails({
   const has = useAuth((s) => s.has)
   const canOpenEvent = !!t.event_id && has(PERM.EVENTS_VIEW)
   const nav = navLinks(t)
+  /* ‏0243: הקמה/פירוק של אירוע מ-ViperFlow — ראש הצוות מבצע אותם בדף של
+     ViperFlow. RLS מחזירה את הקישור רק לו (ולמשרד עם המפתח). */
+  const { data: taskLink = null } = useTaskViperflowLink(
+    t.task_id,
+    t.task_type_code === 'setup' || t.task_type_code === 'teardown',
+  )
 
   const rows: [string, React.ReactNode][] = [
     ['לקוח במערכת', t.customer_name],
@@ -534,6 +542,8 @@ function TaskDetails({
           </Badge>
         )}
       </div>
+
+      {taskLink && <ViperflowTaskLinkButton link={taskLink} size="lg" />}
 
       {/* ניווט לאתר האירוע — הדבר הראשון שעובד בדרך לאירוע מחפש. גם למי
           שמתחיל במחסן: משם הצוות נוסע לאותו אתר. */}

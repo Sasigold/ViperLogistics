@@ -136,6 +136,7 @@ export const PERM = {
      המפתחות האלה — הם פותחים את החתימה גם לרכז משרדי שהוענק לו במפורש. */
   EVENTS_SIGN_VIEW: 'events.sign_view',
   EVENTS_SIGN_CAPTURE: 'events.sign_capture',
+  EVENTS_VIPERFLOW_TASK_LINK: 'events.viperflow_task_link',
   /* הצעת מחיר ללקוח הקצה (0170). שניהם `applies_to = staff` בלבד: המסמך
      יוצא בשם וייפר, ולקוח וקבלן אינם צד לו. הכפתור עצמו דורש בנוסף
      `pricing.view` — הצעה שנבנתה ממחירים ממוסכים אינה הצעה. */

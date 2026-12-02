@@ -990,6 +990,22 @@ export interface EventQuote {
  * החתמה חוזרת אינה דורסת אלא מוסיפה שורה, והאחרונה לפי `created_at` היא הפעילה.
  * זהות המחתים (`signed_by`) נכפית מהשרת.
  */
+/**
+ * הקישור לביצוע משימת ההקמה/הפירוק ב-ViperFlow (0243), כפי שה-webhook מסר
+ * אותו. RLS מחזירה שורה רק לראש הצוות של המשימה ולמי שמחזיק
+ * `events.viperflow_task_link`.
+ */
+export interface ViperflowTaskLink {
+  task_id: string
+  event_id: string
+  kind: 'setup' | 'teardown'
+  field_task_id: string | null
+  /** הסטטוס ב-ViperFlow: pending | in_progress | completed */
+  field_status: string | null
+  url: string
+  updated_at: string
+}
+
 export interface EventSignature {
   id: string
   event_id: string

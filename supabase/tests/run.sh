@@ -824,6 +824,13 @@ echo "$OUT85"
 OUT="$OUT
 $OUT85"
 
+# ‏86: ראש הצוות פותח את המשימה ב-ViperFlow (0243). אירוע ב-current_date + 1130;
+# קליטת הקישור, מי רואה אותו, ראש צוות בשלוש בריכות, וההחתמה שנסגרת.
+OUT86=$($PSQL -d vl -f "$HERE/86_the_team_lead_opens_the_viperflow_task.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT86"
+OUT="$OUT
+$OUT86"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"
