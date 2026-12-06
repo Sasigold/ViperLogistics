@@ -63,19 +63,24 @@ import { ContractorPanel, StaffingPanel } from '../tasks/taskPanels'
 import { crewLead, crewPeople } from '../tasks/crew'
 import { useCrewVisibility } from '../tasks/crewVisibility'
 import { CrewMarks } from '../tasks/crewMarks'
+import { BoardVehicleMark } from '../vehicles/BoardVehicleMark'
+import { isOnNow, vehiclesByDriver } from '../vehicles/fleetLocation'
+import { useFleetTargets } from '../vehicles/fleetQueries'
 import { RequirePermission } from '../auth/guards'
 import { PERM } from '../../lib/permissions'
 import { BOARD_FIELDS, SupplierPickupChip } from './boardFields'
 import type { BoardLookups } from './boardFields'
 import { COLOR_BY_OPTIONS, buildTones, byTaskTime, clusterDay, performerColor, performerLabel } from './grouping'
 import type { Cluster, ColorBy, GroupTone, SelfPerformer } from './grouping'
-import type { CustomerTruck, Truck, WorkBoardRow } from '../../types/domain'
+import type { CustomerTruck, FleetLocationTarget, Truck, WorkBoardRow } from '../../types/domain'
 import { errorMessage } from '../../lib/errors'
 
 /* ── geometry ─────────────────────────────────────────────────────────────
    The board is transposed: days run across, task fields run down. The field
    legend on the inline-start edge is sticky and never scrolls away.       */
 
+/** רשימה ריקה יציבה — ל-`vehiclesFor` כשאין רכב */
+const NO_VEHICLES: FleetLocationTarget[] = []
 const SPINE_W = 46
 /** שתי שורות: היום בשבוע (והחג, אם יש) מעל התאריך */
 const DAY_HEAD_H = 42
@@ -637,6 +642,26 @@ export default function WorkBoardPage() {
     }
   }, [trucks, customerTrucks])
 
+  /* ‏0246: הרכב ליד העובד — מהמסד שלנו, בלי לשאול את הצי. "עכשיו" מתקדם
+     כל דקה, כדי שמשימה שנגמרה תאבד את הסימן גם בלי רענון. */
+  const canSeeFleet = has(PERM.FLEET_LOCATION_VIEW)
+  const fleetTargets = useFleetTargets(canSeeFleet)
+  const byDriver = useMemo(() => vehiclesByDriver(fleetTargets.data), [fleetTargets.data])
+  const [nowTick, setNowTick] = useState(() => Date.now())
+  useEffect(() => {
+    if (byDriver.size === 0) return
+    const t = setInterval(() => setNowTick(Date.now()), 60_000)
+    return () => clearInterval(t)
+  }, [byDriver])
+  const vehiclesFor = useCallback(
+    (row: WorkBoardRow, profileId: string | null | undefined) => {
+      if (!profileId || byDriver.size === 0) return NO_VEHICLES
+      const list = byDriver.get(profileId)
+      return list && isOnNow(row, new Date(nowTick)) ? list : NO_VEHICLES
+    },
+    [byDriver, nowTick],
+  )
+
   const lookups = useMemo<BoardLookups>(
     () => ({
       statuses,
@@ -647,8 +672,9 @@ export default function WorkBoardPage() {
       canAssignOwnStaff,
       noteLines,
       openPanel,
+      vehiclesFor,
     }),
-    [statuses, trucks, trucksFor, methods, canAssignContractor, canAssignOwnStaff, noteLines, openPanel],
+    [statuses, trucks, trucksFor, methods, canAssignContractor, canAssignOwnStaff, noteLines, openPanel, vehiclesFor],
   )
 
   /** one height array drives both the legend and every task column, so the
@@ -1420,6 +1446,7 @@ export default function WorkBoardPage() {
               canOpenDelegation={canOpenDelegation}
               onToggleDay={toggleDay}
               selfPerformer={selfPerformer}
+              vehiclesFor={vehiclesFor}
             />
           ) : (
             <div
@@ -1679,7 +1706,10 @@ function MobileBoard({
   canOpenDelegation,
   onToggleDay,
   selfPerformer,
+  vehiclesFor,
 }: {
+  /** הרכב ליד העובד (0246) — ראו `BoardLookups.vehiclesFor` */
+  vehiclesFor: BoardLookups['vehiclesFor']
   /** הלקוח הקורא, כשהוא מבצע בעצמו — ל-`performerLabel` */
   selfPerformer: SelfPerformer
   /** so "go to today" can find a day's section without a global id */
@@ -1805,6 +1835,7 @@ function MobileBoard({
                           onPanel={onPanel}
                           canOpenStaffing={canOpenStaffing}
                           canOpenDelegation={canOpenDelegation}
+                          vehiclesFor={vehiclesFor}
                         />
                       </li>
                     ))}
@@ -1827,8 +1858,10 @@ const MobileTaskCard = memo(function MobileTaskCard({
   onPanel,
   canOpenStaffing,
   canOpenDelegation,
+  vehiclesFor,
 }: {
   row: WorkBoardRow
+  vehiclesFor: BoardLookups['vehiclesFor']
   performer: string | null
   /** הגוון של מי שמבצע, ללקוח שמבצע בעצמו — על הפס, כמו בכותרת בלו״ז */
   performerFill: string | null
@@ -1916,6 +1949,7 @@ const MobileTaskCard = memo(function MobileTaskCard({
                     className="inline-flex items-center gap-0.5 rounded bg-subtle px-1 type-caption text-ink-secondary"
                   >
                     <CrewMarks person={p} lead={p === lead} />
+                    <BoardVehicleMark vehicles={vehiclesFor(row, p.profileId)} person={p.name} />
                     {p.name}
                   </span>
                 ))

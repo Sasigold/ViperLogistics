@@ -8,6 +8,7 @@ import {
   Fuel,
   ICON,
   KeyRound,
+  MapPin,
   STROKE,
   Shield,
   Trash2,
@@ -53,6 +54,8 @@ import { useCreateTruckForVehicle, useLinkTruck, useVehicle } from './vehicleQue
 import { VehicleDocumentsTab } from './VehicleDocumentsTab'
 import { VehicleDriversTab } from './VehicleDriversTab'
 import { VehicleFuelCardTab } from './VehicleFuelCardTab'
+import { VehicleLocationTab } from './VehicleLocationTab'
+import { FleetLinkCard } from './FleetLinkCard'
 import {
   INSURANCE_COVERAGE_LABELS,
   LICENSE_CLASSES,
@@ -71,6 +74,8 @@ const TABS = [
   { key: 'documents', label: 'מסמכים', icon: <FileText size={ICON.sm} />, perm: PERM.FLEET_DOCS_VIEW },
   { key: 'drivers', label: 'נהגים', icon: <User size={ICON.sm} />, perm: PERM.FLEET_VIEW },
   { key: 'fuel', label: 'כרטיס דלק', icon: <Fuel size={ICON.sm} />, perm: PERM.FLEET_VIEW_FUEL_CARD },
+  /* ‏0246: מיקום מוייפר פליט — רק לרכב מקושר, ורק למי שמחזיק את המפתח. */
+  { key: 'location', label: 'מיקום', icon: <MapPin size={ICON.sm} />, perm: PERM.FLEET_LOCATION_VIEW },
 ] as const
 
 type TabKey = (typeof TABS)[number]['key']
@@ -78,7 +83,8 @@ type TabKey = (typeof TABS)[number]['key']
 export default function VehicleDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { has } = useAuth()
-  const visibleTabs = TABS.filter((t) => has(t.perm))
+  const { data: vehicle, isLoading, error, refetch } = useVehicle(id)
+  const visibleTabs = TABS.filter((t) => has(t.perm) && (t.key !== 'location' || vehicle?.fleet_device_id != null))
 
   /* הלשונית יושבת ב-query string ולא רק ב-state: הקישור שבפעמון מצביע על
      /vehicles/:id, וההתראה היא על מסמך — כך אפשר לשלוח ישר לטאב הנכון. */
@@ -91,7 +97,6 @@ export default function VehicleDetailPage() {
     return q
   }, { replace: true })
 
-  const { data: vehicle, isLoading, error, refetch } = useVehicle(id)
   usePageTitle(vehicle ? `${vehicle.name} · ${formatPlate(vehicle.plate_number)}` : null)
 
   if (isLoading || !vehicle) {
@@ -140,6 +145,7 @@ export default function VehicleDetailPage() {
         {tab === 'documents' && <VehicleDocumentsTab vehicle={vehicle} />}
         {tab === 'drivers' && <VehicleDriversTab vehicle={vehicle} />}
         {tab === 'fuel' && <VehicleFuelCardTab vehicle={vehicle} />}
+        {tab === 'location' && <VehicleLocationTab vehicle={vehicle} />}
       </div>
     </RequirePermission>
   )
@@ -268,6 +274,8 @@ function DetailsTab({ vehicle }: { vehicle: Vehicle }) {
           </Field>
         </CardBody>
       </Card>
+
+      <FleetLinkCard vehicle={vehicle} canEdit={canEdit} />
 
       <Card>
         <CardHeader

@@ -92,6 +92,8 @@ export {
   TrendingUp,
   TrendingDown,
   // domain
+  BellRing,
+  Car,
   MapPin,
   Navigation,
   Phone,

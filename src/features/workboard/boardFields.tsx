@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import { Checkbox, Popover, StatusPill, Tooltip, cx } from '../../components/ui'
 import { fmtDate, fmtHours, fmtTime, warehouseStartDate, warehouseStartsPreviousDay } from '../../lib/dates'
 import { shortAddress } from '../../lib/address'
-import type { ExecutionMethod, Status, Truck, WorkBoardRow } from '../../types/domain'
+import type { ExecutionMethod, FleetLocationTarget, Status, Truck, WorkBoardRow } from '../../types/domain'
 import { PERM } from '../../lib/permissions'
 import { statusOptions } from './statusOptions'
 import { crewLead, crewPeople } from '../tasks/crew'
 import { CrewMarks } from '../tasks/crewMarks'
+import { BoardVehicleMark } from '../vehicles/BoardVehicleMark'
 
 export interface BoardLookups {
   statuses: Status[]
@@ -59,6 +60,11 @@ export interface BoardLookups {
    * הוא מה שמחבר בין הגובה שנקבע שם לבין הקיטום שנעשה כאן.
    */
   noteLines: number
+  /**
+   * הרכבים המקושרים לוייפר פליט של איש צוות, במשימה הזו (0246): רשימה ריקה
+   * כשאין, כשהמשימה אינה של עכשיו (היום, עד סופה), או בלי `fleet.location_view`.
+   */
+  vehiclesFor: (row: WorkBoardRow, profileId: string | null | undefined) => FleetLocationTarget[]
 }
 
 export interface CellContext {
@@ -715,6 +721,7 @@ function TeamLeadCell({ row, canEdit, lookups }: CellContext) {
         lead ? (
           <span className="flex items-center justify-center gap-0.5 overflow-hidden">
             <CrewMarks person={lead} />
+            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, lead.profileId)} person={lead.name} />
             {/* המשאית שלו נאמרת כמו של כל נהג אחר — בשם, אחרי נקודה */}
             <Clip>{lead.truck ? `${lead.name} · ${lead.truck}` : lead.name}</Clip>
           </span>
@@ -766,6 +773,7 @@ function TeamCell({ row, canEdit, can, lookups }: CellContext) {
             style={{ height: 'var(--vl-board-line, 1rem)' }}
           >
             <CrewMarks person={p} />
+            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, p.profileId)} person={p.name} />
             <Clip tight>{p.truck ? `${p.name} · ${p.truck}` : p.name}</Clip>
           </span>
         ))}

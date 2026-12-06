@@ -68,8 +68,9 @@ insert into trucks (id, name, plate_number) values
 select t_eq('מודול fleet נרשם',
   (select count(*)::int from permission_modules where key = 'fleet'), 1);
 
-select t_eq('עשרת המפתחות נרשמו',
-  (select count(*)::int from permission_registry where module = 'fleet' and is_active), 10);
+-- ‏0246 הוסיפה את `fleet.location_view` (מיקום מוייפר פליט) — 11.
+select t_eq('אחד-עשר המפתחות נרשמו',
+  (select count(*)::int from permission_registry where module = 'fleet' and is_active), 11);
 
 /* זו ההחלטה של 0089 §1, והבדיקה קיימת כדי שלא תבוטל בשקט: `fleet.view` הוא
    מפתח שורש. אילו היה יורש מ-`settings.trucks`, כל רכז שמתקן שם של משאית היה

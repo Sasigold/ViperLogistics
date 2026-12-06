@@ -16,6 +16,7 @@ import {
   STROKE,
   Shield,
   Trash2,
+  Car,
   Truck,
   Zap,
 } from '../../components/ui/icons'
@@ -54,6 +55,7 @@ import { FinanceSettingsTab } from './FinanceSettingsTab'
 import { CompanyTab } from './CompanyTab'
 import { NotificationsAdminTab } from '../notifications/NotificationsAdminTab'
 import { NiBracketsTab } from '../payslips/NiBracketsTab'
+import { FleetDepartureTab } from '../vehicles/FleetDepartureTab'
 import { errorMessage } from '../../lib/errors'
 
 /**
@@ -73,6 +75,7 @@ const TABS = [
   { key: 'statuses', label: 'סטטוסים', icon: <Zap size={ICON.sm} />, perm: PERM.SETTINGS_STATUSES },
   { key: 'trucks', label: 'משאיות', icon: <Truck size={ICON.sm} />, perm: PERM.SETTINGS_TRUCKS },
   { key: 'doc_kinds', label: 'סוגי מסמכי רכב', icon: <FileText size={ICON.sm} />, perm: PERM.FLEET_SETTINGS },
+  { key: 'fleet_departure', label: 'התראת יציאה', icon: <Car size={ICON.sm} />, perm: PERM.FLEET_SETTINGS },
   {
     key: 'zones',
     label: 'אזורי נסיעה',
@@ -108,6 +111,7 @@ export default function SettingsPage() {
         {active === 'statuses' && <StatusesTab />}
         {active === 'trucks' && <TrucksTab />}
         {active === 'doc_kinds' && <VehicleDocKindsTab />}
+        {active === 'fleet_departure' && <FleetDepartureTab />}
         {/* customerId=null — האזורים שחלים על כל הלקוחות שאין להם אזור משלהם */}
         {active === 'zones' && <PricingZonesEditor customerId={null} />}
         {active === 'finance' && <FinanceSettingsTab />}

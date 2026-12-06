@@ -33,6 +33,8 @@ export interface CrewPerson {
   /** המשאית שלו, כשידועה. */
   truck: string | null
   site: WorkSite
+  /** הפרופיל, לאיש צוות פנימי בלבד — לרכב שמוצמד אליו (0246). */
+  profileId?: string | null
 }
 
 export interface CrewLead extends CrewPerson {
@@ -66,6 +68,7 @@ export function crewLead(row: WorkBoardRow): CrewLead | null {
     drives: row.team_lead_drives ?? (!!driving || !!ofContractor?.drives),
     truck: row.team_lead_truck_name ?? driving?.truck_name ?? ofCustomer?.truck_name ?? null,
     site: site(row.team_lead_work_site ?? driving?.work_site ?? ofContractor?.work_site ?? ofCustomer?.work_site),
+    profileId: source === 'staff' ? row.team_lead_id : null,
   }
 }
 
@@ -81,7 +84,7 @@ export function crewPeople(row: WorkBoardRow): CrewPerson[] {
   const add = (id: string, name: string, at: WorkSite) => {
     const found = staff.get(id)
     if (found) return found
-    const person: CrewPerson = { key: `s:${id}`, name, source: 'staff', drives: false, truck: null, site: at }
+    const person: CrewPerson = { key: `s:${id}`, name, source: 'staff', drives: false, truck: null, site: at, profileId: id }
     staff.set(id, person)
     return person
   }
