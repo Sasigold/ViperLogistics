@@ -119,3 +119,45 @@ export function isNotConfigured(error: unknown): boolean {
   const msg = error instanceof Error ? error.message : String(error ?? '')
   return /אינו מחובר|לא הוגדרו/.test(msg)
 }
+
+/* ── הרכב בלו״ז העבודה ───────────────────────────────────────────────────── */
+
+/** כמה שעות נחשבות משימה בלי משך, אחרי שעת ההתחלה. */
+export const BOARD_DEFAULT_HOURS = 4
+
+/**
+ * האם המשימה היא "המשמרת שהוא אמור להגיע אליה עכשיו": היום, ועוד לא נגמרה.
+ *
+ * הסוף = שעת ההתחלה המאוחרת מבין מחסן/שטח + משך המשימה (או 4 שעות כשאין
+ * משך). משימה של היום בלי שעה נחשבת פתוחה עד סוף היום. ימים אחרים — לא.
+ */
+export function isOnNow(
+  row: { task_date: string; onsite_start_time: string | null; warehouse_start_time: string | null; hours_count: number | null },
+  now: Date = new Date(),
+): boolean {
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  if (row.task_date !== today) return false
+  const minutes = (t: string | null) => {
+    const m = t ? /^(\d{1,2}):(\d{2})/.exec(t) : null
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null
+  }
+  const starts = [minutes(row.onsite_start_time), minutes(row.warehouse_start_time)].filter((v): v is number => v != null)
+  if (starts.length === 0) return true
+  const end = Math.max(...starts) + (row.hours_count && row.hours_count > 0 ? row.hours_count : BOARD_DEFAULT_HOURS) * 60
+  return end >= now.getHours() * 60 + now.getMinutes()
+}
+
+/** הרכבים המקושרים לפי הנהג הקבוע שלהם (פרופיל → רכבים). */
+export function vehiclesByDriver<T extends { current_driver_id: string | null; name: string }>(
+  targets: T[] | null | undefined,
+): Map<string, T[]> {
+  const out = new Map<string, T[]>()
+  for (const t of targets ?? []) {
+    if (!t.current_driver_id) continue
+    const list = out.get(t.current_driver_id) ?? []
+    list.push(t)
+    out.set(t.current_driver_id, list)
+  }
+  for (const list of out.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'he'))
+  return out
+}

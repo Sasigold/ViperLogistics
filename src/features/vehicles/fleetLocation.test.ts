@@ -5,10 +5,12 @@ import {
   fmtDurationSeconds,
   fmtKm,
   isNotConfigured,
+  isOnNow,
   isStale,
   liveState,
   tripPoints,
   tripsSummary,
+  vehiclesByDriver,
 } from './fleetLocation'
 import type { FleetPosition, FleetRoutePoint } from '../../types/domain'
 
@@ -103,4 +105,44 @@ it('recognises "not connected"', () => {
   expect(isNotConfigured(new Error('וייפר פליט אינו מחובר'))).toBe(true)
   expect(isNotConfigured(new Error('המיקומים עוד לא הוגדרו בשרת של וייפר פליט'))).toBe(true)
   expect(isNotConfigured(new Error('אחר'))).toBe(false)
+})
+
+describe('isOnNow', () => {
+  const at = (h: number, m = 0) => new Date(2026, 11, 6, h, m)
+  const row = (over: Partial<Parameters<typeof isOnNow>[0]> = {}) => ({
+    task_date: '2026-12-06',
+    onsite_start_time: '08:00:00',
+    warehouse_start_time: null,
+    hours_count: 5,
+    ...over,
+  })
+  it('only today', () => {
+    expect(isOnNow(row({ task_date: '2026-12-07' }), at(7))).toBe(false)
+    expect(isOnNow(row({ task_date: '2026-12-05' }), at(7))).toBe(false)
+  })
+  it('until the task ends', () => {
+    expect(isOnNow(row(), at(6))).toBe(true)
+    expect(isOnNow(row(), at(13))).toBe(true)
+    expect(isOnNow(row(), at(13, 1))).toBe(false)
+  })
+  it('the later start counts, and a task with no hours gets four', () => {
+    expect(isOnNow(row({ warehouse_start_time: '06:00', hours_count: null }), at(11, 59))).toBe(true)
+    expect(isOnNow(row({ warehouse_start_time: '06:00', hours_count: null }), at(12, 1))).toBe(false)
+  })
+  it('no time = open all day', () => {
+    expect(isOnNow(row({ onsite_start_time: null }), at(23, 30))).toBe(true)
+  })
+})
+
+describe('vehiclesByDriver', () => {
+  it('groups by driver and skips vehicles without one', () => {
+    const m = vehiclesByDriver([
+      { current_driver_id: 'a', name: 'ב' },
+      { current_driver_id: null, name: 'ג' },
+      { current_driver_id: 'a', name: 'א' },
+    ])
+    expect([...m.keys()]).toEqual(['a'])
+    expect(m.get('a')!.map((v) => v.name)).toEqual(['א', 'ב'])
+    expect(vehiclesByDriver(null).size).toBe(0)
+  })
 })

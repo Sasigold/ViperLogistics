@@ -7,7 +7,13 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { invokeFunction, supabase } from '../../lib/supabase'
-import type { FleetLinkableVehicle, FleetLiveVehicle, FleetRoute, FleetTrips } from '../../types/domain'
+import type {
+  FleetLinkableVehicle,
+  FleetLiveVehicle,
+  FleetLocationTarget,
+  FleetRoute,
+  FleetTrips,
+} from '../../types/domain'
 import { isNotConfigured } from './fleetLocation'
 
 const FN = 'fleet-locations'
@@ -25,6 +31,24 @@ export function useFleetVehicles(enabled: boolean) {
     retry: retryUnlessConfig,
     queryFn: async () =>
       (await invokeFunction<{ vehicles: FleetLinkableVehicle[] }>(FN, { action: 'fleet_vehicles' })).vehicles,
+  })
+}
+
+/**
+ * הרכבים המקושרים שמותר לי לראות, ומי הנהג הקבוע של כל אחד — מהמסד שלנו
+ * בלבד, בלי לשאול את וייפר פליט. הלו״ז מצייר מזה את סימן הרכב; המיקום עצמו
+ * נשאל רק כשלוחצים עליו, כדי שיומן הצפייה של הצי ירשום צפייה ולא רענון.
+ */
+export function useFleetTargets(enabled: boolean) {
+  return useQuery({
+    queryKey: ['vehicles', 'fleet', 'targets'],
+    enabled,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('fleet_location_targets')
+      if (error) throw error
+      return (data ?? []) as FleetLocationTarget[]
+    },
   })
 }
 

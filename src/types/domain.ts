@@ -548,6 +548,16 @@ export interface FleetLinkableVehicle {
   status: string | null
 }
 
+/** רכב מקושר שמותר לי לראות את מיקומו — `fleet_location_targets` (0246), מהמסד שלנו בלבד. */
+export interface FleetLocationTarget {
+  vehicle_id: string
+  fleet_device_id: number
+  name: string
+  plate_number: string
+  current_driver_id: string | null
+  current_driver_name: string | null
+}
+
 export interface FleetPosition {
   latitude: number
   longitude: number

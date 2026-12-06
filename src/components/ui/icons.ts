@@ -92,6 +92,7 @@ export {
   TrendingUp,
   TrendingDown,
   // domain
+  Car,
   MapPin,
   Navigation,
   Phone,
