@@ -529,8 +529,89 @@ export interface Vehicle {
   /** הוותק המינימלי בשנים מהוצאת הרישיון הראשון. */
   insurance_min_license_years: number | null
   insurance_notes: string | null
+  /** מזהה המכשיר ב-Traccar של וייפר פליט; null = לא מקושר לאיתור (0246). */
+  fleet_device_id: number | null
   /** אין `is_active` — `status` הוא התשובה היחידה על זמינות (0089 §2). */
   deleted_at: string | null
+}
+
+/* ===== מיקום מוייפר פליט (0246) — נקרא חי דרך `fleet-locations`, לא נשמר ===== */
+
+/** למה אין מיקום: מחוץ לשעות העבודה של הצי, או שהנהג במצב פרטי. */
+export type FleetHiddenReason = 'hours' | 'private'
+
+/** רכב בוייפר פליט שאפשר לקשר אליו (יש לו מכשיר). */
+export interface FleetLinkableVehicle {
+  traccar_device_id: number
+  name: string | null
+  plate_number: string | null
+  status: string | null
+}
+
+export interface FleetPosition {
+  latitude: number
+  longitude: number
+  speed_kmh: number | null
+  course: number | null
+  address: string | null
+  fix_time: string | null
+  ignition: boolean | null
+  motion: boolean | null
+}
+
+export interface FleetLiveVehicle {
+  vehicle_id: string
+  fleet_device_id: number
+  name: string
+  plate_number: string
+  current_driver_id: string | null
+  current_driver_name: string | null
+  /** online / offline / unknown — של המכשיר ב-Traccar */
+  status: string
+  last_update: string | null
+  hidden: FleetHiddenReason | null
+  position: FleetPosition | null
+}
+
+export interface FleetTrip {
+  start_time: string | null
+  end_time: string | null
+  distance_m: number | null
+  duration_s: number | null
+  max_speed_kmh: number | null
+  average_speed_kmh: number | null
+  start_address: string | null
+  end_address: string | null
+  start_latitude: number | null
+  start_longitude: number | null
+  end_latitude: number | null
+  end_longitude: number | null
+  /** נסיעה שנגעה בזמן מוסתר שומרת זמנים ומרחק ומאבדת את המקומות. */
+  hidden: FleetHiddenReason | null
+}
+
+export interface FleetRoutePoint {
+  latitude: number
+  longitude: number
+  speed_kmh: number | null
+  fix_time: string | null
+}
+
+export interface FleetRoute {
+  vehicle_id: string
+  from: string
+  to: string
+  points: FleetRoutePoint[]
+  /** נקודות שהוסתרו (פרטיות), והמרחק שלהן במטרים */
+  hidden_points: number
+  hidden_distance_m: number | null
+}
+
+export interface FleetTrips {
+  vehicle_id: string
+  from: string
+  to: string
+  trips: FleetTrip[]
 }
 
 export type VehicleInsuranceCoverage = 'comprehensive' | 'third_party' | 'mandatory_only'

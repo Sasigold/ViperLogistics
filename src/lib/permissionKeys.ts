@@ -173,6 +173,8 @@ export const PERM = {
   FLEET_VIEW_FUEL_CARD: 'fleet.view_fuel_card',
   FLEET_MANAGE_FUEL_CARD: 'fleet.manage_fuel_card',
   FLEET_SETTINGS: 'fleet.settings',
+  /** מיקום חי, נסיעות ומסלול מוייפר פליט (0246) — צוות בלבד, מסוכן. */
+  FLEET_LOCATION_VIEW: 'fleet.location_view',
   /* ‏0218: תלושי שכר. view_own פתוח לכל איש צוות — זה התלוש שלו; שני האחרים
      מסוכנים: manage רואה את התלושים של כולם, employer_cost את הסכומים. */
   PAYSLIPS_VIEW_OWN: 'payslips.view_own',

@@ -845,6 +845,13 @@ echo "$OUT88"
 OUT="$OUT
 $OUT88"
 
+# ‏89: הרכב מראה איפה הוא (0246). רכבים 89-*; המפתח (צוות, כבוי, מסוכן), מי מקבל
+# את רשימת המכשירים לשאילתה, ומכשיר אחד לרכב חי אחד.
+OUT89=$($PSQL -d vl -f "$HERE/89_the_vehicle_shows_where_it_is.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT89"
+OUT="$OUT
+$OUT89"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"
