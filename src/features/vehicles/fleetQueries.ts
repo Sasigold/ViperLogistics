@@ -8,13 +8,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { invokeFunction, supabase } from '../../lib/supabase'
 import type {
+  FleetDepartureCheck,
+  FleetDepartureSettings,
   FleetLinkableVehicle,
   FleetLiveVehicle,
   FleetLocationTarget,
   FleetRoute,
   FleetTrips,
 } from '../../types/domain'
-import { isNotConfigured } from './fleetLocation'
+import { DEPARTURE_DEFAULTS, isNotConfigured } from './fleetLocation'
 
 const FN = 'fleet-locations'
 export const LIVE_REFRESH_MS = 30_000
@@ -105,5 +107,61 @@ export function useLinkFleetDevice(vehicleId: string) {
       }
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['vehicles'] }),
+  })
+}
+
+/* ── התראת היציאה לפני משמרת (0247) ─────────────────────────────────────── */
+
+const DEPARTURE_KEY = ['vehicles', 'fleet', 'departure'] as const
+
+/** ההגדרות — `app_settings` קריא לכל מחובר; כתיבה רק דרך ה-RPC. */
+export function useFleetDepartureSettings(enabled = true) {
+  return useQuery({
+    queryKey: [...DEPARTURE_KEY, 'settings'],
+    enabled,
+    queryFn: async (): Promise<FleetDepartureSettings> => {
+      const { data, error } = await supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', 'fleet.departure_alert')
+        .maybeSingle()
+      if (error) throw error
+      return { ...DEPARTURE_DEFAULTS, ...((data?.value ?? {}) as Partial<FleetDepartureSettings>) }
+    },
+  })
+}
+
+export function useSaveFleetDepartureSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (s: FleetDepartureSettings) => {
+      const { data, error } = await supabase.rpc('fleet_departure_settings_save', {
+        p_enabled: s.enabled,
+        p_minutes_before: s.minutes_before,
+        p_min_meters: s.min_meters,
+        p_lookback_minutes: s.lookback_minutes,
+      })
+      if (error) throw error
+      return data as FleetDepartureSettings
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: [...DEPARTURE_KEY, 'settings'] }),
+  })
+}
+
+/** הבדיקות האחרונות — למנהלים (RLS); לאחרים הרשימה ריקה. */
+export function useFleetDepartureChecks(enabled = true) {
+  return useQuery({
+    queryKey: [...DEPARTURE_KEY, 'checks'],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('fleet_departure_checks')
+        .select('*, profile:profiles(full_name), vehicle:vehicles(name, plate_number)')
+        .order('shift_start', { ascending: false })
+        .limit(20)
+      if (error) throw error
+      return (data ?? []) as unknown as FleetDepartureCheck[]
+    },
   })
 }

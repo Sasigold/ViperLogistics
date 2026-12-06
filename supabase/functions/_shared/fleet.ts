@@ -175,3 +175,87 @@ export function fleetErrorMessage(status: number, code?: string): string {
   if (status === 404) return 'הרכב לא נמצא בוייפר פליט'
   return 'וייפר פליט לא ענה — נסו שוב'
 }
+
+/* ── בדיקת היציאה לפני משמרת (0247) ────────────────────────────────────────── */
+
+/** וייפר פליט עונה על עד 50 מכשירים בשאלת תזוזה אחת. */
+export const MAX_MOVEMENT_DEVICES = 50
+
+/** שורה מ-`fleet_departure_due()`. */
+export interface DepartureCheck {
+  profile_id: string
+  vehicle_id: string
+  fleet_device_id: number
+  shift_start: string
+  work_site: 'warehouse' | 'field'
+  first_task_id: string | null
+  since: string
+  phase: 'first' | 'follow'
+}
+
+/** שורה מ-`/v1/locations/movement`. */
+export interface FleetMovementRow {
+  traccar_device_id: number
+  moved: boolean
+  first_moved_at: string | null
+  reports_since: number
+  last_report_at: string | null
+}
+
+export interface MovementBatch {
+  since: string
+  deviceIds: number[]
+}
+
+/**
+ * השאלות לוייפר פליט: אחת לכל "מאז" (לכל משמרת יש נקודת ספירה משלה), עד 50
+ * מכשירים בכל אחת. מכשיר שחוזר באותו "מאז" (נהג עם שתי משמרות צמודות) נשאל
+ * פעם אחת.
+ */
+export function movementBatches(checks: DepartureCheck[], max = MAX_MOVEMENT_DEVICES): MovementBatch[] {
+  const bySince = new Map<string, Set<number>>()
+  for (const c of checks) {
+    const set = bySince.get(c.since) ?? new Set<number>()
+    set.add(c.fleet_device_id)
+    bySince.set(c.since, set)
+  }
+  const out: MovementBatch[] = []
+  for (const [since, set] of [...bySince.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const ids = [...set].sort((a, b) => a - b)
+    for (let i = 0; i < ids.length; i += max) out.push({ since, deviceIds: ids.slice(i, i + max) })
+  }
+  return out
+}
+
+export function movementPath(deviceIds: number[], since: string, minMeters: number): string {
+  const q = new URLSearchParams({
+    device_id: deviceIds.join(','),
+    since,
+    min_meters: String(Math.round(minMeters)),
+  })
+  return `/locations/movement?${q.toString()}`
+}
+
+/** מפתח לתשובה: אותו מכשיר יכול להישאל בשני "מאז" שונים. */
+export const movementKey = (since: string, deviceId: number) => `${since}|${deviceId}`
+
+/**
+ * מה נשלח ל-`fleet_departure_report`: כל בדיקה שיש לה תשובה. בדיקה שהשאלה
+ * שלה נכשלה בדרך אינה נשלחת — הסריקה הבאה תשאל שוב (והמסד אינו רושם אותה
+ * כ"לא זז").
+ */
+export function departureResults(checks: DepartureCheck[], answers: Map<string, FleetMovementRow>) {
+  const out: Array<DepartureCheck & Omit<FleetMovementRow, 'traccar_device_id'>> = []
+  for (const c of checks) {
+    const a = answers.get(movementKey(c.since, c.fleet_device_id))
+    if (!a) continue
+    out.push({
+      ...c,
+      moved: !!a.moved,
+      first_moved_at: a.first_moved_at ?? null,
+      reports_since: Number.isFinite(a.reports_since) ? a.reports_since : 0,
+      last_report_at: a.last_report_at ?? null,
+    })
+  }
+  return out
+}

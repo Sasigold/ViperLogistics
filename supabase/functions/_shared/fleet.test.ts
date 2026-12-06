@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
   actorHeader,
+  departureResults,
   fleetApiBase,
   fleetErrorMessage,
   linkableVehicles,
   liveByVehicle,
   locationsPath,
+  movementBatches,
+  movementKey,
+  movementPath,
   parseFleetRequest,
+  type DepartureCheck,
   type FleetTarget,
 } from './fleet'
 
@@ -93,5 +98,54 @@ describe('the rest', () => {
     expect(fleetErrorMessage(403)).toMatch(/הרשאת מיקומים/)
     expect(fleetErrorMessage(503, 'not_configured')).toMatch(/לא הוגדרו/)
     expect(fleetErrorMessage(500)).toMatch(/לא ענה/)
+  })
+})
+
+describe('departure sweep (0247)', () => {
+  const check = (over: Partial<DepartureCheck>): DepartureCheck => ({
+    profile_id: 'p1',
+    vehicle_id: 'v1',
+    fleet_device_id: 1,
+    shift_start: '2026-12-07T05:00:00.000Z',
+    work_site: 'field',
+    first_task_id: 't1',
+    since: '2026-12-07T03:00:00.000Z',
+    phase: 'first',
+    ...over,
+  })
+
+  it('one question per "since", devices once, in batches of 50', () => {
+    const checks = [
+      check({ fleet_device_id: 3 }),
+      check({ fleet_device_id: 1 }),
+      check({ fleet_device_id: 1, profile_id: 'p2' }),
+      check({ fleet_device_id: 2, since: '2026-12-07T02:00:00.000Z' }),
+    ]
+    expect(movementBatches(checks)).toEqual([
+      { since: '2026-12-07T02:00:00.000Z', deviceIds: [2] },
+      { since: '2026-12-07T03:00:00.000Z', deviceIds: [1, 3] },
+    ])
+    const many = Array.from({ length: 120 }, (_, i) => check({ fleet_device_id: i + 1 }))
+    expect(movementBatches(many).map((b) => b.deviceIds.length)).toEqual([50, 50, 20])
+  })
+
+  it('builds the movement path', () => {
+    expect(movementPath([1, 2], '2026-12-07T03:00:00.000Z', 300)).toBe(
+      '/locations/movement?device_id=1%2C2&since=2026-12-07T03%3A00%3A00.000Z&min_meters=300',
+    )
+  })
+
+  it('reports only checks that got an answer', () => {
+    const a = check({ fleet_device_id: 1 })
+    const b = check({ fleet_device_id: 2 })
+    const answers = new Map([
+      [
+        movementKey(a.since, 1),
+        { traccar_device_id: 1, moved: true, first_moved_at: '2026-12-07T04:40:00.000Z', reports_since: 9, last_report_at: null },
+      ],
+    ])
+    const out = departureResults([a, b], answers)
+    expect(out).toHaveLength(1)
+    expect(out[0]).toMatchObject({ fleet_device_id: 1, moved: true, reports_since: 9, phase: 'first' })
   })
 })

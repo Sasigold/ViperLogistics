@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   agoLabel,
   dayRange,
+  departureSettingsError,
   fmtDurationSeconds,
   fmtKm,
   isNotConfigured,
@@ -144,5 +145,20 @@ describe('vehiclesByDriver', () => {
     expect([...m.keys()]).toEqual(['a'])
     expect(m.get('a')!.map((v) => v.name)).toEqual(['א', 'ב'])
     expect(vehiclesByDriver(null).size).toBe(0)
+  })
+})
+
+describe('departureSettingsError', () => {
+  const ok = { minutes_before: 30, min_meters: 300, lookback_minutes: 120 }
+  it('accepts the defaults', () => expect(departureSettingsError(ok)).toBeNull())
+  it('mirrors the server ranges', () => {
+    expect(departureSettingsError({ ...ok, minutes_before: 4 })).toMatch(/5 ל-180/)
+    expect(departureSettingsError({ ...ok, min_meters: 49 })).toMatch(/מטר/)
+    expect(departureSettingsError({ ...ok, lookback_minutes: 500 })).toMatch(/15 ל-480/)
+    expect(departureSettingsError({ ...ok, minutes_before: 30.5 })).not.toBeNull()
+  })
+  it('the counting point is before the check', () => {
+    expect(departureSettingsError({ ...ok, minutes_before: 60, lookback_minutes: 60 })).toMatch(/לפני רגע הבדיקה/)
+    expect(departureSettingsError({ ...ok, minutes_before: 60, lookback_minutes: 65 })).toBeNull()
   })
 })

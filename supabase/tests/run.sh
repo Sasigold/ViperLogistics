@@ -852,6 +852,14 @@ echo "$OUT89"
 OUT="$OUT
 $OUT89"
 
+# ‏90: הרכב היה צריך כבר לצאת (0247). רכבים 90-*; כבוי כברירת מחדל, ההגדרות
+# (fleet.settings + טווחים), מי ומתי (מחסן/שטח, החלון), התראה אחת למנהלים,
+# מעקב ו"יצא לדרך", סגירה שקטה, הרישום למנהלים בלבד.
+OUT90=$($PSQL -d vl -f "$HERE/90_the_vehicle_should_have_left.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT90"
+OUT="$OUT
+$OUT90"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"

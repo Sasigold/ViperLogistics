@@ -558,6 +558,35 @@ export interface FleetLocationTarget {
   current_driver_name: string | null
 }
 
+/** `app_settings['fleet.departure_alert']` (0247). */
+export interface FleetDepartureSettings {
+  enabled: boolean
+  minutes_before: number
+  min_meters: number
+  lookback_minutes: number
+}
+
+export type FleetDepartureStatus = 'ok' | 'alerted' | 'moved_late' | 'never_moved'
+
+/** שורה ב-`fleet_departure_checks` (0247) — קריאה למנהלים בלבד. */
+export interface FleetDepartureCheck {
+  id: string
+  profile_id: string
+  vehicle_id: string
+  shift_start: string
+  work_site: 'warehouse' | 'field'
+  first_task_id: string | null
+  since: string
+  status: FleetDepartureStatus
+  checked_at: string
+  alerted_at: string | null
+  first_moved_at: string | null
+  last_report_at: string | null
+  reports_since: number | null
+  profile: { full_name: string } | null
+  vehicle: { name: string; plate_number: string | null } | null
+}
+
 export interface FleetPosition {
   latitude: number
   longitude: number

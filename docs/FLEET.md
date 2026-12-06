@@ -75,7 +75,50 @@
 - אחרי ההגדרה: כרטיס רכב מקושר ← "מיקום". ביומן הצפייה של וייפר פליט (צי ← פרטיות) מופיעה שורה
   "מערכת מחוברת (API)" עם השם שלך.
 
-## מה בא אחר כך
+## התראה כשהרכב לא יצא (0247)
 
-- התראה למנהלים: X דקות לפני משמרת, הרכב של העובד לא זז (נתיב `movement` של וייפר פליט,
-  כן/לא בלי מיקום), ועדכון "יצא לדרך".
+X דקות לפני משמרת של עובד שהוא הנהג הקבוע של רכב מקושר, אם הרכב עוד לא זז — מנהלי המערכת מקבלים
+התראה (באפליקציה ובפוש), ואם הוא זז אחר כך — "יצא לדרך".
+
+- **מי ומתי**: המשמרת מ-`app.planned_shifts_many` — ההתחלה לפי מה שמסומן לעובד, מחסן או שטח, רק
+  משימות משובצות. הבדיקה הראשונה מרגע ש"X דקות לפני" הגיע ועד 15 דקות אחרי ההתחלה; המעקב אחרי
+  התראה — עד שעתיים אחרי ההתחלה, ואז נסגר בשקט.
+- **"זז"**: וייפר פליט `/v1/locations/movement` — האם הרכב התרחק לפחות N מטרים מהמקום שבו עמד,
+  מאז נקודה שלפני המשמרת. כן/לא ומתי בלבד: שום מיקום לא חוזר ולא נשמר.
+- **ההגדרות**: הגדרות ← "התראת יציאה" (`fleet.settings`): הפעלה, כמה דקות לפני (30), מה נחשב
+  "זז" (300 מ׳), מאיזו נקודה סופרים (120 דק׳ לפני המשמרת). כבוי כברירת מחדל. באותה לשונית, למנהלים:
+  20 הבדיקות האחרונות.
+- **פעם אחת**: כל (עובד, רכב, תחילת משמרת) נרשם ב-`fleet_departure_checks` — התראה אחת, לא אחת
+  לכל 5 דקות. שאלה שנכשלה בדרך לא נרשמת, והסריקה הבאה שואלת שוב.
+
+```
+pg_cron כל 5 דק׳ ──▶ app.fleet_departure_kick() ──pg_net──▶ fleet-departure-sweep (x-sweep-secret)
+   ├─ fleet_departure_due()       מי צריך בדיקה עכשיו (המסד שלנו)
+   ├─ וייפר פליט /v1/locations/movement
+   └─ fleet_departure_report()    רישום + התראה למנהלים
+```
+
+קוד: מיגרציה 0247, חבילת בדיקות 90, `supabase/functions/fleet-departure-sweep/index.ts`, החצי הטהור
+ב-`_shared/fleet.ts` (`movementBatches`, `departureResults`), `src/features/vehicles/FleetDepartureTab.tsx`.
+
+### הפעלה
+
+אחרי שסעיפים 1–9 למעלה עובדים:
+
+10. **המיגרציה**: `supabase/migrations/0247_the_vehicle_should_have_left.sql` (יוצרת גם את משימת
+    pg_cron `fleet-departure-5min`).
+11. **הפונקציה**: להעתיק `supabase/functions/fleet-departure-sweep/` (ואת `_shared/fleet.ts` המעודכן)
+    ל-`docker/volumes/functions/`. **בלי JWT** — מי שקורא לה הוא pg_net: להוסיף `fleet-departure-sweep`
+    לרשימת `NO_JWT` ב-`main/index.ts` (ראו `SELF_HOSTING.md` §3.3).
+12. **סוד משותף** — מחרוזת אקראית אחת, בשני מקומות:
+    - לשירות `functions`: `FLEET_DEPARTURE_SECRET=<הסוד>` (+ `VIPER_FLEET_API_URL`/`KEY` שכבר שם),
+      ולהפעיל מחדש.
+    - ב-Vault של המסד:
+      ```sql
+      select vault.create_secret('http://api-gw:8000/functions/v1/fleet-departure-sweep', 'fleet_departure_url');
+      select vault.create_secret('<הסוד>', 'fleet_departure_secret');
+      ```
+13. **הפעלה**: הגדרות ← "התראת יציאה" ← "לשלוח התראות". פוש נשלח רק כשהפוש מופעל במערכת
+    (`SELF_HOSTING.md`, התראות).
+14. **בדיקה**: `select app.fleet_departure_kick();` ואז ב-`net._http_response` התשובה האחרונה —
+    `{"enabled":true,"checks":…}`. בוייפר פליט, ביומן הצפייה: "ViperLogistics (התראת יציאה)".

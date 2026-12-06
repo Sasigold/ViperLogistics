@@ -36,11 +36,12 @@ select t_eq('וערוץ ה-push דלוק מאז 0113/0167',
 -- עשרים-וארבעה: `income_commission_stale`, ו-0218 עשרים-וחמישה: `payslip_available`, ו-0227
 -- עשרים-ותשעה: ארבעת הסוגים של משימות הניהול (`mission_*`), ו-0229 עשרים-ושבעה:
 -- "מחר היעד" ו"באיחור" פרשו — נשארו השיבוץ וסיכום הבוקר, ו-0236 עשרים-ושמונה:
--- `whatsapp_linked`, ו-0244 עשרים-ותשעה: `execution_declined`.
+-- `whatsapp_linked`, ו-0244 עשרים-ותשעה: `execution_declined`, ו-0247 שלושים-ואחת:
+-- `vehicle_not_started` ו-`vehicle_started`.
 -- הספירה נשארת מדויקת ולא הופכת ל-`>= 9`:
 -- קטלוג שגדל בלי שאיש שם לב הוא בדיוק מה שהבדיקה הזו נועדה לתפוס.
-select t_eq('הקטלוג מכיר את עשרים-ותשעה הסוגים הפעילים',
-  (select count(*)::int from notification_types where is_active), 29);
+select t_eq('הקטלוג מכיר את שלושים-ואחד הסוגים הפעילים',
+  (select count(*)::int from notification_types where is_active), 31);
 
 -- ‏0190: שינוי בהזמנה של ViperFlow הוא עניין של מי שמזיז אירועים, ולכן
 -- הסוג פונה למנהלי מערכת בלבד — ובתוך המערכת הוא מאולץ: התראה שאפשר

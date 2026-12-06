@@ -161,3 +161,45 @@ export function vehiclesByDriver<T extends { current_driver_id: string | null; n
   for (const list of out.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'he'))
   return out
 }
+
+/* ── התראת היציאה לפני משמרת (0247) ─────────────────────────────────────── */
+
+export const DEPARTURE_DEFAULTS = { enabled: false, minutes_before: 30, min_meters: 300, lookback_minutes: 120 }
+
+/** אותם טווחים ש-`fleet_departure_settings_save` אוכף — כדי לומר את זה לפני השמירה. */
+export function departureSettingsError(s: {
+  minutes_before: number
+  min_meters: number
+  lookback_minutes: number
+}): string | null {
+  const whole = (n: number) => Number.isInteger(n)
+  if (!whole(s.minutes_before) || s.minutes_before < 5 || s.minutes_before > 180)
+    return 'כמה דקות לפני המשמרת: בין 5 ל-180'
+  if (!whole(s.min_meters) || s.min_meters < 50 || s.min_meters > 5000) return 'מרחק התזוזה: בין 50 ל-5,000 מטר'
+  if (!whole(s.lookback_minutes) || s.lookback_minutes < 15 || s.lookback_minutes > 480)
+    return 'מאיזו נקודה סופרים תזוזה: בין 15 ל-480 דקות לפני המשמרת'
+  if (s.lookback_minutes < s.minutes_before + 5)
+    return 'הנקודה שממנה סופרים תזוזה צריכה להיות לפחות 5 דקות לפני רגע הבדיקה'
+  return null
+}
+
+export const DEPARTURE_STATUS_LABELS: Record<'ok' | 'alerted' | 'moved_late' | 'never_moved', string> = {
+  ok: 'יצא בזמן',
+  alerted: 'לא יצא — נשלחה התראה',
+  moved_late: 'יצא אחרי ההתראה',
+  never_moved: 'לא יצא',
+}
+
+export const DEPARTURE_STATUS_COLORS: Record<keyof typeof DEPARTURE_STATUS_LABELS, Tone> = {
+  ok: 'success',
+  alerted: 'warning',
+  moved_late: 'info',
+  never_moved: 'error',
+}
+
+/** "07:30" בשעון של הדפדפן (ישראל). */
+export function clockLabel(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const t = new Date(iso)
+  return Number.isNaN(t.getTime()) ? '—' : t.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
+}
