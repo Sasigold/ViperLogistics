@@ -64,8 +64,8 @@ import { crewLead, crewPeople } from '../tasks/crew'
 import { useCrewVisibility } from '../tasks/crewVisibility'
 import { CrewMarks } from '../tasks/crewMarks'
 import { BoardVehicleMark } from '../vehicles/BoardVehicleMark'
-import { isOnNow, vehiclesByDriver } from '../vehicles/fleetLocation'
-import { useFleetTargets } from '../vehicles/fleetQueries'
+import { BOARD_HOURS_BEFORE, driverKey, isVehicleMarkTime, vehiclesByDriver } from '../vehicles/fleetLocation'
+import { useFleetDepartureSettings, useFleetTargets } from '../vehicles/fleetQueries'
 import { RequirePermission } from '../auth/guards'
 import { PERM } from '../../lib/permissions'
 import { BOARD_FIELDS, SupplierPickupChip } from './boardFields'
@@ -643,9 +643,12 @@ export default function WorkBoardPage() {
   }, [trucks, customerTrucks])
 
   /* ‏0246: הרכב ליד העובד — מהמסד שלנו, בלי לשאול את הצי. "עכשיו" מתקדם
-     כל דקה, כדי שמשימה שנגמרה תאבד את הסימן גם בלי רענון. */
+     כל דקה, כדי שמשימה שנגמרה תאבד את הסימן גם בלי רענון. ‏0248: גם ליד
+     עובד קבלן, ומ-N שעות לפני המשימה (הגדרות → "התראת יציאה"). */
   const canSeeFleet = has(PERM.FLEET_LOCATION_VIEW)
   const fleetTargets = useFleetTargets(canSeeFleet)
+  const departure = useFleetDepartureSettings(canSeeFleet)
+  const markHours = departure.data?.board_hours_before ?? BOARD_HOURS_BEFORE
   const byDriver = useMemo(() => vehiclesByDriver(fleetTargets.data), [fleetTargets.data])
   const [nowTick, setNowTick] = useState(() => Date.now())
   useEffect(() => {
@@ -654,12 +657,13 @@ export default function WorkBoardPage() {
     return () => clearInterval(t)
   }, [byDriver])
   const vehiclesFor = useCallback(
-    (row: WorkBoardRow, profileId: string | null | undefined) => {
-      if (!profileId || byDriver.size === 0) return NO_VEHICLES
-      const list = byDriver.get(profileId)
-      return list && isOnNow(row, new Date(nowTick)) ? list : NO_VEHICLES
+    (row: WorkBoardRow, person: { profileId?: string | null; contractorWorkerId?: string | null }) => {
+      const key = driverKey(person)
+      if (!key || byDriver.size === 0) return NO_VEHICLES
+      const list = byDriver.get(key)
+      return list && isVehicleMarkTime(row, new Date(nowTick), markHours) ? list : NO_VEHICLES
     },
-    [byDriver, nowTick],
+    [byDriver, nowTick, markHours],
   )
 
   const lookups = useMemo<BoardLookups>(
@@ -1949,7 +1953,7 @@ const MobileTaskCard = memo(function MobileTaskCard({
                     className="inline-flex items-center gap-0.5 rounded bg-subtle px-1 type-caption text-ink-secondary"
                   >
                     <CrewMarks person={p} lead={p === lead} />
-                    <BoardVehicleMark vehicles={vehiclesFor(row, p.profileId)} person={p.name} />
+                    <BoardVehicleMark vehicles={vehiclesFor(row, p)} person={p.name} />
                     {p.name}
                   </span>
                 ))

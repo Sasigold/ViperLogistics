@@ -3,15 +3,33 @@
  * לוייפר פליט — אם הרכב עוד לא זז, מנהלי המערכת מקבלים התראה (באפליקציה
  * ובפוש), ואחר כך "יצא לדרך" כשהוא זז.
  *
+ * ‏0248: עוד נמענים (אנשי צוות) בנוסף למנהלים; הנהג יכול להיות גם עובד
+ * קבלן; ומכמה שעות לפני המשימה סימן הרכב מופיע בלו״ז.
+ *
  * הבדיקה עצמה רצה בשרת כל 5 דקות; כאן רק ההגדרות (‏`fleet.settings`) ומה
  * שקרה לאחרונה (מנהלים בלבד — RLS). הטווחים נאכפים בשרת, ונאמרים כאן לפני
  * השמירה מאותו מקור (`departureSettingsError`).
  */
-import { useState } from 'react'
-import { Badge, Button, Card, CardBody, CardHeader, EmptyState, ErrorState, Field, Input, Skeleton, Switch, useToast } from '../../components/ui'
+import { useMemo, useState } from 'react'
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  EmptyState,
+  ErrorState,
+  Field,
+  Input,
+  MultiSelect,
+  Skeleton,
+  Switch,
+  useToast,
+} from '../../components/ui'
 import { BellRing, History, ICON, STROKE } from '../../components/ui/icons'
 import { errorMessage } from '../../lib/errors'
 import { fmtDate } from '../../lib/dates'
+import { useStaff } from '../../lib/queries'
 import { useAuth } from '../../state/auth'
 import type { FleetDepartureCheck, FleetDepartureSettings } from '../../types/domain'
 import { DEPARTURE_STATUS_COLORS, DEPARTURE_STATUS_LABELS, clockLabel, departureSettingsError } from './fleetLocation'
@@ -44,7 +62,19 @@ function SettingsCard({ saved }: { saved: FleetDepartureSettings }) {
   const [draft, setDraft] = useState(saved)
   const problem = departureSettingsError(draft)
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved)
-  const num = (k: 'minutes_before' | 'min_meters' | 'lookback_minutes') => ({
+  const staff = useStaff()
+  /* מנהלי המערכת מקבלים בכל מקרה — הרשימה היא של כל השאר */
+  const people = useMemo(
+    () => (staff.data ?? []).filter((p) => !p.is_admin).map((p) => ({ id: p.id, label: p.full_name })),
+    [staff.data],
+  )
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.label ?? 'עובד שאינו פעיל'
+  const toggle = (id: string) =>
+    setDraft({
+      ...draft,
+      recipients: draft.recipients.includes(id) ? draft.recipients.filter((r) => r !== id) : [...draft.recipients, id],
+    })
+  const num = (k: 'minutes_before' | 'min_meters' | 'lookback_minutes' | 'board_hours_before') => ({
     type: 'number' as const,
     inputMode: 'numeric' as const,
     dir: 'ltr' as const,
@@ -64,7 +94,7 @@ function SettingsCard({ saved }: { saved: FleetDepartureSettings }) {
     <Card>
       <CardHeader
         title="התראה כשהרכב לא יצא"
-        subtitle="לפני משמרת של עובד שהוא הנהג הקבוע של רכב מקושר לוייפר פליט"
+        subtitle="לפני משמרת של הנהג הקבוע של רכב מקושר לוייפר פליט — איש צוות או עובד קבלן"
         icon={<BellRing size={ICON.md} strokeWidth={STROKE} />}
       />
       <CardBody className="space-y-5">
@@ -72,8 +102,19 @@ function SettingsCard({ saved }: { saved: FleetDepartureSettings }) {
           checked={draft.enabled}
           onChange={(v) => setDraft({ ...draft, enabled: v })}
           label="לשלוח התראות"
-          description="למנהלי המערכת, באפליקציה ובפוש. כשהרכב זז אחרי ההתראה — נשלח גם ״יצא לדרך״."
+          description="למנהלי המערכת ולמי שנבחר כאן, באפליקציה ובפוש. כשהרכב זז אחרי ההתראה — נשלח גם ״יצא לדרך״."
         />
+
+        <Field label="מי עוד מקבל את ההתראה" hint="בנוסף למנהלי המערכת, שמקבלים תמיד">
+          <MultiSelect
+            options={people}
+            values={draft.recipients}
+            onToggle={toggle}
+            placeholder={staff.isLoading ? 'טוען…' : 'בחירת עובדים…'}
+            renderTag={nameOf}
+            disabled={staff.isLoading}
+          />
+        </Field>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="כמה דקות לפני המשמרת" hint="ההתחלה לפי מה שמסומן לעובד: מחסן או שטח">
@@ -91,6 +132,13 @@ function SettingsCard({ saved }: { saved: FleetDepartureSettings }) {
           {problem ??
             `לדוגמה: משמרת ב-07:00 — בשעה ${minusLabel('07:00', draft.minutes_before)} בודקים אם הרכב זז לפחות ${draft.min_meters} מ׳ מאז ${minusLabel('07:00', draft.lookback_minutes)}. אם לא — נשלחת התראה.`}
         </p>
+
+        <Field
+          label="סימן הרכב בלו״ז — כמה שעות לפני המשימה"
+          hint="האייקון הכחול ליד הנהג מופיע מהשעה הזו ועד סוף המשימה"
+        >
+          <Input {...num('board_hours_before')} min={1} max={24} />
+        </Field>
 
         <div className="flex items-center gap-3">
           <Button onClick={submit} disabled={!dirty || !!problem} loading={save.isPending}>
@@ -149,7 +197,10 @@ function CheckRow({ check: c }: { check: FleetDepartureCheck }) {
   return (
     <li className="space-y-0.5 px-3 py-2.5 type-body-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-semibold">{c.profile?.full_name ?? '—'}</span>
+        <span className="font-semibold">
+          {c.profile?.full_name ?? c.contractor_worker?.full_name ?? '—'}
+          {c.contractor_worker_id && <span className="font-normal text-ink-tertiary"> · עובד קבלן</span>}
+        </span>
         <span className="tabular text-ink-secondary">
           {fmtDate(c.shift_start)} · <span dir="ltr">{clockLabel(c.shift_start)}</span>
           {c.work_site === 'warehouse' ? ' · מחסן' : ' · שטח'}
