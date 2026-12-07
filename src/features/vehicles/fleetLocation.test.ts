@@ -6,7 +6,8 @@ import {
   fmtDurationSeconds,
   fmtKm,
   isNotConfigured,
-  isOnNow,
+  isVehicleMarkTime,
+  driverKey,
   isStale,
   liveState,
   tripPoints,
@@ -108,42 +109,56 @@ it('recognises "not connected"', () => {
   expect(isNotConfigured(new Error('אחר'))).toBe(false)
 })
 
-describe('isOnNow', () => {
-  const at = (h: number, m = 0) => new Date(2026, 11, 6, h, m)
-  const row = (over: Partial<Parameters<typeof isOnNow>[0]> = {}) => ({
+describe('isVehicleMarkTime', () => {
+  const at = (day: number, h: number, m = 0) => new Date(2026, 11, day, h, m)
+  const row = (over: Partial<Parameters<typeof isVehicleMarkTime>[0]> = {}) => ({
     task_date: '2026-12-06',
     onsite_start_time: '08:00:00',
     warehouse_start_time: null,
     hours_count: 5,
     ...over,
   })
-  it('only today', () => {
-    expect(isOnNow(row({ task_date: '2026-12-07' }), at(7))).toBe(false)
-    expect(isOnNow(row({ task_date: '2026-12-05' }), at(7))).toBe(false)
+  it('from N hours before the start', () => {
+    expect(isVehicleMarkTime(row(), at(6, 2, 59), 5)).toBe(false)
+    expect(isVehicleMarkTime(row(), at(6, 3), 5)).toBe(true)
+    expect(isVehicleMarkTime(row(), at(6, 5, 59), 2)).toBe(false)
   })
   it('until the task ends', () => {
-    expect(isOnNow(row(), at(6))).toBe(true)
-    expect(isOnNow(row(), at(13))).toBe(true)
-    expect(isOnNow(row(), at(13, 1))).toBe(false)
+    expect(isVehicleMarkTime(row(), at(6, 13), 5)).toBe(true)
+    expect(isVehicleMarkTime(row(), at(6, 13, 1), 5)).toBe(false)
+    expect(isVehicleMarkTime(row(), at(7, 7), 5)).toBe(false)
   })
-  it('the later start counts, and a task with no hours gets four', () => {
-    expect(isOnNow(row({ warehouse_start_time: '06:00', hours_count: null }), at(11, 59))).toBe(true)
-    expect(isOnNow(row({ warehouse_start_time: '06:00', hours_count: null }), at(12, 1))).toBe(false)
+  it('an early task shows the evening before', () => {
+    expect(isVehicleMarkTime(row({ onsite_start_time: '02:00' }), at(5, 21), 5)).toBe(true)
+    expect(isVehicleMarkTime(row({ onsite_start_time: '02:00' }), at(5, 20, 59), 5)).toBe(false)
   })
-  it('no time = open all day', () => {
-    expect(isOnNow(row({ onsite_start_time: null }), at(23, 30))).toBe(true)
+  it('a warehouse time after the field time is the evening before (0163)', () => {
+    const r = row({ onsite_start_time: '03:00', warehouse_start_time: '22:00' })
+    expect(isVehicleMarkTime(r, at(5, 17), 5)).toBe(true)
+    expect(isVehicleMarkTime(r, at(5, 16, 59), 5)).toBe(false)
+  })
+  it('the later start counts for the end, and a task with no hours gets four', () => {
+    expect(isVehicleMarkTime(row({ warehouse_start_time: '06:00', hours_count: null }), at(6, 11, 59))).toBe(true)
+    expect(isVehicleMarkTime(row({ warehouse_start_time: '06:00', hours_count: null }), at(6, 12, 1))).toBe(false)
+  })
+  it('no time = open all its day', () => {
+    expect(isVehicleMarkTime(row({ onsite_start_time: null }), at(6, 23, 30))).toBe(true)
+    expect(isVehicleMarkTime(row({ onsite_start_time: null }), at(5, 23, 30))).toBe(false)
   })
 })
 
 describe('vehiclesByDriver', () => {
-  it('groups by driver and skips vehicles without one', () => {
+  it('groups by driver — staff or contractor worker — and skips vehicles without one', () => {
     const m = vehiclesByDriver([
       { current_driver_id: 'a', name: 'ב' },
       { current_driver_id: null, name: 'ג' },
       { current_driver_id: 'a', name: 'א' },
+      { current_driver_id: null, current_contractor_worker_id: 'w', name: 'ד' },
     ])
-    expect([...m.keys()]).toEqual(['a'])
-    expect(m.get('a')!.map((v) => v.name)).toEqual(['א', 'ב'])
+    expect([...m.keys()].sort()).toEqual(['c:w', 'p:a'])
+    expect(m.get('p:a')!.map((v) => v.name)).toEqual(['א', 'ב'])
+    expect(m.get(driverKey({ contractorWorkerId: 'w' })!)!.map((v) => v.name)).toEqual(['ד'])
+    expect(driverKey({})).toBeNull()
     expect(vehiclesByDriver(null).size).toBe(0)
   })
 })
@@ -160,5 +175,10 @@ describe('departureSettingsError', () => {
   it('the counting point is before the check', () => {
     expect(departureSettingsError({ ...ok, minutes_before: 60, lookback_minutes: 60 })).toMatch(/לפני רגע הבדיקה/)
     expect(departureSettingsError({ ...ok, minutes_before: 60, lookback_minutes: 65 })).toBeNull()
+  })
+  it('board hours 1..24', () => {
+    expect(departureSettingsError({ ...ok, board_hours_before: 5 })).toBeNull()
+    expect(departureSettingsError({ ...ok, board_hours_before: 0 })).toMatch(/24/)
+    expect(departureSettingsError({ ...ok, board_hours_before: 25 })).toMatch(/24/)
   })
 })

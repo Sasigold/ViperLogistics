@@ -860,6 +860,13 @@ echo "$OUT90"
 OUT="$OUT
 $OUT90"
 
+# ‏91: התראת היציאה מגיעה רחוק יותר (0248). רכבים 91-*; נמענים נוספים ושעות
+# הסימן בהגדרות, עובד קבלן כנהג (הצמדה, הרשימה, השומר), הבדיקה וההתראות עליו.
+OUT91=$($PSQL -d vl -f "$HERE/91_the_departure_alert_reaches_further.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT91"
+OUT="$OUT
+$OUT91"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"

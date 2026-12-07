@@ -15,6 +15,7 @@ import type {
   VehicleDocument,
   VehicleDocumentStatus,
   VehicleDriverAssignment,
+  ContractorDriverCandidate,
   VehicleFuelCard,
 } from '../../types/domain'
 import { docStoragePath, licenseStoragePath } from './vehicles'
@@ -234,19 +235,40 @@ export function useVehicleDrivers(vehicleId: string | undefined, enabled = true)
  * פתיחת הצמדה. ה-RPC סוגר את הקודמת באותה טרנזקציה — שתי כתיבות מהלקוח היו
  * נופלות על האינדקס הייחודי בדיוק באמצע, ומשאירות רכב בלי נהג.
  */
+/**
+ * הצמדת נהג: `p:<profile>` לאיש צוות, `c:<contractor_worker>` לעובד קבלן
+ * (0248, עם משתמש או בלעדיו).
+ */
 export function useAssignDriver(vehicleId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (v: { profileId: string; from: string; note: string }) => {
-      const { error } = await supabase.rpc('assign_vehicle_driver', {
-        p_vehicle: vehicleId,
-        p_profile: v.profileId,
-        p_from: v.from || undefined,
-        p_note: v.note.trim() || null,
-      })
+    mutationFn: async (v: { driver: string; from: string; note: string }) => {
+      const [kind, id] = [v.driver.slice(0, 2), v.driver.slice(2)]
+      const common = { p_vehicle: vehicleId, p_from: v.from || undefined, p_note: v.note.trim() || null }
+      const { error } =
+        kind === 'c:'
+          ? await supabase.rpc('assign_vehicle_contractor_driver', { ...common, p_contractor_worker: id })
+          : await supabase.rpc('assign_vehicle_driver', { ...common, p_profile: id })
       if (error) throw error
     },
-    onSuccess: () => invalidateVehicle(qc, vehicleId),
+    onSuccess: () => {
+      invalidateVehicle(qc, vehicleId)
+      void qc.invalidateQueries({ queryKey: ['vehicles', 'fleet', 'targets'] })
+    },
+  })
+}
+
+/** עובדי קבלן שאפשר להצמיד לרכב (0248) — רק עם `fleet.drivers_manage`. */
+export function useContractorDriverCandidates(enabled = true) {
+  return useQuery({
+    queryKey: ['vehicles', 'driver-candidates', 'contractor'],
+    enabled,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('vehicle_driver_candidates')
+      if (error) throw error
+      return (data ?? []) as ContractorDriverCandidate[]
+    },
   })
 }
 

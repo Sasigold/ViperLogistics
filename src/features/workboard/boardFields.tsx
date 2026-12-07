@@ -64,7 +64,8 @@ export interface BoardLookups {
    * הרכבים המקושרים לוייפר פליט של איש צוות, במשימה הזו (0246): רשימה ריקה
    * כשאין, כשהמשימה אינה של עכשיו (היום, עד סופה), או בלי `fleet.location_view`.
    */
-  vehiclesFor: (row: WorkBoardRow, profileId: string | null | undefined) => FleetLocationTarget[]
+  /** הרכב ליד הנהג — איש צוות או עובד קבלן (0246, 0248) */
+  vehiclesFor: (row: WorkBoardRow, person: { profileId?: string | null; contractorWorkerId?: string | null }) => FleetLocationTarget[]
 }
 
 export interface CellContext {
@@ -721,7 +722,7 @@ function TeamLeadCell({ row, canEdit, lookups }: CellContext) {
         lead ? (
           <span className="flex items-center justify-center gap-0.5 overflow-hidden">
             <CrewMarks person={lead} />
-            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, lead.profileId)} person={lead.name} />
+            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, lead)} person={lead.name} />
             {/* המשאית שלו נאמרת כמו של כל נהג אחר — בשם, אחרי נקודה */}
             <Clip>{lead.truck ? `${lead.name} · ${lead.truck}` : lead.name}</Clip>
           </span>
@@ -773,7 +774,7 @@ function TeamCell({ row, canEdit, can, lookups }: CellContext) {
             style={{ height: 'var(--vl-board-line, 1rem)' }}
           >
             <CrewMarks person={p} />
-            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, p.profileId)} person={p.name} />
+            <BoardVehicleMark vehicles={lookups.vehiclesFor(row, p)} person={p.name} />
             <Clip tight>{p.truck ? `${p.name} · ${p.truck}` : p.name}</Clip>
           </span>
         ))}

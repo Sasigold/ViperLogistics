@@ -37,6 +37,7 @@ import type { Vehicle } from '../../types/domain'
 import type { DriverLicense } from '../../types/domain'
 import {
   useAssignDriver,
+  useContractorDriverCandidates,
   useDriverLicense,
   useDriverLicenseFileUrl,
   useEndDriver,
@@ -110,7 +111,10 @@ export function VehicleDriversTab({ vehicle }: { vehicle: Vehicle }) {
                 <User size={ICON.lg} strokeWidth={STROKE} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate type-body font-medium">{current.driver_name ?? '—'}</p>
+                <p className="truncate type-body font-medium">
+                  {current.driver_name ?? '—'}
+                  {current.contractor_worker_id && <span className="font-normal text-ink-tertiary"> · עובד קבלן</span>}
+                </p>
                 <p className="truncate type-caption text-ink-tertiary">
                   מוצמד מ-{fmtDate(current.from_date)}
                   {current.note ? ` · ${current.note}` : ''}
@@ -141,7 +145,10 @@ export function VehicleDriversTab({ vehicle }: { vehicle: Vehicle }) {
         </CardBody>
       </Card>
 
-      {current && <DriverLicenseCard vehicle={vehicle} profileId={current.profile_id} driverName={current.driver_name} />}
+      {/* הרישיון (0240) נשמר לאיש צוות בלבד; לעובד קבלן אין כרטיס כזה */}
+      {current?.profile_id && (
+        <DriverLicenseCard vehicle={vehicle} profileId={current.profile_id} driverName={current.driver_name} />
+      )}
 
       <Card>
         <CardHeader title="היסטוריית נהגים" subtitle="מי נהג ברכב, ומתי עד מתי" />
@@ -468,13 +475,15 @@ function AssignDriverModal({
 }) {
   const toast = useToast()
   const { data: staff = [] } = useStaff(open)
+  const { data: workers = [] } = useContractorDriverCandidates(open)
   const assign = useAssignDriver(vehicle.id)
 
-  const [form, setForm] = useState({ profileId: '', from: '', note: '' })
+  /* ‏`driver`: `p:<פרופיל>` לאיש צוות, `c:<עובד קבלן>` (0248) */
+  const [form, setForm] = useState({ driver: '', from: '', note: '' })
   const [openedFor, setOpenedFor] = useState(false)
   if (open !== openedFor) {
     setOpenedFor(open)
-    if (open) setForm({ profileId: '', from: format(new Date(), 'yyyy-MM-dd'), note: '' })
+    if (open) setForm({ driver: '', from: format(new Date(), 'yyyy-MM-dd'), note: '' })
   }
 
   /* נהגים קודם — הם הרוב המכריע של הבחירות — ואחריהם השאר. ראש צוות שנוהג
@@ -487,7 +496,7 @@ function AssignDriverModal({
     })
   }, [staff])
 
-  const valid = form.profileId !== '' && form.from !== ''
+  const valid = form.driver !== '' && form.from !== ''
 
   return (
     <Modal
@@ -523,16 +532,27 @@ function AssignDriverModal({
         <Field label="נהג" required>
           <Select
             data-autofocus
-            value={form.profileId}
-            onChange={(e) => setForm((f) => ({ ...f, profileId: e.target.value }))}
+            value={form.driver}
+            onChange={(e) => setForm((f) => ({ ...f, driver: e.target.value }))}
           >
             <option value="">בחירת עובד...</option>
-            {options.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.full_name}
-                {p.staff_roles?.some((r) => r.role === 'driver') ? ' · נהג' : ''}
-              </option>
-            ))}
+            <optgroup label="צוות">
+              {options.map((p) => (
+                <option key={p.id} value={`p:${p.id}`}>
+                  {p.full_name}
+                  {p.staff_roles?.some((r) => r.role === 'driver') ? ' · נהג' : ''}
+                </option>
+              ))}
+            </optgroup>
+            {workers.length > 0 && (
+              <optgroup label="עובדי קבלן">
+                {workers.map((w) => (
+                  <option key={w.contractor_worker_id} value={`c:${w.contractor_worker_id}`}>
+                    {w.full_name} · {w.contractor_name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </Select>
         </Field>
         <Field label="מתאריך" required>

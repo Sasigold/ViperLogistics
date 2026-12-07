@@ -555,15 +555,21 @@ export interface FleetLocationTarget {
   name: string
   plate_number: string
   current_driver_id: string | null
+  /** הנהג הקבוע כשהוא עובד קבלן (0248) — `contractor_workers.id`. */
+  current_contractor_worker_id: string | null
   current_driver_name: string | null
 }
 
-/** `app_settings['fleet.departure_alert']` (0247). */
+/** `app_settings['fleet.departure_alert']` (0247, 0248). */
 export interface FleetDepartureSettings {
   enabled: boolean
   minutes_before: number
   min_meters: number
   lookback_minutes: number
+  /** אנשי צוות שמקבלים את ההתראה בנוסף למנהלי המערכת (0248). */
+  recipients: string[]
+  /** מכמה שעות לפני המשימה סימן הרכב מופיע בלו״ז (0248). */
+  board_hours_before: number
 }
 
 export type FleetDepartureStatus = 'ok' | 'alerted' | 'moved_late' | 'never_moved'
@@ -571,7 +577,9 @@ export type FleetDepartureStatus = 'ok' | 'alerted' | 'moved_late' | 'never_move
 /** שורה ב-`fleet_departure_checks` (0247) — קריאה למנהלים בלבד. */
 export interface FleetDepartureCheck {
   id: string
-  profile_id: string
+  /** אחד מהשניים: איש צוות או עובד קבלן (0248). */
+  profile_id: string | null
+  contractor_worker_id: string | null
   vehicle_id: string
   shift_start: string
   work_site: 'warehouse' | 'field'
@@ -584,6 +592,7 @@ export interface FleetDepartureCheck {
   last_report_at: string | null
   reports_since: number | null
   profile: { full_name: string } | null
+  contractor_worker: { full_name: string } | null
   vehicle: { name: string; plate_number: string | null } | null
 }
 
@@ -718,10 +727,20 @@ export interface VehicleDocumentStatus extends VehicleDocument {
   days_left: number | null
 }
 
+/** עובד קבלן שאפשר להצמיד לרכב כנהג (`vehicle_driver_candidates`, 0248). */
+export interface ContractorDriverCandidate {
+  contractor_worker_id: string
+  full_name: string
+  contractor_name: string
+  has_login: boolean
+}
+
 export interface VehicleDriverAssignment {
   id: string
   vehicle_id: string
-  profile_id: string
+  /** אחד מהשניים: איש צוות או עובד קבלן (0248). */
+  profile_id: string | null
+  contractor_worker_id: string | null
   driver_name: string | null
   from_date: string
   /** null = ההצמדה הפעילה. יש לכל היותר אחת כזו לרכב. */

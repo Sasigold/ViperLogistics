@@ -125,38 +125,64 @@ export function isNotConfigured(error: unknown): boolean {
 /** כמה שעות נחשבות משימה בלי משך, אחרי שעת ההתחלה. */
 export const BOARD_DEFAULT_HOURS = 4
 
+/** מכמה שעות לפני המשימה הסימן מופיע, כשההגדרה עוד לא נטענה (0248). */
+export const BOARD_HOURS_BEFORE = 5
+
+type BoardTimes = {
+  task_date: string
+  onsite_start_time: string | null
+  warehouse_start_time: string | null
+  hours_count: number | null
+}
+
 /**
- * האם המשימה היא "המשמרת שהוא אמור להגיע אליה עכשיו": היום, ועוד לא נגמרה.
+ * האם להציג את סימן הרכב ליד העובד במשימה הזו (0246, 0248): מ-N שעות לפני
+ * ההתחלה ועד שהמשימה נגמרת.
  *
- * הסוף = שעת ההתחלה המאוחרת מבין מחסן/שטח + משך המשימה (או 4 שעות כשאין
- * משך). משימה של היום בלי שעה נחשבת פתוחה עד סוף היום. ימים אחרים — לא.
+ * ההתחלה = המוקדמת מבין מחסן/שטח; שעת מחסן שאחרי שעת השטח היא של הערב
+ * שלפני (0163). הסוף = ההתחלה המאוחרת + משך המשימה (או 4 שעות כשאין משך).
+ * משימה בלי שעה פתוחה כל היום שלה.
  */
-export function isOnNow(
-  row: { task_date: string; onsite_start_time: string | null; warehouse_start_time: string | null; hours_count: number | null },
-  now: Date = new Date(),
-): boolean {
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  if (row.task_date !== today) return false
+export function isVehicleMarkTime(row: BoardTimes, now: Date = new Date(), hoursBefore: number = BOARD_HOURS_BEFORE): boolean {
+  const [y, mo, d] = row.task_date.split('-').map(Number)
+  if (!y || !mo || !d) return false
   const minutes = (t: string | null) => {
     const m = t ? /^(\d{1,2}):(\d{2})/.exec(t) : null
     return m ? Number(m[1]) * 60 + Number(m[2]) : null
   }
-  const starts = [minutes(row.onsite_start_time), minutes(row.warehouse_start_time)].filter((v): v is number => v != null)
-  if (starts.length === 0) return true
-  const end = Math.max(...starts) + (row.hours_count && row.hours_count > 0 ? row.hours_count : BOARD_DEFAULT_HOURS) * 60
-  return end >= now.getHours() * 60 + now.getMinutes()
+  const at = (dayOffset: number, mins: number) => new Date(y, mo - 1, d + dayOffset, 0, mins).getTime()
+  const onsite = minutes(row.onsite_start_time)
+  const wh = minutes(row.warehouse_start_time)
+  const t = now.getTime()
+  if (onsite == null && wh == null) return t >= at(0, 0) && t < at(1, 0)
+
+  const starts: number[] = []
+  if (onsite != null) starts.push(at(0, onsite))
+  if (wh != null) starts.push(at(onsite != null && wh > onsite ? -1 : 0, wh))
+  const hours = row.hours_count && row.hours_count > 0 ? row.hours_count : BOARD_DEFAULT_HOURS
+  const end = Math.max(...starts) + hours * 3_600_000
+  const from = Math.min(...starts) - Math.max(0, hoursBefore) * 3_600_000
+  return t >= from && t <= end
 }
 
-/** הרכבים המקושרים לפי הנהג הקבוע שלהם (פרופיל → רכבים). */
-export function vehiclesByDriver<T extends { current_driver_id: string | null; name: string }>(
-  targets: T[] | null | undefined,
-): Map<string, T[]> {
+/** מפתח הנהג: איש צוות (`p:`) או עובד קבלן (`c:`) — 0248. */
+export function driverKey(d: { profileId?: string | null; contractorWorkerId?: string | null }): string | null {
+  if (d.profileId) return `p:${d.profileId}`
+  if (d.contractorWorkerId) return `c:${d.contractorWorkerId}`
+  return null
+}
+
+/** הרכבים המקושרים לפי הנהג הקבוע שלהם (`driverKey` → רכבים). */
+export function vehiclesByDriver<
+  T extends { current_driver_id: string | null; current_contractor_worker_id?: string | null; name: string },
+>(targets: T[] | null | undefined): Map<string, T[]> {
   const out = new Map<string, T[]>()
   for (const t of targets ?? []) {
-    if (!t.current_driver_id) continue
-    const list = out.get(t.current_driver_id) ?? []
+    const key = driverKey({ profileId: t.current_driver_id, contractorWorkerId: t.current_contractor_worker_id })
+    if (!key) continue
+    const list = out.get(key) ?? []
     list.push(t)
-    out.set(t.current_driver_id, list)
+    out.set(key, list)
   }
   for (const list of out.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'he'))
   return out
@@ -164,13 +190,21 @@ export function vehiclesByDriver<T extends { current_driver_id: string | null; n
 
 /* ── התראת היציאה לפני משמרת (0247) ─────────────────────────────────────── */
 
-export const DEPARTURE_DEFAULTS = { enabled: false, minutes_before: 30, min_meters: 300, lookback_minutes: 120 }
+export const DEPARTURE_DEFAULTS = {
+  enabled: false,
+  minutes_before: 30,
+  min_meters: 300,
+  lookback_minutes: 120,
+  recipients: [] as string[],
+  board_hours_before: BOARD_HOURS_BEFORE,
+}
 
 /** אותם טווחים ש-`fleet_departure_settings_save` אוכף — כדי לומר את זה לפני השמירה. */
 export function departureSettingsError(s: {
   minutes_before: number
   min_meters: number
   lookback_minutes: number
+  board_hours_before?: number
 }): string | null {
   const whole = (n: number) => Number.isInteger(n)
   if (!whole(s.minutes_before) || s.minutes_before < 5 || s.minutes_before > 180)
@@ -180,6 +214,11 @@ export function departureSettingsError(s: {
     return 'מאיזו נקודה סופרים תזוזה: בין 15 ל-480 דקות לפני המשמרת'
   if (s.lookback_minutes < s.minutes_before + 5)
     return 'הנקודה שממנה סופרים תזוזה צריכה להיות לפחות 5 דקות לפני רגע הבדיקה'
+  if (
+    s.board_hours_before !== undefined &&
+    (!whole(s.board_hours_before) || s.board_hours_before < 1 || s.board_hours_before > 24)
+  )
+    return 'סימן הרכב בלו״ז: בין שעה ל-24 שעות לפני המשימה'
   return null
 }
 

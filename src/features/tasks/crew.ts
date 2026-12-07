@@ -35,6 +35,8 @@ export interface CrewPerson {
   site: WorkSite
   /** הפרופיל, לאיש צוות פנימי בלבד — לרכב שמוצמד אליו (0246). */
   profileId?: string | null
+  /** שורת הסגל, לעובד קבלן — לרכב שמוצמד אליו (0248). */
+  contractorWorkerId?: string | null
 }
 
 export interface CrewLead extends CrewPerson {
@@ -69,6 +71,7 @@ export function crewLead(row: WorkBoardRow): CrewLead | null {
     truck: row.team_lead_truck_name ?? driving?.truck_name ?? ofCustomer?.truck_name ?? null,
     site: site(row.team_lead_work_site ?? driving?.work_site ?? ofContractor?.work_site ?? ofCustomer?.work_site),
     profileId: source === 'staff' ? row.team_lead_id : null,
+    contractorWorkerId: source === 'contractor' ? (ofContractor?.id ?? null) : null,
   }
 }
 
@@ -114,6 +117,7 @@ export function crewPeople(row: WorkBoardRow): CrewPerson[] {
         drives: drives(w.role),
         truck: null,
         site: site(w.work_site),
+        contractorWorkerId: w.id,
       })),
     ...(row.customer_worker_list ?? [])
       .filter((w) => w.role !== 'team_lead')

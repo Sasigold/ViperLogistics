@@ -140,6 +140,8 @@ export function useSaveFleetDepartureSettings() {
         p_minutes_before: s.minutes_before,
         p_min_meters: s.min_meters,
         p_lookback_minutes: s.lookback_minutes,
+        p_recipients: s.recipients,
+        p_board_hours_before: s.board_hours_before,
       })
       if (error) throw error
       return data as FleetDepartureSettings
@@ -157,7 +159,7 @@ export function useFleetDepartureChecks(enabled = true) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('fleet_departure_checks')
-        .select('*, profile:profiles(full_name), vehicle:vehicles(name, plate_number)')
+        .select('*, profile:profiles(full_name), contractor_worker:contractor_workers(full_name), vehicle:vehicles(name, plate_number)')
         .order('shift_start', { ascending: false })
         .limit(20)
       if (error) throw error

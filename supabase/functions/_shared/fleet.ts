@@ -181,9 +181,10 @@ export function fleetErrorMessage(status: number, code?: string): string {
 /** וייפר פליט עונה על עד 50 מכשירים בשאלת תזוזה אחת. */
 export const MAX_MOVEMENT_DEVICES = 50
 
-/** שורה מ-`fleet_departure_due()`. */
+/** שורה מ-`fleet_departure_due()`. הנהג: איש צוות או עובד קבלן (0248). */
 export interface DepartureCheck {
-  profile_id: string
+  profile_id: string | null
+  contractor_worker_id?: string | null
   vehicle_id: string
   fleet_device_id: number
   shift_start: string
