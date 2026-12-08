@@ -867,6 +867,14 @@ echo "$OUT91"
 OUT="$OUT
 $OUT91"
 
+# ‏92: לאירוע יש מחיר סופי (0249). אירועים ב-current_date + 1400; מי קובע, היתרה
+# מול הסופי, מסך התשלומים והסיכום, ההפרש בפילוח (מהריהוט) וברווח, "החישוב זז",
+# אירוע שבוטל, אפס וביטול, יומן בלי סכומים.
+OUT92=$($PSQL -d vl -f "$HERE/92_the_event_has_a_final_price.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT92"
+OUT="$OUT
+$OUT92"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"

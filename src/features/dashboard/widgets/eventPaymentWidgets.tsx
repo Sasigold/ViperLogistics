@@ -6,6 +6,7 @@ import { CircleCheck, HandCoins, ICON, Percent, STROKE, XCircle } from '../../..
 import { PERM } from '../../../lib/permissions'
 import { useAuth } from '../../../state/auth'
 import { fmtMonth } from '../../../lib/dates'
+import { fmtSignedMoney } from '../../finance/eventPayments'
 import { ChartFrame } from '../parts/ChartFrame'
 import { ChartTooltip } from '../parts/ChartTooltip'
 import { useDashboard, useSection } from '../dashboardContext'
@@ -254,14 +255,57 @@ export function ClientSummaryWidget(_props: WidgetProps) {
           מחלק את הגובה שהשורה נותנת לכרטיס שווה בשווה בין שורות התאים, כך
           שגם כרטיס שנמתח לגובה השכן שלו אינו משאיר שטח ריק בתחתית. ארבעה
           בשורה רק כשהכרטיס רחב מאוד (רוחב מלא) — אחרת שניים על שניים. */}
-      <CardBody padded={false} className="@container">
-        <div className="grid h-full auto-rows-fr grid-cols-2 gap-px bg-line-subtle @6xl:grid-cols-4">
+      <CardBody padded={false} className="@container flex flex-col">
+        <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-px bg-line-subtle @6xl:grid-cols-4">
           {metrics.map((m) => (
             <MetricCell key={m.key} m={m} />
           ))}
         </div>
+        {payData && Number(payData.final_events ?? 0) > 0 && <FinalPriceStrip v={payData} onClick={onPayments} />}
       </CardBody>
     </Card>
+  )
+}
+
+/**
+ * ‏0249: "היה אמור להגיע 20,000, קיבלתי 10,000" — על כל האירועים בטווח שנקבע
+ * להם מחיר סופי: כמה אירועים, מה החישוב אמר, מה נקבע, וההפרש. שורה דקה מתחת
+ * לתאים ולא תא חמישי — חמישה תאים שוברים את השניים-על-שניים, והשורה מופיעה
+ * רק כשיש מה לומר. לחיצה פותחת את מסך התשלומים, כמו "שולם" ו"עוד לא שולם".
+ */
+function FinalPriceStrip({ v, onClick }: { v: EventPaymentsDashboard; onClick?: (() => void) | null }) {
+  const n = Number(v.final_events ?? 0)
+  const delta = Number(v.final_delta ?? 0)
+  const inner = (
+    <>
+      <span className="min-w-0 truncate">
+        מחיר סופי · {n === 1 ? 'אירוע אחד' : `${n} אירועים`} · מחושב {fmtMoney(Number(v.final_calculated ?? 0))}{' '}
+        ← סופי {fmtMoney(Number(v.final_total ?? 0))}
+      </span>
+      <span
+        dir="ltr"
+        className={cx(
+          'shrink-0 tabular font-semibold',
+          delta < 0 ? 'text-error-text' : delta > 0 ? 'text-success-text' : 'text-ink-secondary',
+        )}
+      >
+        {fmtSignedMoney(delta, fmtMoney)}
+      </span>
+    </>
+  )
+  const cls =
+    'flex w-full items-center justify-between gap-3 border-t border-line-subtle bg-surface px-3 py-2 text-start type-caption text-ink-tertiary'
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      title="מחיר סופי מול החישוב — באירועים שבטווח"
+      className={cx(cls, 'transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:focus-ring')}
+    >
+      {inner}
+    </button>
+  ) : (
+    <div className={cls}>{inner}</div>
   )
 }
 

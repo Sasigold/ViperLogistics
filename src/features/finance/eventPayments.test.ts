@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   commissionError,
   commissionNote,
+  finalPriceDiff,
+  finalStaleNote,
+  fmtSignedMoney,
+  fmtSignedPct,
   incomeFieldHint,
   lineLabel,
   lockedHint,
@@ -201,5 +205,48 @@ describe('a haulage amount edited by hand (0242)', () => {
     expect(
       incomeFieldHint({ ...base, manual_override: false, synced_amount: null }, money),
     ).toBeUndefined()
+  })
+})
+
+describe('final price (0249)', () => {
+  const money = (n: number) => `${n.toLocaleString('en-US')} ₪`
+
+  it('measures the final price against the calculation', () => {
+    // "היה אמור להגיע לי 20,000, קיבלתי בפועל 10,000"
+    expect(finalPriceDiff(20000, 10000)).toEqual({ delta: -10000, pct: -50, direction: 'below' })
+    expect(finalPriceDiff(6800, 7000)).toEqual({ delta: 200, pct: 2.9, direction: 'above' })
+    expect(finalPriceDiff(6800, 6800)).toEqual({ delta: 0, pct: 0, direction: 'same' })
+  })
+
+  it('has no percent of nothing', () => {
+    expect(finalPriceDiff(0, 500)).toEqual({ delta: 500, pct: null, direction: 'above' })
+  })
+
+  it('works in agorot, not floating point', () => {
+    expect(finalPriceDiff(0.3, 0.1 + 0.2).direction).toBe('same')
+    expect(finalPriceDiff(100.1, 100).delta).toBe(-0.1)
+  })
+
+  it('writes the sign out', () => {
+    expect(fmtSignedMoney(-10000, money)).toBe('\u2066−10,000 ₪\u2069')
+    expect(fmtSignedMoney(200, money)).toBe('\u2066+200 ₪\u2069')
+    expect(fmtSignedMoney(0, money)).toBe('0 ₪')
+    expect(fmtSignedPct(-50)).toBe('\u2066(−50%)\u2069')
+    expect(fmtSignedPct(2.9)).toBe('\u2066(+2.9%)\u2069')
+    expect(fmtSignedPct(0)).toBe('')
+    expect(fmtSignedPct(null)).toBe('')
+  })
+
+  it('says both numbers when the calculation moved', () => {
+    expect(finalStaleNote(6800, 6870, money)).toBe(
+      'החישוב השתנה אחרי שנקבע המחיר הסופי: הוא נקבע מול 6,800 ₪, והחישוב עכשיו 6,870 ₪.',
+    )
+  })
+
+  it('filters the events that carry a final price', () => {
+    expect(matchesFilter(100, 0, 'final', true)).toBe(true)
+    expect(matchesFilter(100, 100, 'final', true)).toBe(true)
+    expect(matchesFilter(100, 0, 'final', false)).toBe(false)
+    expect(matchesFilter(100, 0, 'final')).toBe(false)
   })
 })

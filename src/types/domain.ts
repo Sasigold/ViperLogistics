@@ -175,7 +175,24 @@ export type EventPaymentSummary =
       viperflow: { locked: boolean } | null
       /** null כשאין `can_edit_income` */
       income_categories: EventIncomeEditCategory[] | null
+      /** ‏0249: מה שהחישוב אומר — לוגיסטיקה + חלק וייפר מההכנסות + חיובים — גם כשנקבע מחיר סופי.
+          חסר מול שרת מלפני 0249. */
+      calculated?: number
+      /** ‏0249: המחיר הסופי שנקבע ביד; null = אין, ו"מגיע" הוא המחושב */
+      final_price?: EventFinalPrice | null
     }
+
+/** המחיר הסופי של אירוע (0249): כמה מגיע לוייפר, כפי שנקבע ביד במקום החישוב */
+export interface EventFinalPrice {
+  amount: number
+  /** הסכום המחושב ברגע הקביעה */
+  basis: number
+  note: string | null
+  set_at: string
+  set_by_name: string | null
+  /** החישוב זז מאז הקביעה — "החישוב השתנה אחרי שנקבע המחיר הסופי" */
+  stale: boolean
+}
 
 /** שורה במסך התשלומים — `event_payments_list` (0205) */
 export interface EventPaymentRow {
@@ -194,6 +211,11 @@ export interface EventPaymentRow {
   balance: number
   payments_count: number
   last_paid_at: string | null
+  /** ‏0249: החישוב; `due` הוא המחיר הסופי כשנקבע. חסרים מול שרת מלפני 0249 */
+  calculated?: number
+  final_price?: number | null
+  /** החישוב זז מאז שנקבע המחיר הסופי */
+  final_stale?: boolean
 }
 
 /** מה ש-`event_payments_dashboard` מחזיר (0205); null למי שאינו רשאי */
@@ -209,6 +231,15 @@ export interface EventPaymentsDashboard {
   /** כל הלקוחות שתשלומי אירועים דלוקים אצלם — האפשרויות של הפילטר (0208) */
   customer_options?: EventPaymentsCustomer[]
   months: { month: string; events: number; due: number; paid: number; unpaid: number }[]
+  /** ‏0249: סך החישוב בטווח (`due` נספר מול המחירים הסופיים) */
+  calculated?: number
+  /** ‏0249: אירועים שנקבע להם מחיר סופי — כמה, מה החישוב אמר עליהם, מה נקבע, וההפרש */
+  final_events?: number
+  final_calculated?: number
+  final_total?: number
+  final_delta?: number
+  /** מתוכם — כמה שהחישוב זז אצלם מאז הקביעה */
+  final_stale?: number
 }
 
 export interface EventPaymentsCustomer {

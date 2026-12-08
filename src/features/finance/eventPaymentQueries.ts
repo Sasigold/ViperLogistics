@@ -174,3 +174,24 @@ export function useReleaseEventIncome() {
     },
   })
 }
+
+/**
+ * המחיר הסופי של אירוע (0249): כמה מגיע לוייפר, במקום הסכום המחושב. ‏null
+ * מבטל — האירוע חוזר למחושב. כל קביעה, גם באותו סכום, מאשרת את החישוב הנוכחי
+ * כבסיס ומורידה את "החישוב השתנה". הוא משנה גם את הרווח ואת פילוח ההכנסות,
+ * ולכן `invalidateEventPayments` פוסל גם את הדשבורד.
+ */
+export function useSetEventFinalPrice() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { eventId: string; amount: number | null; note: string | null }) => {
+      const { error } = await supabase.rpc('event_final_price_set', {
+        p_event_id: input.eventId,
+        p_amount: input.amount,
+        p_note: input.note,
+      })
+      if (error) throw error
+    },
+    onSuccess: () => invalidateEventPayments(qc),
+  })
+}

@@ -7,6 +7,7 @@ import {
   ICON,
   Lock,
   Pencil,
+  PencilLine,
   Plus,
   RotateCcw,
   STROKE,
@@ -34,13 +35,23 @@ import {
 } from '../../components/ui'
 import { fmtDate } from '../../lib/dates'
 import { errorMessage } from '../../lib/errors'
-import type { EventIncomeEditCategory, EventPayment, EventPaymentLine, PaymentMethod } from '../../types/domain'
+import type {
+  EventFinalPrice,
+  EventIncomeEditCategory,
+  EventPayment,
+  EventPaymentLine,
+  PaymentMethod,
+} from '../../types/domain'
 import {
   METHOD_LABELS,
   STATE_LABELS,
   STATE_TONES,
   commissionError,
   commissionNote,
+  finalPriceDiff,
+  finalStaleNote,
+  fmtSignedMoney,
+  fmtSignedPct,
   incomeFieldHint,
   lineLabel,
   lockedHint,
@@ -58,6 +69,7 @@ import {
   useRemoveEventPayment,
   useReleaseEventIncome,
   useSaveEventIncome,
+  useSetEventFinalPrice,
   useSetIncomeCommission,
 } from './eventPaymentQueries'
 
@@ -81,6 +93,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
   const [chargeOpen, setChargeOpen] = useState(false)
   const [incomeOpen, setIncomeOpen] = useState(false)
   const [commissionLine, setCommissionLine] = useState<EventPaymentLine | null>(null)
+  const [finalOpen, setFinalOpen] = useState(false)
 
   if (isLoading) {
     return bare ? (
@@ -105,6 +118,12 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
   const lockedLines = data.lines.filter((l) => l.synced)
   const editableCategories = (data.income_categories ?? []).filter((c) => c.editable)
   const staleLines = data.lines.filter((l) => l.commission_stale)
+  /* ‏0249: המחיר הסופי. ‏`calculated` חסר מול שרת מלפני 0249 — אז גם אין לאן
+     לשמור, והכפתור אינו מוצג. אירוע שבוטל אינו נספר במחיר הסופי שלו. */
+  const finalSupported = data.calculated !== undefined
+  const calculated = Number(data.calculated ?? data.due)
+  const final = data.final_price ?? null
+  const finalActive = !!final && !data.cancelled
 
   const removePayment = async (p: EventPayment) => {
     const ok = await confirm(`למחוק את התשלום של ${fmtMoney(p.amount)} מ-${fmtDate(p.received_at)}?`, {
@@ -167,6 +186,15 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
     </Button>
   )
 
+  /* ‏0249: "היה אמור להגיע לי 20,000, קיבלתי בפועל 10,000" — מחיר סופי במקום
+     החישוב. כשכבר נקבע, העריכה עוברת לעיפרון שליד "סך הכול מגיע". */
+  const finalButton = canEditIncome && finalSupported && !data.cancelled && !final && (
+    <Button size="sm" variant="ghost" onClick={() => setFinalOpen(true)}>
+      <PencilLine size={ICON.sm} strokeWidth={STROKE} />
+      קביעת מחיר סופי
+    </Button>
+  )
+
   /* ‏0212: עריכת הסכומים — ריהוט חדש, ישן, כיסאות, הובלות. */
   const incomeButton = canEditIncome && !data.cancelled && editableCategories.length > 0 && (
     <Button size="sm" variant="ghost" onClick={() => setIncomeOpen(true)}>
@@ -195,6 +223,20 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
           <span>
             שים לב: המפרט השתנה לאחר קביעת העמלה ({staleLines.map((l) => l.label).join(', ')}) — יש לתמחר
             מחדש את העמלה.
+          </span>
+        </div>
+      )}
+
+      {/* ‏0249: החישוב זז אחרי שנקבע המחיר הסופי — באותו מקום של "המפרט השתנה" */}
+      {finalActive && final.stale && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 type-caption text-warning-text"
+        >
+          <AlertTriangle size={ICON.sm} strokeWidth={STROKE} className="mt-0.5 shrink-0" />
+          <span>
+            {finalStaleNote(Number(final.basis), calculated, fmtMoney)}
+            {canEditIncome && ' כדי לאשר אותו מול החישוב החדש — עריכת המחיר הסופי ושמירה.'}
           </span>
         </div>
       )}
@@ -256,10 +298,11 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
             עדיין אין על האירוע מחיר או הכנסות — אין סכום לגבייה.
           </p>
         )}
-        {(chargeButton || incomeButton) && (
+        {(chargeButton || incomeButton || finalButton) && (
           <div className="flex flex-wrap gap-1 py-1.5">
             {chargeButton}
             {incomeButton}
+            {finalButton}
           </div>
         )}
         {canEditIncome && lockedLines.length > 0 && !data.cancelled && (
@@ -268,13 +311,31 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
             {lockedHint(lockedLines.map((l) => l.label))}
           </p>
         )}
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <dt className="type-body font-semibold">סך הכול מגיע</dt>
-          <dd dir="ltr" className="tabular-nums type-title font-semibold text-primary">
-            {fmtMoney(data.due)}
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <dt className="flex flex-wrap items-center gap-1.5 type-body font-semibold">
+            סך הכול מגיע
+            {finalActive && <Badge tone="info">מחיר סופי</Badge>}
+          </dt>
+          <dd className="flex shrink-0 items-center gap-1">
+            <span dir="ltr" className="tabular-nums type-title font-semibold text-primary">
+              {fmtMoney(data.due)}
+            </span>
+            {canEditIncome && finalActive && (
+              <IconButton label="עריכת המחיר הסופי" size="sm" onClick={() => setFinalOpen(true)}>
+                <Pencil size={ICON.sm} strokeWidth={STROKE} />
+              </IconButton>
+            )}
           </dd>
         </div>
       </dl>
+
+      {/* ‏0249: ההשוואה — מה שהחישוב אמר, מה שנקבע, וההפרש */}
+      {finalActive && <FinalPriceComparison calculated={calculated} final={final} />}
+      {final && data.cancelled && (
+        <p className="type-caption text-ink-tertiary">
+          לאירוע נקבע מחיר סופי של {fmtMoney(Number(final.amount))} — הוא אינו נספר כל עוד האירוע מבוטל.
+        </p>
+      )}
 
       {/* שולם מול יתרה */}
       <div className="space-y-2 rounded-xl border border-line-subtle bg-subtle/50 p-3">
@@ -365,6 +426,13 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
         categories={data.income_categories ?? []}
       />
       <CommissionModal line={commissionLine} onClose={() => setCommissionLine(null)} eventId={eventId} />
+      <FinalPriceModal
+        open={finalOpen}
+        onClose={() => setFinalOpen(false)}
+        eventId={eventId}
+        calculated={calculated}
+        final={final}
+      />
     </div>
   )
 
@@ -380,6 +448,190 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
       />
       <CardBody>{body}</CardBody>
     </Card>
+  )
+}
+
+const DIFF_TONES = {
+  below: 'text-error-text',
+  above: 'text-success-text',
+  same: 'text-ink-secondary',
+} as const
+
+/**
+ * ההשוואה של המחיר הסופי (0249): שלושה מספרים בשורה — מה שהחישוב אמר, מה
+ * שנקבע, וכמה זה זז — ומתחתם ההערה ומי קבע. אותו מבנה של "שולם / יתרה".
+ */
+function FinalPriceComparison({ calculated, final }: { calculated: number; final: EventFinalPrice }) {
+  const diff = finalPriceDiff(calculated, Number(final.amount))
+  return (
+    <div className="space-y-2 rounded-xl border border-line-subtle p-3">
+      <div className="grid grid-cols-3 gap-3">
+        <div className="min-w-0">
+          <p className="type-caption text-ink-tertiary">מחושב</p>
+          <p dir="ltr" className="text-end tabular-nums type-body font-semibold text-ink-secondary">
+            {fmtMoney(calculated)}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="type-caption text-ink-tertiary">מחיר סופי</p>
+          <p dir="ltr" className="text-end tabular-nums type-body font-semibold">
+            {fmtMoney(Number(final.amount))}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="type-caption text-ink-tertiary">הפרש</p>
+          <p dir="ltr" className={cx('text-end tabular-nums type-body font-semibold', DIFF_TONES[diff.direction])}>
+            {fmtSignedMoney(diff.delta, fmtMoney)}
+          </p>
+          {diff.pct != null && diff.pct !== 0 && (
+            <p dir="ltr" className={cx('text-end tabular-nums type-caption', DIFF_TONES[diff.direction])}>
+              {fmtSignedPct(diff.pct)}
+            </p>
+          )}
+        </div>
+      </div>
+      <p className="border-t border-line-subtle/60 pt-2 type-caption text-ink-tertiary">
+        {final.note && <span className="whitespace-pre-line text-ink-secondary">{final.note} · </span>}
+        נקבע{final.set_by_name ? ` ע״י ${final.set_by_name}` : ''} ב-{fmtDate(final.set_at)}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * קביעת המחיר הסופי (0249): כמה מגיע לוייפר על האירוע בפועל. החלון מראה את
+ * המחושב ואת ההפרש בזמן ההקלדה, ואומר לאן ההפרש הולך בדשבורד. שמירה — גם
+ * באותו סכום — מאשרת את המחיר מול החישוב הנוכחי; "חזרה למחושב" מבטלת אותו.
+ */
+function FinalPriceModal({
+  open,
+  onClose,
+  eventId,
+  calculated,
+  final,
+}: {
+  open: boolean
+  onClose: () => void
+  eventId: string
+  calculated: number
+  final: EventFinalPrice | null
+}) {
+  const toast = useToast()
+  const set = useSetEventFinalPrice()
+  const [raw, setRaw] = useState('')
+  const [note, setNote] = useState('')
+
+  const [openedFor, setOpenedFor] = useState(false)
+  if (open !== openedFor) {
+    setOpenedFor(open)
+    if (open) {
+      setRaw(final ? String(Number(final.amount)) : '')
+      setNote(final?.note ?? '')
+    }
+  }
+
+  // אפס מותר: "לא קיבלתי כלום על האירוע הזה" היא הכרעה
+  const amount = parseCommission(raw)
+  const error = raw.trim() && amount == null ? 'סכום לא תקין' : null
+  const diff = amount != null ? finalPriceDiff(calculated, amount) : null
+
+  const save = (value: number | null) => {
+    set.mutate(
+      { eventId, amount: value, note: value == null ? null : note.trim() || null },
+      {
+        onSuccess: () => {
+          toast.success(value == null ? 'האירוע חזר לסכום המחושב' : `נקבע מחיר סופי של ${fmtMoney(value)}`)
+          onClose()
+        },
+        onError: (e) => toast.error(errorMessage(e)),
+      },
+    )
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="מחיר סופי"
+      description="כמה מגיע לוייפר על האירוע בפועל, במקום הסכום המחושב. היתרה, מסך התשלומים והרווח בדשבורד נספרים לפיו."
+      footer={
+        <>
+          {final && (
+            <Button variant="ghost" loading={set.isPending && set.variables?.amount == null} onClick={() => save(null)}>
+              חזרה למחושב
+            </Button>
+          )}
+          <Button className="ms-auto" onClick={onClose}>
+            ביטול
+          </Button>
+          <Button
+            variant="primary"
+            loading={set.isPending && set.variables?.amount != null}
+            disabled={amount == null}
+            onClick={() => save(amount)}
+          >
+            שמירה
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {final?.stale && (
+          <p className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 type-caption text-warning-text">
+            {finalStaleNote(Number(final.basis), calculated, fmtMoney)} שמירה — גם באותו סכום — מאשרת את המחיר
+            מול החישוב החדש.
+          </p>
+        )}
+
+        <div className="flex items-baseline justify-between gap-3 rounded-lg bg-subtle/60 px-3 py-2">
+          <span className="type-caption text-ink-tertiary">הסכום המחושב</span>
+          <span dir="ltr" className="tabular-nums type-body font-semibold">
+            {fmtMoney(calculated)}
+          </span>
+        </div>
+
+        <Field label="מחיר סופי (₪)" required error={error ?? undefined}>
+          <Input
+            autoFocus
+            inputMode="decimal"
+            dir="ltr"
+            placeholder="0"
+            value={raw}
+            onChange={(e) => setRaw(e.target.value)}
+          />
+        </Field>
+
+        {diff && (
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="type-caption text-ink-tertiary">הפרש מהחישוב</span>
+              <span
+                dir="ltr"
+                className={cx('tabular-nums type-body font-semibold', DIFF_TONES[diff.direction])}
+              >
+                {fmtSignedMoney(diff.delta, fmtMoney)} {fmtSignedPct(diff.pct)}
+              </span>
+            </div>
+            {diff.direction !== 'same' && (
+              <p className="type-caption text-ink-tertiary">
+                בדשבורד ההפרש נספר ברווח ובפילוח ההכנסות — מתוך עמלות הריהוט החדש והישן. הובלות ולוגיסטיקה
+                אינן זזות.
+              </p>
+            )}
+          </div>
+        )}
+
+        <Field label="הערה">
+          <Textarea
+            autoGrow
+            rows={2}
+            placeholder="למשל: סוכם בטלפון עם הלקוח"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </Field>
+      </div>
+    </Modal>
   )
 }
 

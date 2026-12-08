@@ -25,6 +25,7 @@ import { ChartTooltip } from '../parts/ChartTooltip'
 import { useSection } from '../dashboardContext'
 import type { WidgetProps } from '../dashboardTypes'
 import { sectionKpi } from './financeWidgets'
+import { fmtSignedMoney } from '../../finance/eventPayments'
 
 /* ===== shapes the server sends (0069) ===================================== */
 
@@ -70,6 +71,9 @@ interface ProfitSummary {
   profit: number
   pct: number | null
   unrated_shifts: number
+  /** ‏0249: אירועים בטווח שנקבע להם מחיר סופי, וסך ההפרש (סופי − מחושב) שכבר בתוך ההכנסות */
+  final_price_events?: number
+  final_price_delta?: number
 }
 
 /* ===== KPI tiles ========================================================== */
@@ -247,6 +251,7 @@ export function IncomeMixWidget({ height }: WidgetProps) {
 
 const PROFIT_NOTE =
   'סך ההכנסות מחושב לפי פילוח ההכנסות מהאירועים (הובלות שיא עיצובים, לוגיסטיקה לפי לקוח, 20% מריהוט חדש ו-70% מריהוט ישן). ' +
+  'אירוע שנקבע לו מחיר סופי נספר לפיו: ההפרש מהחישוב יורד מעמלות הריהוט החדש והישן. ' +
   'עלות השכר היא משמרות מאושרות בלבד, מוכפלת באחוז עלות המעביד שבהגדרות. ' +
   'אינו כולל תקורה, רכב, ביטוח ומע״מ. ההכנסה מיוחסת לתאריך המשימה/האירוע.'
 
@@ -304,6 +309,18 @@ export function ProfitSummaryWidget(_props: WidgetProps) {
             </li>
           ))}
         </ul>
+
+        {/* ‏0249: ההכנסה כבר כוללת את המחירים הסופיים — הכרטיס אומר כמה ומאיפה */}
+        {Number(data.final_price_events ?? 0) > 0 && (
+          <p className="mt-3 rounded-md bg-subtle px-2 py-1.5 type-caption text-ink-secondary">
+            כולל מחיר סופי ב-
+            {Number(data.final_price_events) === 1 ? 'אירוע אחד' : `${Number(data.final_price_events)} אירועים`}:{' '}
+            <span dir="ltr" className="tabular font-medium">
+              {fmtSignedMoney(Number(data.final_price_delta ?? 0), fmtMoney)}
+            </span>{' '}
+            מול החישוב, מתוך עמלות הריהוט
+          </p>
+        )}
 
         {data.unrated_shifts > 0 && (
           <p className="mt-3 rounded-md bg-warning-subtle px-2 py-1.5 type-caption text-warning-text">

@@ -54,19 +54,68 @@ export const STATE_TONES: Record<PaymentState, 'success' | 'warning' | 'error' |
   none: 'neutral',
 }
 
-/** הסינון של מסך התשלומים. "פתוח" = כל מה שנשארה עליו יתרה. */
-export type PaymentFilter = 'all' | 'open' | 'unpaid' | 'partial' | 'paid'
+/**
+ * הסינון של מסך התשלומים. "פתוח" = כל מה שנשארה עליו יתרה. ‏`final` (0249) =
+ * האירועים שנקבע להם מחיר סופי, בלי קשר למצב התשלום.
+ */
+export type PaymentFilter = 'all' | 'open' | 'unpaid' | 'partial' | 'paid' | 'final'
 
-export function matchesFilter(due: number, paid: number, filter: PaymentFilter): boolean {
+export function matchesFilter(due: number, paid: number, filter: PaymentFilter, hasFinal = false): boolean {
   const state = paymentState(due, paid)
   switch (filter) {
     case 'all':
       return true
     case 'open':
       return state === 'unpaid' || state === 'partial'
+    case 'final':
+      return hasFinal
     default:
       return state === filter
   }
+}
+
+/**
+ * המחיר הסופי מול החישוב (0249): ההפרש בשקלים ובאחוזים מתוך המחושב.
+ * ‏`delta` שלילי = נקבע פחות ממה שהחישוב אמר ("היה אמור להגיע 20,000, קיבלתי
+ * 10,000"). ‏`pct` הוא null כשהמחושב אפס — אין אחוז מתוך כלום.
+ */
+export interface FinalPriceDiff {
+  delta: number
+  pct: number | null
+  direction: 'below' | 'above' | 'same'
+}
+
+export function finalPriceDiff(calculated: number, final: number): FinalPriceDiff {
+  const delta = (cents(final) - cents(calculated)) / 100
+  const pct = cents(calculated) > 0 ? Math.round((delta / calculated) * 1000) / 10 : null
+  return { delta, pct, direction: delta < 0 ? 'below' : delta > 0 ? 'above' : 'same' }
+}
+
+/**
+ * הפרש עם סימן מפורש — "−550 ₪", "+200 ₪". הפרש בלי סימן הוא חידה: האם
+ * קיבלתי יותר או פחות? אפס נכתב בלי סימן.
+ */
+/* הסימן והמספר עטופים בבידוד משמאל-לימין (LRI…PDI), אחרת בטקסט עברי
+   המינוס קופץ לצד השני של הסכום ("550₪ −", "(50%−)"). */
+const LTR = (s: string) => `\u2066${s}\u2069`
+
+export function fmtSignedMoney(n: number, money: (n: number) => string): string {
+  if (cents(n) === 0) return money(0)
+  return LTR(`${n < 0 ? '−' : '+'}${money(Math.abs(n))}`)
+}
+
+/** האחוז שליד ההפרש — "(−8.1%)"; ריק כשאין אחוז או כשאין הפרש. */
+export function fmtSignedPct(pct: number | null): string {
+  if (pct == null || pct === 0) return ''
+  return LTR(`(${pct < 0 ? '−' : '+'}${Math.abs(pct)}%)`)
+}
+
+/**
+ * מה כתוב כשהחישוב זז אחרי שנקבע המחיר הסופי (0249) — שני המספרים, כדי
+ * שהבעלים יחליט אם המחיר עדיין נכון. השרת אומר אם הוא ישן; כאן רק מנסחים.
+ */
+export function finalStaleNote(basis: number, calculated: number, money: (n: number) => string): string {
+  return `החישוב השתנה אחרי שנקבע המחיר הסופי: הוא נקבע מול ${money(basis)}, והחישוב עכשיו ${money(calculated)}.`
 }
 
 /**
