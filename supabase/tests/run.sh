@@ -875,6 +875,14 @@ echo "$OUT92"
 OUT="$OUT
 $OUT92"
 
+# ‏93: עוזר ה-AI באפליקציה (0250). דמויות 93a1/93a2/93c1; המפתח למנהלי מערכת בלבד,
+# הכול סגור ל-authenticated, השינוי שממתין לאישור (אחד, של מי שביקש, נתפס פעם אחת,
+# פג), יומן השימוש בלי טקסט והתקרה.
+OUT93=$($PSQL -d vl -f "$HERE/93_the_ai_assistant_in_the_app.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT93"
+OUT="$OUT
+$OUT93"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"
