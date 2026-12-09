@@ -185,6 +185,8 @@ export const PERM = {
   /* ‏0236: עוזר הוואטסאפ — צוות בלבד, כבוי כברירת מחדל. הבוט פועל בהרשאות של מי
      שכותב, ולכן המפתח רק פותח את הערוץ; מה שמותר בו נקבע בשאר המפתחות. */
   ASSISTANT_WHATSAPP: 'assistant.whatsapp',
+  /* ‏0250: עוזר ה-AI באפליקציה — מנהלי מערכת בלבד (applies_to ריק). */
+  ASSISTANT_CHAT: 'assistant.chat',
   PRICING_VIEW: 'pricing.view',
   PRICING_EDIT: 'pricing.edit',
   PRICING_MANAGE_RULES: 'pricing.manage_rules',

@@ -53,6 +53,8 @@ export interface LoopDeps<P> {
   /** רגע (ms) שאחריו לא פותחים סבב נוסף */
   deadline: number
   maxRounds: number
+  /** רשות: לפני כל כלי (העוזר באפליקציה מציג מה רץ, 0250) */
+  onTool?(name: string): void
 }
 
 export type LoopStop = 'end' | 'max_rounds' | 'deadline' | 'refusal' | 'max_tokens'
@@ -108,6 +110,7 @@ export async function runLoop<P>(initial: Msg[], deps: LoopDeps<P>): Promise<Loo
     const results: unknown[] = []
     for (const u of uses) {
       tools.push(u.name)
+      deps.onTool?.(u.name)
       let out: ToolOutcome<P>
       try {
         out = await deps.runTool(u.name, u.input, pending)

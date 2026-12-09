@@ -3051,3 +3051,60 @@ export interface WaMessage {
   created_at: string
   profiles?: { full_name: string } | null
 }
+
+/* ===== עוזר ה-AI באפליקציה (0250, edge `assistant-chat`) ===================== */
+
+export type AssistantTone = 'danger' | 'warning' | 'info' | 'success'
+export type AssistantArea = 'crew' | 'attendance' | 'money' | 'fleet' | 'system' | 'general'
+
+/** שורה בכרטיס "מה חשוב היום" ובסיכום היומי (`composeBrief` בשרת) */
+export interface AssistantBriefItem {
+  id: string
+  tone: AssistantTone
+  area: AssistantArea
+  title: string
+  detail?: string
+  /** השאלה שנשלחת לעוזר בלחיצה */
+  prompt: string
+}
+
+/** שינוי שהעוזר הכין וממתין ל"אשר" (`assistant_pending`) */
+export interface AssistantPending {
+  id: string
+  preview: string[]
+  links: string[]
+  expires_at: string
+}
+
+export interface AssistantBrief {
+  items: AssistantBriefItem[]
+  pending: AssistantPending | null
+  /** false — חסר מפתח ה-API בשרת: הכרטיס עובד, השיחה לא */
+  configured: boolean
+}
+
+export interface AssistantDigestSettings {
+  enabled: boolean
+  /** HH:MM, שעון ישראל */
+  time: string
+}
+
+/** `assistant_digest_today()` */
+export interface AssistantDigestToday {
+  settings: AssistantDigestSettings
+  digest: {
+    day: string
+    danger: number
+    warning: number
+    items: AssistantBriefItem[]
+    created_at: string
+    seen_at: string | null
+  } | null
+}
+
+/** מה שה-edge שולח שורה אחרי שורה בזמן הודעה */
+export type AssistantStreamEvent =
+  | { type: 'start' }
+  | { type: 'tool'; name: string; label: string }
+  | { type: 'done'; text: string; pending: AssistantPending | null; stop?: string }
+  | { type: 'error'; message: string }

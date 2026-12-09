@@ -184,5 +184,9 @@ export {
   FileClock,
   CalendarRange,
   ListTodo,
+  // עוזר ה-AI (0250): הכפתור, השליחה והעצירה
+  Sparkles,
+  SendHorizontal,
+  Square,
 } from 'lucide-react'
 

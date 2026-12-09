@@ -28,6 +28,18 @@ function script(replies: ModelReply[]) {
 const base = { now: () => 0, deadline: 1, maxRounds: 8 }
 
 describe('runLoop', () => {
+  it('tells the caller which tool is about to run', async () => {
+    const s = script([uses(['t1', 'schedule', {}], ['t2', 'crew_check', {}]), text('הנה')])
+    const seen: string[] = []
+    await runLoop([{ role: 'user', content: 'x' }], {
+      ...base,
+      call: s.call,
+      runTool: async () => ({ content: '{}' }),
+      onTool: (name) => seen.push(name),
+    })
+    expect(seen).toEqual(['schedule', 'crew_check'])
+  })
+
   it('answers without tools', async () => {
     const s = script([text('שלום')])
     const r = await runLoop([{ role: 'user', content: 'היי' }], { ...base, call: s.call, runTool: async () => ({ content: '' }) })

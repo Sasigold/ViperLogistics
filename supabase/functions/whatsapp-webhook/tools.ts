@@ -63,22 +63,22 @@ export interface ToolOutcome {
   pending?: PendingOp[]
 }
 
-const PERIODS = ['today', 'tomorrow', 'this_week', 'next_week', 'this_month', 'last_month', 'next_month'] as const
+export const PERIODS = ['today', 'tomorrow', 'this_week', 'next_week', 'this_month', 'last_month', 'next_month'] as const
 const MAX_RESULT = 12_000
 const MAX_FILE = 14 * 1024 * 1024
 
-const json = (v: unknown) => {
+export const json = (v: unknown) => {
   const s = JSON.stringify(v)
   return s.length <= MAX_RESULT ? s : `${s.slice(0, MAX_RESULT)} …(truncated)`
 }
 
-const link = (ctx: ToolCtx, path: string) => `${ctx.appUrl}${path}`
+export const link = (ctx: ToolCtx, path: string) => `${ctx.appUrl}${path}`
 const eventLink = (ctx: ToolCtx, id: string) => link(ctx, `/events/${id}`)
 
 type Input = Record<string, unknown>
 
 /** טווח תאריכים: period, או date_from/date_to, או ברירת מחדל */
-function range(ctx: ToolCtx, i: Input, fallback: Period, maxDays: number): { from: string; to: string } {
+export function range(ctx: ToolCtx, i: Input, fallback: Period, maxDays: number): { from: string; to: string } {
   let from = args.date(i, 'date_from')
   let to = args.date(i, 'date_to')
   if (i.period !== undefined && i.period !== null && i.period !== '') {
@@ -92,10 +92,10 @@ function range(ctx: ToolCtx, i: Input, fallback: Period, maxDays: number): { fro
   return { from, to }
 }
 
-const rangeText = (r: { from: string; to: string }, today: string) =>
+export const rangeText = (r: { from: string; to: string }, today: string) =>
   r.from === r.to ? fmtDay(r.from, today) : `${fmtDay(r.from, today)} – ${fmtDay(r.to, today)}`
 
-const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`
+export const likePattern = (q: string) => `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`
 
 const times = (r: { task_date: string; onsite_start_time: string | null; warehouse_start_time: string | null; hours_count: number | string | null }): TaskTimes => ({
   date: r.task_date,
@@ -104,7 +104,7 @@ const times = (r: { task_date: string; onsite_start_time: string | null; warehou
   hours: r.hours_count == null ? null : Number(r.hours_count),
 })
 
-interface BoardRow extends CrewRow {
+export interface BoardRow extends CrewRow {
   id: string
   event_id: string | null
   task_type_name: string
@@ -129,7 +129,7 @@ interface BoardRow extends CrewRow {
 
 // תאריכים ושעות כטקסט: postgres.js הופך date ל-Date של JS, וזה שובר השוואות.
 // ‏updated_at כטקסט: Date מעגל למילישניות, והעמודה שומרת מיקרו-שניות.
-const BOARD_COLUMNS = `w.id, w.event_id, w.task_type_name, w.task_type_code, w.title, w.task_date::text as task_date,
+export const BOARD_COLUMNS = `w.id, w.event_id, w.task_type_name, w.task_type_code, w.title, w.task_date::text as task_date,
   w.warehouse_start_time::text as warehouse_start_time, w.onsite_start_time::text as onsite_start_time,
   w.hours_count::float8 as hours_count, w.worker_count, w.status_name, w.status_code,
   w.team_lead_name, w.team_lead_id, w.team_lead_kind, w.workers, w.drivers, w.contractor_worker_list,
@@ -138,7 +138,7 @@ const BOARD_COLUMNS = `w.id, w.event_id, w.task_type_name, w.task_type_code, w.t
   (select e.event_date::text from events e where e.id = w.event_id) as event_date`
 
 /** משימה בשורה אחת, כפי שהמודל צריך אותה */
-function compactTask(ctx: ToolCtx, w: BoardRow) {
+export function compactTask(ctx: ToolCtx, w: BoardRow) {
   const crew = crewSize(w)
   const need = w.worker_count ?? 0
   const names = (l: { name: string }[] | null | undefined) => (l ?? []).map((x) => x.name)
@@ -168,7 +168,7 @@ function compactTask(ctx: ToolCtx, w: BoardRow) {
   }
 }
 
-async function boardRow(tx: Tx, taskId: string): Promise<BoardRow> {
+export async function boardRow(tx: Tx, taskId: string): Promise<BoardRow> {
   const [r] = await tx.unsafe(`select ${BOARD_COLUMNS} from work_board_view w where w.id = $1::uuid`, [taskId])
   if (!r) throw new ArgError('task not found (or not visible to this user)')
   return r as unknown as BoardRow
@@ -180,7 +180,7 @@ const taskWhen = (ctx: ToolCtx, w: BoardRow) =>
     w.event_date && w.event_date !== w.task_date ? ` (המשימה ב${fmtDay(w.task_date, ctx.today)})` : ''
   }`
 
-const taskTitle = (ctx: ToolCtx, w: BoardRow) => `${w.title || w.task_type_name} · ${taskWhen(ctx, w)}`
+export const taskTitle = (ctx: ToolCtx, w: BoardRow) => `${w.title || w.task_type_name} · ${taskWhen(ctx, w)}`
 
 interface EventRow {
   id: string
@@ -224,7 +224,7 @@ const PROFIT_KEYS = ['dashboard.margin', 'dashboard.payroll', 'dashboard.contrac
 
 // ===== שאלות ===============================================================
 
-const READ: Record<string, (ctx: ToolCtx, i: Input) => Promise<unknown>> = {
+export const READ: Record<string, (ctx: ToolCtx, i: Input) => Promise<unknown>> = {
   async find_events(ctx, i) {
     const q = args.text(i, 'query', { max: 80 })
     const dated = !!(i.period || i.date_from || i.date_to)
@@ -512,9 +512,9 @@ const READ: Record<string, (ctx: ToolCtx, i: Input) => Promise<unknown>> = {
 
 // ===== שינויים: הכנה ========================================================
 
-type Prepare = (ctx: ToolCtx, i: Input) => Promise<PendingOp>
+export type Prepare = (ctx: ToolCtx, i: Input) => Promise<PendingOp>
 
-const PREPARE: Record<string, Prepare> = {
+export const PREPARE: Record<string, Prepare> = {
   async reschedule_task(ctx, i) {
     const taskId = args.uuid(i, 'task_id')!
     const date = args.date(i, 'date')
