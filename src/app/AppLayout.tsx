@@ -25,6 +25,9 @@ import { usePushNavigation, usePushSync } from '../features/notifications/pushQu
 import { useRealtimeSync } from '../features/sync/useRealtimeSync'
 import { CommandPalette } from '../features/search/CommandPalette'
 import { CommandNavBadge } from '../features/command/CommandNavBadge'
+import { AssistantButton } from '../features/assistant/AssistantButton'
+import { AssistantPanel } from '../features/assistant/AssistantPanel'
+import { PERM } from '../lib/permissionKeys'
 import { NAV_SECTIONS, ROUTE_LABELS, bottomNavItems, navAudience, navItemVisible, visibleNavSections } from './nav'
 import type { NavItem, NavSection } from './nav'
 import { PageTitleProvider, useCurrentPageTitle } from './breadcrumbs'
@@ -82,6 +85,8 @@ export default function AppLayout() {
   }, [])
 
   const sections = visibleNavSections(has, navAudience(me))
+  // ‏0250: עוזר ה-AI — מנהלי מערכת בלבד (המפתח לא חל על אף סוג משתמש)
+  const assistant = has(PERM.ASSISTANT_CHAT)
 
   return (
     <PageTitleProvider>
@@ -186,6 +191,7 @@ export default function AppLayout() {
             </button>
 
             <div className="flex items-center gap-0.5">
+              {assistant && <AssistantButton />}
               <NotificationsBell />
               <IconButton
                 label={theme === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר'}
@@ -291,6 +297,9 @@ export default function AppLayout() {
             </RouteGate>
           </main>
         </div>
+
+        {/* ── עוזר ה-AI: עמודה בסוף במסך רחב, מעל התוכן בצר ── */}
+        {assistant && <AssistantPanel />}
 
         <BottomNav sections={sections} onMore={() => setMobileNav(true)} />
 

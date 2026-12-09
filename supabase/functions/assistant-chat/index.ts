@@ -26,7 +26,7 @@ import { israelNow } from '../_shared/whatsapp.ts'
 import { asUser, becomeUser, dbError, service } from '../whatsapp-webhook/db.ts'
 import type { ExecResult, PendingOp, ToolCtx } from '../whatsapp-webhook/tools.ts'
 import { aiError, runWebTurn, webModel } from './agent.ts'
-import { execAny, gatherBrief } from './tools.ts'
+import { execAny, gatherBrief, webToolCtx } from './tools.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -67,22 +67,7 @@ async function whoIs(req: Request): Promise<Me | Response> {
   return { uid, profileId: r.me.profile.id, name: r.me.profile.full_name ?? '', caps: r.me.capabilities ?? {} }
 }
 
-function toolCtx(me: Me, now: Date): ToolCtx {
-  return {
-    uid: me.uid,
-    profileId: me.profileId,
-    isAdmin: true,
-    offered: new Set(),
-    // אין כאן קבוצה ואין קובץ: הכלים של וואטסאפ רואים צ'אט פרטי
-    chat: { id: 'web', isGroup: false, participants: [], botWid: '' },
-    today: israelNow(now).date,
-    now,
-    // קישורים יחסיים: החלונית פותחת אותם בתוך האפליקציה
-    appUrl: '',
-    file: null,
-    anthropicKey: Deno.env.get('ANTHROPIC_API_KEY') ?? '',
-  }
-}
+const toolCtx = (me: Me, now: Date): ToolCtx => webToolCtx(me, now)
 
 interface PendingOut {
   id: string

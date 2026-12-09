@@ -89,14 +89,14 @@ select vault.update_secret(id, 'http://api-gw:8000/functions/v1/notify-dispatch'
 
 הפונקציות שחייבות לעבור בלי JWT (כל אחת מאמתת סוד משלה בקוד):
 `notify-dispatch`, `viperflow-webhook`, `arco-intake`, `arco-dispatch`,
-`invoice-gmail`, `whatsapp-webhook`, `fleet-expiry-sweep`.
+`invoice-gmail`, `whatsapp-webhook`, `fleet-expiry-sweep`, `assistant-digest` (0250).
 
 ב-`main/index.ts`, במקום שבו נבדק `VERIFY_JWT`, מוסיפים פטור לרשימה הזו
 (שם הפונקציה הוא החלק הראשון בנתיב, `service_name`):
 
 ```ts
 const NO_JWT = new Set(['notify-dispatch', 'viperflow-webhook', 'arco-intake', 'arco-dispatch',
-  'invoice-gmail', 'whatsapp-webhook', 'fleet-expiry-sweep'])
+  'invoice-gmail', 'whatsapp-webhook', 'fleet-expiry-sweep', 'assistant-digest'])
 // ...
 if (req.method !== 'OPTIONS' && VERIFY_JWT && !NO_JWT.has(service_name)) { /* הבדיקה הקיימת */ }
 ```

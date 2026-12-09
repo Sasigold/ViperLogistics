@@ -9,6 +9,7 @@ import { dismissSplash } from './app/splash'
 import { ErrorBoundary, ToastProvider } from './components/ui'
 import { reportError } from './lib/reportError'
 import { clearCachedReads } from './lib/cachedReads'
+import { clearAssistantHistory } from './features/assistant/assistantStore'
 import { useAuth } from './state/auth'
 import { installZoomGuard } from './lib/zoomGuard'
 
@@ -48,6 +49,8 @@ useAuth.subscribe((state) => {
   if (lastUserId !== null && userId !== lastUserId) {
     queryClient.clear()
     void clearCachedReads()
+    // שיחות עוזר ה-AI שמורות בדפדפן בלבד, ושייכות למי שניהל אותן (0250)
+    clearAssistantHistory()
   }
   lastUserId = userId
 })

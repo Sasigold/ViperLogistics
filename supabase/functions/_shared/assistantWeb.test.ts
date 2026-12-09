@@ -4,6 +4,8 @@ import {
   cleanHistory,
   cleanPage,
   composeBrief,
+  DATA_CATALOG,
+  digestText,
   toolLabel,
   WEB_MODEL,
   WEB_SYSTEM_PROMPT,
@@ -189,22 +191,25 @@ describe('composeBrief', () => {
     expect(items.map((i) => [i.id, i.tone])).toEqual([
       ['double', 'danger'],
       ['missions', 'danger'],
+      ['peak', 'danger'],
       ['missing', 'warning'],
       ['unpublished', 'warning'],
-      ['peak', 'danger'],
       ['receivables', 'info'],
       ['today', 'info'],
     ])
-    expect(items[0].title).toBe('2 התנגשויות שיבוץ בשבוע הקרוב')
-    expect(items[1].title).toBe('משימת ניהול אחת באיחור')
-    expect(items[2].title).toBe('חסר צוות ב-3 משימות בשבוע הקרוב')
-    expect(items[2].detail).toBe('חסרים 4 עובדים, ראש צוות אחד, 2 נהגים')
-    expect(items[2].prompt).toBe('תשבץ לי עובדים לשבוע הקרוב')
-    expect(items[3].title).toBe('מחר משימה אחת לא פורסמה')
-    expect(items[4].title).toBe('העומס הכבד ביותר: יום ה׳ 10/12')
-    expect(items[4].detail).toBe('ב-09:00 נדרשים 18 עובדים בבת אחת מול קיבולת של 14 · חסרים 6 בשיבוץ')
-    expect(items[5].title).toBe('₪12,500 פתוחים מלקוחות החודש')
-    expect(items[5].detail).toBe('3 אירועים')
+    const by = (id: string) => items.find((i) => i.id === id)!
+    expect(by('double').title).toBe('2 התנגשויות שיבוץ בשבוע הקרוב')
+    expect(by('missions').title).toBe('משימת ניהול אחת באיחור')
+    expect(by('missing').title).toBe('חסר צוות ב-3 משימות בשבוע הקרוב')
+    expect(by('missing').detail).toBe('חסרים 4 עובדים, ראש צוות אחד, 2 נהגים')
+    expect(by('missing').prompt).toBe('תשבץ לי עובדים לשבוע הקרוב')
+    expect(by('unpublished').title).toBe('מחר משימה אחת לא פורסמה')
+    expect(by('peak').title).toBe('העומס הכבד ביותר: יום ה׳ 10/12')
+    expect(by('peak').detail).toBe('ב-09:00 נדרשים 18 עובדים בבת אחת מול קיבולת של 14 · חסרים 6 בשיבוץ')
+    expect(by('receivables').title).toBe('₪12,500 פתוחים מלקוחות החודש')
+    expect(by('receivables').detail).toBe('3 אירועים')
+    expect(by('missing').area).toBe('crew')
+    expect(by('receivables').area).toBe('money')
     for (const i of items) expect(i.prompt.length).toBeGreaterThan(5)
   })
 
@@ -225,5 +230,98 @@ describe('composeBrief', () => {
 
   it('an unknown missions count is not shown', () => {
     expect(composeBrief({ ...calm, overdueMissions: null }).some((i) => i.id === 'missions')).toBe(false)
+  })
+
+  it('attendance, money, fleet and integrations become alerts, most urgent first', () => {
+    const items = composeBrief({
+      ...calm,
+      attendance: { noClockYesterday: 3, openShifts: 1, lateToday: 2, pendingReview: 4 },
+      overdue: { events: 2, balance: 8400.6 },
+      staleFinal: 1,
+      trend: { revenue: 120000, prev: 100000, days: 8 },
+      fleet: { docsExpired: 1, docsSoon: 2, licenses: 1, notStarted: 1 },
+      integrations: { viperflowFailed: 2, arcoFailed: 1, arcoStuck: 3 },
+    })
+    expect(items.map((i) => [i.id, i.tone, i.area])).toEqual([
+      ['docs_expired', 'danger', 'fleet'],
+      ['viperflow', 'danger', 'system'],
+      ['arco', 'danger', 'system'],
+      ['no_clock', 'warning', 'attendance'],
+      ['open_shifts', 'warning', 'attendance'],
+      ['overdue', 'warning', 'money'],
+      ['stale_final', 'warning', 'money'],
+      ['docs_soon', 'warning', 'fleet'],
+      ['licenses', 'warning', 'fleet'],
+      ['not_started', 'warning', 'fleet'],
+      ['late', 'info', 'attendance'],
+      ['pending_review', 'info', 'attendance'],
+      ['trend', 'info', 'money'],
+      ['today', 'info', 'general'],
+    ])
+    const by = (id: string) => items.find((i) => i.id === id)!
+    expect(by('docs_expired').title).toBe('פג תוקף של מסמך רכב אחד')
+    expect(by('viperflow').title).toBe('2 עדכונים מ-ViperFlow נכשלו ביומיים האחרונים')
+    expect(by('arco').detail).toBe('הודעה אחת נכשלה ביומיים האחרונים · 3 הודעות תקועות יותר משעה')
+    expect(by('no_clock').title).toBe('אתמול 3 עובדים שובצו ולא החתימו')
+    expect(by('open_shifts').title).toBe('משמרת אחת פתוחה יותר מ-14 שעות')
+    expect(by('overdue').title).toBe('₪8,401 עוד לא שולמו על אירועים שעברו')
+    expect(by('overdue').detail).toBe('2 אירועים')
+    expect(by('stale_final').title).toBe('אירוע אחד עם מחיר סופי שלא עודכן')
+    expect(by('docs_soon').title).toBe('2 מסמכי רכב פגים בחודש הקרוב')
+    expect(by('licenses').title).toBe('רישיון נהיגה אחד פג או עומד לפוג')
+    expect(by('not_started').title).toBe('רכב אחד לא יצא בזמן ב-24 השעות האחרונות')
+    expect(by('late').title).toBe('היום 2 עובדים התחילו באיחור')
+    expect(by('pending_review').title).toBe('4 דיווחי שעות ממתינים לאישור')
+    expect(by('trend').title).toBe('הכנסות החודש עד היום: ₪120,000')
+    expect(by('trend').detail).toBe('עלייה של 20% מול 8 הימים הראשונים של החודש שעבר')
+    expect(items.some((i) => i.id === 'ok')).toBe(false)
+  })
+
+  it('zeros raise nothing, and a quiet day is "all in order"', () => {
+    const items = composeBrief({
+      ...calm,
+      attendance: { noClockYesterday: 0, openShifts: 0, lateToday: 0, pendingReview: 0 },
+      overdue: { events: 0, balance: 0 },
+      staleFinal: 0,
+      trend: { revenue: 0, prev: 0, days: 8 },
+      fleet: { docsExpired: 0, docsSoon: 0, licenses: 0, notStarted: 0 },
+      integrations: { viperflowFailed: 0, arcoFailed: 0, arcoStuck: 0 },
+    })
+    expect(items.map((i) => i.id)).toEqual(['ok', 'today'])
+    expect(items[0].title).toBe('הכל מסודר')
+  })
+
+  it('a falling month says so', () => {
+    const items = composeBrief({ ...calm, trend: { revenue: 75000, prev: 100000, days: 10 } })
+    expect(items.find((i) => i.id === 'trend')!.detail).toBe('ירידה של 25% מול 10 הימים הראשונים של החודש שעבר')
+  })
+})
+
+describe('digestText', () => {
+  const base: BriefInput = {
+    today: '2026-12-08', todayTasks: 2, tomorrowTasks: 3, missingCrewTasks: 0, missingWorkers: 0, missingLead: 0,
+    missingDrivers: 0, doubleBookings: 0, unpublishedTomorrow: 0, peak: null, overdueMissions: 0, receivables: null,
+  }
+
+  it('counts what is urgent and what needs handling, and lists the first three', () => {
+    const d = digestText(composeBrief({ ...base, doubleBookings: 1, unpublishedTomorrow: 2, fleet: { docsExpired: 0, docsSoon: 1, licenses: 1, notStarted: 0 } }))
+    expect(d.title).toBe('הסיכום היומי: דבר אחד דחוף · 3 לטיפול')
+    expect(d.body).toBe('התנגשות שיבוץ אחת בשבוע הקרוב · מחר 2 משימות לא פורסמו · מסמך רכב אחד פג בחודש הקרוב')
+  })
+
+  it('a quiet day still reports the day', () => {
+    const d = digestText(composeBrief(base))
+    expect(d.title).toBe('הסיכום היומי: הכל מסודר')
+    expect(d.body).toBe('היום 2 משימות · מחר 3 משימות')
+  })
+})
+
+describe('the data catalog', () => {
+  it('rides in the query_data description and warns about soft deletes and money', () => {
+    const q = webToolByName('query_data')!
+    expect(q.description).toContain(DATA_CATALOG)
+    expect(DATA_CATALOG).toContain('deleted_at is null')
+    expect(q.description).toContain('Not for money totals')
+    expect(WEB_SYSTEM_PROMPT).toContain('Never sum prices in your own SQL')
   })
 })

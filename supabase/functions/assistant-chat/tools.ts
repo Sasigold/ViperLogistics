@@ -32,7 +32,8 @@ import { webToolByName } from '../_shared/assistantWeb.ts'
 import type { BriefInput } from '../_shared/assistantWeb.ts'
 import { bestCandidate, CREW_ROLES, doubleBookings, planCrew } from '../_shared/crewPlanner.ts'
 import type { CrewRole, Interval, PlanPerson, PlanTask } from '../_shared/crewPlanner.ts'
-import { addDays, fmtDay } from '../_shared/whatsapp.ts'
+import { addDays, fmtDay, israelNow } from '../_shared/whatsapp.ts'
+import { EXPLORE_READ, gatherMore } from './explore.ts'
 
 type Input = Record<string, unknown>
 
@@ -40,6 +41,26 @@ type Input = Record<string, unknown>
 const UNTIMED_HOURS = 8
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_LIST = 25
+
+// ===== ההקשר של כלי בחלונית =================================================
+
+/** ההקשר של כלי בחלונית (ושל הסיכום היומי): מנהל מערכת, צ'אט פרטי, קישורים יחסיים */
+export function webToolCtx(me: { uid: string; profileId: string }, now: Date): ToolCtx {
+  return {
+    uid: me.uid,
+    profileId: me.profileId,
+    isAdmin: true,
+    offered: new Set(),
+    // אין כאן קבוצה ואין קובץ: הכלים של וואטסאפ רואים צ'אט פרטי
+    chat: { id: 'web', isGroup: false, participants: [], botWid: '' },
+    today: israelNow(now).date,
+    now,
+    // קישורים יחסיים: החלונית פותחת אותם בתוך האפליקציה
+    appUrl: '',
+    file: null,
+    anthropicKey: Deno.env.get('ANTHROPIC_API_KEY') ?? '',
+  }
+}
 
 // ===== עזרים =================================================================
 
@@ -595,8 +616,43 @@ const WEB_READ: Record<string, (ctx: ToolCtx, i: Input) => Promise<unknown>> = {
         : null,
       overdue_admin_missions: b.overdueMissions,
       open_customer_balances_this_month: b.receivables,
-      details: 'for lists, use crew_check, load_forecast, missions and receivables',
-      links: { board: link(ctx, `/board?date=${ctx.today}`), load: link(ctx, '/reports/load'), payments: link(ctx, '/payments') },
+      attendance: b.attendance
+        ? {
+            assigned_yesterday_without_clock_entry: b.attendance.noClockYesterday,
+            shifts_open_over_14_hours: b.attendance.openShifts,
+            late_starts_today: b.attendance.lateToday,
+            entries_waiting_for_approval: b.attendance.pendingReview,
+          }
+        : null,
+      past_events_with_open_balance_last_180_days: b.overdue,
+      events_whose_final_price_is_stale: b.staleFinal,
+      revenue_month_to_date: b.trend
+        ? { label: 'הכנסות בטווח', this_month: b.trend.revenue, same_days_last_month: b.trend.prev, days: b.trend.days }
+        : null,
+      fleet: b.fleet
+        ? {
+            vehicle_documents_expired: b.fleet.docsExpired,
+            vehicle_documents_expiring_soon: b.fleet.docsSoon,
+            driver_licenses_expiring_30_days: b.fleet.licenses,
+            vehicles_not_started_last_24h: b.fleet.notStarted,
+          }
+        : null,
+      integrations: b.integrations
+        ? {
+            viperflow_failed_48h: b.integrations.viperflowFailed,
+            arco_failed_48h: b.integrations.arcoFailed,
+            arco_outbound_stuck: b.integrations.arcoStuck,
+          }
+        : null,
+      details: 'for lists, use crew_check, load_forecast, missions, receivables, attendance, vehicles, integrations_status or query_data',
+      links: {
+        board: link(ctx, `/board?date=${ctx.today}`),
+        load: link(ctx, '/reports/load'),
+        payments: link(ctx, '/payments'),
+        attendance: link(ctx, '/attendance'),
+        vehicles: link(ctx, '/vehicles'),
+        integrations: link(ctx, '/integrations'),
+      },
     }
   },
 }
@@ -692,6 +748,8 @@ export async function gatherBrief(ctx: ToolCtx): Promise<BriefInput> {
     if (!dash) return
     out.receivables = { unpaid: Number(dash.unpaid ?? 0), events: Number(dash.open_events ?? 0) }
   })
+
+  await gatherMore(ctx, out, part)
 
   return out
 }
@@ -934,7 +992,7 @@ export async function runWebTool(ctx: ToolCtx, name: string, input: unknown, pen
   try {
     const i = args.obj(input ?? {})
     if (!def.write) {
-      const read = WEB_READ[name] ?? WA_READ[name]
+      const read = WEB_READ[name] ?? EXPLORE_READ[name] ?? WA_READ[name]
       return { content: json(await read(ctx, i)) }
     }
 
