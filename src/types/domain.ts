@@ -1874,6 +1874,14 @@ export interface NotificationType {
   default_mode_push: NotificationMode
   is_active: boolean
   sort_order: number
+  /** נשלחת לכל המנהלים, ואפשר לצרף אליה עובדים נוספים (0251) */
+  extra_recipients?: boolean
+}
+
+/** עובד שמקבל התראת מנהלים מסוג מסוים כמו האדמינים (0251) */
+export interface NotificationExtraRecipient {
+  type: string
+  profile_id: string
 }
 
 export interface NotificationPolicy {

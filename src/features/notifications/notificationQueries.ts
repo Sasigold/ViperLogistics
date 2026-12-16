@@ -13,6 +13,7 @@ import { PERM } from '../../lib/permissions'
 import type {
   NotificationAudience,
   NotificationChannel,
+  NotificationExtraRecipient,
   NotificationMode,
   NotificationPolicy,
   NotificationPolicyOverride,
@@ -282,6 +283,43 @@ export function useSaveOverride() {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['notification_overrides'] })
+      void qc.invalidateQueries({ queryKey: ['notification_settings'] })
+    },
+  })
+}
+
+/**
+ * נמענים נוספים להתראות המנהלים (0251): עובד שנבחר לסוג מקבל אותו כמו
+ * האדמינים. הכתיבה רק דרך RPC — השרת בודק שהסוג פתוח לכך ושמדובר באיש צוות.
+ */
+export function useNotificationExtraRecipients() {
+  const has = useAuth((s) => s.has)
+  return useQuery({
+    queryKey: ['notification_extra_recipients'],
+    enabled: has(PERM.NOTIFICATIONS_MANAGE),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('notification_extra_recipients')
+        .select('type, profile_id')
+      if (error) throw error
+      return data as NotificationExtraRecipient[]
+    },
+  })
+}
+
+export function useSetNotificationExtraRecipient() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { type: string; profileId: string; on: boolean }) => {
+      const { error } = await supabase.rpc('notification_extra_recipient_set', {
+        p_type: v.type,
+        p_profile: v.profileId,
+        p_on: v.on,
+      })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['notification_extra_recipients'] })
       void qc.invalidateQueries({ queryKey: ['notification_settings'] })
     },
   })

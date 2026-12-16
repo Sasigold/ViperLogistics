@@ -884,6 +884,14 @@ echo "$OUT93"
 OUT="$OUT
 $OUT93"
 
+# ‏94: התראות המנהלים מגיעות גם לעובדים נוספים (0251). דמויות 94a1/94a2/94b1/94b2/94c1;
+# מי מצרף ולמה, מסירה פעם אחת לנבחר כשיש שני מנהלים, ערוצים לפי מדיניות המנהלים,
+# המסך שלו, והסרה.
+OUT94=$($PSQL -d vl -f "$HERE/94_admin_notifications_reach_further.sql" 2>&1 | grep -v '^[0-9a-f-]\{36\}$' | grep -v '^$')
+echo "$OUT94"
+OUT="$OUT
+$OUT94"
+
 echo
 FAILED=$(echo "$OUT" | grep -c '^FAIL' || true)
 echo "pass: $(echo "$OUT" | grep -c '^pass')   FAIL: $FAILED"

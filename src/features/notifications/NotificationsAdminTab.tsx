@@ -8,6 +8,7 @@ import {
   Checkbox,
   Field,
   Input,
+  MultiSelect,
   SegmentedControl,
   Select,
   Skeleton,
@@ -26,6 +27,7 @@ import {
   SCOPE_KINDS,
   scopeKindsForType,
   useEmailConfig,
+  useNotificationExtraRecipients,
   useNotificationOverrides,
   useNotificationPolicies,
   useNotificationScopeModes,
@@ -37,6 +39,7 @@ import {
   useSaveOverride,
   useSavePolicy,
   useSaveScopeMode,
+  useSetNotificationExtraRecipient,
   useScopeEntities,
   useToggleScopeEntity,
   useUserNotificationSettings,
@@ -52,9 +55,9 @@ import type {
 /**
  * מסך הניהול של ההתראות.
  *
- * ארבעה כרטיסים, ובכוונה בסדר הזה: קודם *האם* ערוץ בכלל פועל, אחר כך מה
- * כל קהל מקבל, אחר כך *על מי* הסוג חל בכלל (תחולה, 0110), ורק בסוף
- * היוצאים מן הכלל. מנהל שמסתכל על המטריצה בלי לדעת שהערוץ כבוי היה מגדיר
+ * חמישה כרטיסים, ובכוונה בסדר הזה: קודם *האם* ערוץ בכלל פועל, אחר כך מה
+ * כל קהל מקבל, אחר כך *על מי* הסוג חל בכלל (תחולה, 0110), מי מקבל את
+ * התראות המנהלים מלבד המנהלים (0251), ורק בסוף היוצאים מן הכלל. מנהל שמסתכל על המטריצה בלי לדעת שהערוץ כבוי היה מגדיר
  * שם דברים ותוהה למה דבר לא קורה.
  */
 export function NotificationsAdminTab() {
@@ -65,6 +68,7 @@ export function NotificationsAdminTab() {
       <ChannelsCard types={types} />
       <PolicyMatrix types={types} />
       <ScopeCard types={types} />
+      <ExtraRecipientsCard types={types} />
       <UserOverrides types={types} />
     </div>
   )
@@ -475,6 +479,108 @@ function ScopeEntityPicker({ type, kind }: { type: string; kind: NotificationSco
         />
       ))}
     </div>
+  )
+}
+
+/**
+ * נמענים נוספים להתראות המנהלים (0251).
+ *
+ * התראות שנשלחות לכל המנהלים כשידור אחד — כאן בוחרים עובדים (צוות, לא אדמין)
+ * שיקבלו אותן כמו האדמינים, באותם ערוצים לפי שורת "מנהלי מערכת" במטריצה.
+ * ההתראה אינה פותחת הרשאה: מי שאין לו גישה לאירוע יראה את ההתראה ולא את האירוע.
+ */
+function ExtraRecipientsCard({ types }: { types: NotificationType[] }) {
+  const toast = useToast()
+  const { data: people = [] } = useQuery({
+    queryKey: ['profiles', 'notification-extra-recipients'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .is('deleted_at', null)
+        .eq('is_active', true)
+        .eq('user_kind', 'staff')
+        .eq('is_admin', false)
+        .order('full_name')
+      if (error) throw error
+      return data as { id: string; full_name: string }[]
+    },
+  })
+  const { data: rows = [], isLoading } = useNotificationExtraRecipients()
+  const set = useSetNotificationExtraRecipient()
+
+  const eligible = types.filter((t) => t.extra_recipients)
+  if (eligible.length === 0) return null
+
+  const options = people.map((p) => ({ id: p.id, label: p.full_name }))
+  const nameOf = new Map(people.map((p) => [p.id, p.full_name]))
+  const chosen = [...new Set(rows.map((r) => r.profile_id))]
+
+  return (
+    <Card>
+      <CardHeader
+        title="נמענים נוספים להתראות מנהלים"
+        subtitle="עובדים שיקבלו התראה כמו מנהלי המערכת, באותם ערוצים שמוגדרים למנהלים במטריצה"
+      />
+      <CardBody className="p-0">
+        {chosen.length > 0 && (
+          <p className="px-4 pt-3 type-caption text-ink-tertiary">
+            מקבלים כרגע התראות מנהלים:{' '}
+            {chosen.map((id) => nameOf.get(id) ?? '—').join(', ')}
+          </p>
+        )}
+        {isLoading ? (
+          <Skeleton className="m-4 h-40" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[36rem]">
+              <thead>
+                <tr className="border-b border-line-subtle">
+                  <th className="px-4 py-2 text-start type-caption font-normal text-ink-tertiary">
+                    סוג ההתראה
+                  </th>
+                  <th className="px-3 py-2 text-start type-caption font-normal text-ink-tertiary">
+                    מקבלים גם
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {eligible.map((t) => {
+                  const values = rows.filter((r) => r.type === t.key).map((r) => r.profile_id)
+                  return (
+                    <tr key={t.key} className="border-b border-line-subtle last:border-0">
+                      <td className="px-4 py-2.5 align-top">
+                        <p className="type-body">{t.label_he}</p>
+                        <p className="type-caption text-ink-tertiary">{t.group_he}</p>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <MultiSelect
+                          className="min-w-56"
+                          options={options}
+                          values={values}
+                          placeholder="רק מנהלי המערכת"
+                          disabled={set.isPending}
+                          onToggle={(id) =>
+                            set.mutate(
+                              { type: t.key, profileId: id, on: !values.includes(id) },
+                              { onError: (err) => toast.error(errorMessage(err)) },
+                            )
+                          }
+                        />
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="px-4 py-3 type-caption text-ink-tertiary">
+          רק אנשי צוות שאינם מנהלי מערכת. ההתראה אינה פותחת הרשאה — מי שאין לו גישה לאירוע
+          יראה את ההתראה ולא את האירוע. ערוץ מסוים אפשר לכבות לאדם ב"חריגים אישיים".
+        </p>
+      </CardBody>
+    </Card>
   )
 }
 
