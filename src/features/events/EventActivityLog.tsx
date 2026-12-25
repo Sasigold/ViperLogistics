@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, ICON, MessageSquarePlus, STROKE } from '../../components/ui/icons'
 import {
   Avatar,
+  Badge,
   Button,
   Card,
   CardBody,
@@ -26,6 +27,7 @@ import {
   StatusPill,
   Textarea,
   Tooltip,
+  cx,
   fmtRelative,
 } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
@@ -220,11 +222,16 @@ export function EventActivityLog({
   return (
     <Card className={`flex flex-col h-full ${className ?? ''}`}>
       <CardHeader
-        title="יומן פעילות"
-        subtitle={canViewSystem ? 'כל שינוי באירוע, ומה שרשמתם עליו' : 'ההערות שנרשמו על האירוע'}
+        title={
+          <span className="flex items-center gap-2">
+            יומן פעילות
+            <Badge className="tabular">{entries.length}</Badge>
+          </span>
+        }
+        subtitle={canViewSystem ? 'שינויים והערות' : 'ההערות שנרשמו על האירוע'}
         icon={<History size={ICON.md} strokeWidth={STROKE} />}
         actions={
-          <span className="flex items-center gap-2">
+          <>
             {canViewSystem && (
               <SegmentedControl
                 items={[
@@ -243,8 +250,7 @@ export function EventActivityLog({
                 }}
               />
             )}
-            <span className="type-caption tabular text-ink-tertiary">{entries.length}</span>
-          </span>
+          </>
         }
       />
 
@@ -313,16 +319,21 @@ export function EventActivityLog({
           )
         ) : (
           /* a vertical rail turns a list of entries into a readable timeline */
-          <ol className="relative flex-1 min-h-0 space-y-3 overflow-y-auto ps-6 pe-1 scrollbar-thin">
-            <span aria-hidden className="absolute inset-y-1 start-2 w-px bg-line" />
+          <ol className="flex-1 min-h-0 overflow-y-auto pe-1 scrollbar-thin">
             {entries.map((e) => (
-              <li key={e.id} className="relative">
+              /* הקו שייך לשורה ולא לרשימה: כך הוא נגמר ברשומה האחרונה במקום
+                 להימשך עד תחתית הכרטיס, וגולל יחד עם הרשומות */
+              <li key={e.id} className="group/entry relative ps-6">
                 <span
                   aria-hidden
-                  className="absolute -start-[1.375rem] top-3 size-2.5 rounded-full ring-4 ring-surface"
+                  className="absolute top-4 -bottom-1.5 start-[0.3125rem] w-px bg-line group-last/entry:hidden"
+                />
+                <span
+                  aria-hidden
+                  className="absolute start-0 top-1.5 size-[0.6875rem] rounded-full ring-4 ring-surface"
                   style={{ background: KIND_COLORS[e.kind] }}
                 />
-                <div className="rounded-lg border border-line-subtle bg-surface p-3 transition-colors hover:border-line">
+                <div className="pb-5 group-last/entry:pb-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill color={KIND_COLORS[e.kind]}>{KIND_LABELS[e.kind]}</StatusPill>
                     {e.actor ? (
@@ -344,11 +355,19 @@ export function EventActivityLog({
                       ‏`wrap-anywhere`: רשומת מפרט נושאת קישור ארוך בלי רווחים,
                       ו-pre-wrap לבדו לא שובר אותו — השורה מותחת את כל הדף במובייל */}
                   {e.note && (
-                    <p className="mt-2 whitespace-pre-wrap wrap-anywhere type-body text-ink-primary bg-subtle/30 p-2.5 rounded border border-line-subtle/50">{e.note}</p>
+                    <p
+                      className={cx(
+                        'mt-1.5 whitespace-pre-wrap wrap-anywhere type-body',
+                        /* מה שאדם כתב בולט; מה שהמערכת רשמה הוא שורה רגילה */
+                        e.kind === 'note' ? 'rounded-lg bg-subtle px-3 py-2 text-ink' : 'text-ink-secondary',
+                      )}
+                    >
+                      {e.note}
+                    </p>
                   )}
 
                   {e.changes.length > 0 && (
-                    <table className="mt-2.5 w-full">
+                    <table className="mt-1.5 w-full">
                       <tbody>
                         {e.changes.map((c, i) => (
                           // המפתח כולל אינדקס: שתי משימות מאותו סוג ששונו

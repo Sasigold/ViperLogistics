@@ -244,21 +244,21 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
       {/* הפירוט: מה מגיע ועל מה */}
       <dl className="divide-y divide-line-subtle">
         {data.lines.map((l) => (
-          <div key={l.key} className="flex items-start justify-between gap-3 py-2 first:pt-0">
-            <dt className="min-w-0 shrink type-caption text-ink-tertiary">
+          <div key={l.key} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0">
+            <dt className="min-w-0 shrink type-body text-ink-secondary">
               {lineLabel(l)}
               {l.pct != null && l.pct < 100 && l.gross != null && (
-                <span className="ms-1.5 tabular-nums">
+                <span className="ms-1.5 tabular-nums type-caption text-ink-tertiary">
                   ({Number(l.pct)}% מתוך {fmtMoney(l.gross)})
                 </span>
               )}
               {l.charge_id && <Badge className="ms-1.5">חיוב ידני</Badge>}
-              {l.note && <span className="block whitespace-pre-line text-ink-secondary">{l.note}</span>}
+              {l.note && <span className="block whitespace-pre-line type-caption text-ink-tertiary">{l.note}</span>}
               {l.manual_commission && <CommissionNote line={l} />}
               {l.is_manual && <ManualNote line={l} />}
             </dt>
             <dd className="flex shrink-0 items-center gap-1">
-              <span dir="ltr" className="tabular-nums type-body font-medium">
+              <span className="tabular-nums type-body font-medium">
                 {fmtMoney(l.amount)}
               </span>
               {canEditIncome && l.manual_commission && l.category_id && (
@@ -299,10 +299,13 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
           </p>
         )}
         {(chargeButton || incomeButton || finalButton) && (
-          <div className="flex flex-wrap gap-1 py-1.5">
-            {chargeButton}
-            {incomeButton}
-            {finalButton}
+          <div className="py-1.5">
+            {/* השוליים השליליים מיישרים את האייקון הראשון לקו של השורות */}
+            <div className="-mx-2.5 flex flex-wrap gap-1">
+              {chargeButton}
+              {incomeButton}
+              {finalButton}
+            </div>
           </div>
         )}
         {canEditIncome && lockedLines.length > 0 && !data.cancelled && (
@@ -311,13 +314,13 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
             {lockedHint(lockedLines.map((l) => l.label))}
           </p>
         )}
-        <div className="flex items-center justify-between gap-3 pt-2">
+        <div className="flex items-center justify-between gap-3 mt-2 rounded-lg bg-primary-subtle px-3 py-2.5">
           <dt className="flex flex-wrap items-center gap-1.5 type-body font-semibold">
             סך הכול מגיע
             {finalActive && <Badge tone="info">מחיר סופי</Badge>}
           </dt>
           <dd className="flex shrink-0 items-center gap-1">
-            <span dir="ltr" className="tabular-nums type-title font-semibold text-primary">
+            <span className="tabular-nums type-title font-bold text-primary-text">
               {fmtMoney(data.due)}
             </span>
             {canEditIncome && finalActive && (
@@ -351,16 +354,15 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
         <div className="grid grid-cols-2 gap-3">
           <div>
             <p className="type-caption text-ink-tertiary">שולם</p>
-            <p dir="ltr" className="text-end tabular-nums type-title font-semibold text-success-text">
+            <p className="tabular-nums type-title font-semibold text-success-text">
               {fmtMoney(data.paid)}
             </p>
           </div>
           <div>
             <p className="type-caption text-ink-tertiary">{data.balance < 0 ? 'יתרת זכות' : 'יתרה'}</p>
             <p
-              dir="ltr"
               className={cx(
-                'text-end tabular-nums type-title font-semibold',
+                'tabular-nums type-title font-semibold',
                 data.balance > 0 ? 'text-error-text' : data.balance < 0 ? 'text-info-text' : 'text-success-text',
               )}
             >
@@ -385,7 +387,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
                 <Banknote size={ICON.sm} strokeWidth={STROKE} className="mt-1 shrink-0 text-ink-tertiary" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span dir="ltr" className="tabular-nums type-body font-semibold">
+                    <span className="tabular-nums type-body font-semibold">
                       {fmtMoney(p.amount)}
                     </span>
                     {p.method && <Badge tone={p.method === 'cash' ? 'success' : 'neutral'}>{METHOD_LABELS[p.method]}</Badge>}
@@ -439,11 +441,12 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
   if (bare) return body
 
   return (
-    <Card>
+    <Card className="shadow-xs">
       <CardHeader
         title="תשלומים"
         subtitle="כמה מגיע לוייפר על האירוע, וכמה כבר התקבל"
         icon={<HandCoins size={ICON.md} strokeWidth={STROKE} />}
+        iconTone="success"
         actions={collectButton || undefined}
       />
       <CardBody>{body}</CardBody>
@@ -468,23 +471,23 @@ function FinalPriceComparison({ calculated, final }: { calculated: number; final
       <div className="grid grid-cols-3 gap-3">
         <div className="min-w-0">
           <p className="type-caption text-ink-tertiary">מחושב</p>
-          <p dir="ltr" className="text-end tabular-nums type-body font-semibold text-ink-secondary">
+          <p className="tabular-nums type-body font-semibold text-ink-secondary">
             {fmtMoney(calculated)}
           </p>
         </div>
         <div className="min-w-0">
           <p className="type-caption text-ink-tertiary">מחיר סופי</p>
-          <p dir="ltr" className="text-end tabular-nums type-body font-semibold">
+          <p className="tabular-nums type-body font-semibold">
             {fmtMoney(Number(final.amount))}
           </p>
         </div>
         <div className="min-w-0">
           <p className="type-caption text-ink-tertiary">הפרש</p>
-          <p dir="ltr" className={cx('text-end tabular-nums type-body font-semibold', DIFF_TONES[diff.direction])}>
+          <p dir="ltr" className={cx('text-right tabular-nums type-body font-semibold', DIFF_TONES[diff.direction])}>
             {fmtSignedMoney(diff.delta, fmtMoney)}
           </p>
           {diff.pct != null && diff.pct !== 0 && (
-            <p dir="ltr" className={cx('text-end tabular-nums type-caption', DIFF_TONES[diff.direction])}>
+            <p dir="ltr" className={cx('text-right tabular-nums type-caption', DIFF_TONES[diff.direction])}>
               {fmtSignedPct(diff.pct)}
             </p>
           )}

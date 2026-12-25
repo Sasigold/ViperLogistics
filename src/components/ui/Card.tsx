@@ -3,6 +3,12 @@ import type { ReactNode } from 'react'
 import { ChevronDown, TrendingDown, TrendingUp } from 'lucide-react'
 import { Button, cx } from './primitives'
 
+const ICON_TILE = {
+  neutral: 'bg-subtle text-ink-secondary',
+  primary: 'bg-primary-subtle text-primary-text',
+  success: 'bg-success-subtle text-success-text',
+} as const
+
 /* ===== Card ===============================================================
    One container for every panel in the product: same radius, same border,
    same header rhythm, same optional hover lift.                           */
@@ -44,6 +50,7 @@ export function CardHeader({
   subtitle,
   actions,
   icon,
+  iconTone = 'neutral',
   className,
   compact,
 }: {
@@ -51,6 +58,8 @@ export function CardHeader({
   subtitle?: ReactNode
   actions?: ReactNode
   icon?: ReactNode
+  /** הגוון של אריח האייקון — אותה שפה של קבוצות התפריט (כספים בירוק) */
+  iconTone?: keyof typeof ICON_TILE
   className?: string
   compact?: boolean
 }) {
@@ -63,7 +72,12 @@ export function CardHeader({
       )}
     >
       {icon && (
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-secondary">
+        <span
+          className={cx(
+            'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
+            ICON_TILE[iconTone],
+          )}
+        >
           {icon}
         </span>
       )}

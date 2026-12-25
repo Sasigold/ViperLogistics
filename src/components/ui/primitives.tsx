@@ -413,7 +413,9 @@ export function Badge({
   return (
     <span className={cx(base, TONES[tone], className)}>
       {dot && <span className="size-1.5 shrink-0 rounded-full bg-current opacity-70" />}
-      <span className="truncate">{children}</span>
+      {/* אייקון בתוך התג יושב לצד הטקסט: preflight הופך svg ל-block, ואז הוא
+          תפס שורה משלו והתג נראה כשתי שורות */}
+      <span className="truncate [&>svg]:me-1 [&>svg]:inline-block [&>svg]:align-[-0.125em]">{children}</span>
     </span>
   )
 }

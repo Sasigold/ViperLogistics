@@ -7,6 +7,7 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  ClipboardList,
   Clock,
   FileText,
   HardHat,
@@ -15,10 +16,12 @@ import {
   List,
   Lock,
   LockOpen,
+  MapPin,
   Paperclip,
   Pencil,
   PencilLine,
   Plus,
+  Rows3,
   STROKE,
   Trash2,
   Users,
@@ -38,6 +41,7 @@ import {
   MenuLabel,
   PageHeader,
   Popover,
+  SegmentedControl,
   Select,
   SkeletonCard,
   ErrorState,
@@ -715,16 +719,24 @@ export default function EventDetailPage() {
     navigate('/events')
   }
 
-  const sectionLine = (t: WorkBoardRow) =>
-    [
-      fmtDate(t.task_date),
-      fmtTime(t.onsite_start_time),
+  /* מתי — בשורה הראשונה; כמה ואיך — מתחתיה, בטון משני. */
+  const sectionLine = (t: WorkBoardRow) => {
+    const when = [fmtDate(t.task_date), fmtTime(t.onsite_start_time)].filter(Boolean).join(' · ')
+    const how = [
       crewShows.count && t.worker_count ? `${t.worker_count} עובדים` : null,
       crewShows.hours && t.hours_count != null ? `${fmtHours(t.hours_count)} שעות` : null,
       t.execution_method_name,
     ]
       .filter(Boolean)
-      .join(' · ') || null
+      .join(' · ')
+    if (!when && !how) return null
+    return (
+      <>
+        {when && <span className="block tabular">{when}</span>}
+        {how && <span className="block type-caption tabular text-ink-tertiary">{how}</span>}
+      </>
+    )
+  }
 
   /**
    * שורת סיכום לכל משימה, לפי מי שקודם.
@@ -844,12 +856,12 @@ export default function EventDetailPage() {
           </span>
         }
         subtitle={
-          <span className="flex flex-wrap items-center gap-x-3">
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 type-table text-ink-secondary">
             {/* הכותרת היא שם לקוח האירוע — מי שהזמין בפועל — ומתחתיה הלקוח
                 *במערכת*, כי שני אירועים באותו שם קצה יכולים להיות של שני
                 לקוחות, וזה ההקשר שהעובד בשטח צריך לפני כל היתר. */}
             {customer && (
-              <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink">
                 <span
                   className="size-2 shrink-0 rounded-full"
                   style={{ background: customer.color ?? undefined }}
@@ -857,13 +869,18 @@ export default function EventDetailPage() {
                 {customer.name}
               </span>
             )}
-            <span>{fmtDateLong(event.event_date)}</span>
-            {event.event_number && <span className="tabular">· אירוע #{event.event_number}</span>}
+            <HeaderFact icon={<Calendar size={ICON.sm} strokeWidth={STROKE} />}>{fmtDateLong(event.event_date)}</HeaderFact>
+            {event.location_text && (
+              <HeaderFact icon={<MapPin size={ICON.sm} strokeWidth={STROKE} />}>
+                <LocationText value={event.location_text} />
+              </HeaderFact>
+            )}
+            {event.event_number && <span className="tabular">אירוע #{event.event_number}</span>}
             {/* מאיפה האירוע הגיע. רק כשהוא לא נוצר כאן — לרוב האירועים
                 במערכת אין קישור, ושורת כותרת אינה מקום להערות שקטות. */}
             {viperflowLink && (
               <span className="tabular">
-                · מ-ViperFlow{viperflowLink.order_number ? ` · הזמנה ${viperflowLink.order_number}` : ''}
+                מ-ViperFlow{viperflowLink.order_number ? ` · הזמנה ${viperflowLink.order_number}` : ''}
               </span>
             )}
             {/* ‏0204: נאמר לכל מי שרואה את הקישור, ולא רק למי שרשאי לשחרר —
@@ -873,11 +890,6 @@ export default function EventDetailPage() {
                 <Lock size={ICON.xs} strokeWidth={STROKE} />
                 הסנכרון עצור
               </Badge>
-            )}
-            {event.location_text && (
-              <span>
-                · <LocationText value={event.location_text} />
-              </span>
             )}
           </span>
         }
@@ -953,13 +965,25 @@ export default function EventDetailPage() {
               </Button>
             )}
             {has(PERM.EVENTS_EDIT) && (
-              <Button size="sm" variant="primary" onClick={() => setEditOpen(true)}>
+              /* פעולה ראשית אחת בכל רגע: כל עוד האירוע ממתין לאישור של מנהל,
+                 האישור הוא הראשית והעריכה משנית לו */
+              <Button
+                size="sm"
+                variant={isAdmin && !event.approved_at ? 'secondary' : 'primary'}
+                onClick={() => setEditOpen(true)}
+              >
                 <Pencil size={ICON.sm} strokeWidth={STROKE} />
                 עריכה
               </Button>
             )}
             {has(PERM.EVENTS_DELETE) && (
-              <Button size="sm" variant="danger" onClick={() => void remove()}>
+              /* שקט עד הריחוף: פעולה נדירה, עם חלון אישור משלה */
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-error-text! hover:bg-error-subtle"
+                onClick={() => void remove()}
+              >
                 <Trash2 size={ICON.sm} strokeWidth={STROKE} />
                 מחיקה
               </Button>
@@ -976,15 +1000,20 @@ export default function EventDetailPage() {
         <div className="min-w-0 space-y-6 lg:col-span-7 xl:col-span-8">
           {/* Top Cards Grid: Event Info + Pricing */}
           <div className={`grid gap-4 ${pricing ? 'md:grid-cols-2' : 'grid-cols-1'}`}>
-            <Card>
-              <CardHeader title="פרטי האירוע" />
+            <Card className="shadow-xs">
+              <CardHeader
+                title="פרטי האירוע"
+                subtitle="לקוח, מיקום וזמנים"
+                icon={<ClipboardList size={ICON.md} strokeWidth={STROKE} />}
+                iconTone="primary"
+              />
               <CardBody>
                 <dl className="divide-y divide-line-subtle">
                   {info
                     .filter(([, v]) => v != null && v !== '')
                     .map(([k, v]) => (
-                      <div key={k} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                        <dt className="shrink-0 type-caption text-ink-tertiary">{k}</dt>
+                      <div key={k} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                        <dt className="shrink-0 type-table text-ink-tertiary">{k}</dt>
                         {/* ערך שהוא מלל — שדה מותאם של הלקוח, הערה — עובר
                             דרך LinkedText: כתובת שנכתבה בתוכו היא קישור
                             שאפשר ללחוץ עליו, ולא מחרוזת להעתיק. שורה שהיא
@@ -995,8 +1024,8 @@ export default function EventDetailPage() {
                       </div>
                     ))}
                   {addons.length > 0 && (
-                    <div className="flex items-start justify-between gap-3 py-2">
-                      <dt className="shrink-0 type-caption text-ink-tertiary">תוספות</dt>
+                    <div className="flex items-baseline justify-between gap-4 py-2.5">
+                      <dt className="shrink-0 type-table text-ink-tertiary">תוספות</dt>
                       <dd className="flex flex-wrap justify-end gap-1">
                         {addons.map((a) => (
                           <Badge key={String(a)} tone="info">
@@ -1007,8 +1036,8 @@ export default function EventDetailPage() {
                     </div>
                   )}
                   {suppliers.length > 0 && (
-                    <div className="flex items-start justify-between gap-3 py-2 last:pb-0">
-                      <dt className="shrink-0 type-caption text-ink-tertiary">ספקים לאיסוף</dt>
+                    <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
+                      <dt className="shrink-0 type-table text-ink-tertiary">ספקים לאיסוף</dt>
                       <dd className="flex flex-wrap justify-end gap-1">
                         {/* אותה הכרעה של 0147 בלו״ז: מי שאינו רשאי לקרוא את
                             טבלת הספקים עדיין צריך לדעת *שיש* איסוף — זה מה
@@ -1028,25 +1057,26 @@ export default function EventDetailPage() {
             </Card>
 
             {pricing && (
-              <Card>
+              <Card className="shadow-xs">
                 <CardHeader
                   title="תמחור"
                   subtitle="המחיר שהלקוח משלם"
                   icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}
+                  iconTone="success"
                 />
                 <CardBody>
                   <dl className="divide-y divide-line-subtle">
                     {pricing.rows.map((r) => (
-                      <div key={r.id} className="py-2 first:pt-0">
-                        <div className="flex items-start justify-between gap-3">
-                          <dt className="min-w-0 shrink type-caption text-ink-tertiary">
+                      <div key={r.id} className="py-2.5 first:pt-0">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <dt className="min-w-0 shrink type-body text-ink-secondary">
                             {r.label}
-                            {r.isManual && <span className="ms-1.5 text-warning-text">ידני</span>}
+                            {r.isManual && <span className="ms-1.5 type-caption text-warning-text">ידני</span>}
                             {r.noTravel && travelGap && (
                               <TravelGapNote reason={travelGap} compact className="ms-1.5 align-middle" />
                             )}
                           </dt>
-                          <dd dir="ltr" className="shrink-0 tabular-nums type-body font-medium">
+                          <dd className="shrink-0 tabular-nums type-body font-medium">
                             {fmtMoney(r.price)}
                           </dd>
                         </div>
@@ -1065,9 +1095,9 @@ export default function EventDetailPage() {
                         ))}
                       </div>
                     )}
-                    <div className="flex items-baseline justify-between gap-3 pt-2">
+                    <div className="flex items-baseline justify-between gap-3 mt-2 rounded-lg bg-primary-subtle px-3 py-2.5">
                       <dt className="type-body font-semibold">סך הכול</dt>
-                      <dd dir="ltr" className="tabular-nums type-title font-semibold text-primary">
+                      <dd className="tabular-nums type-title font-bold text-primary-text">
                         {fmtMoney(pricing.total)}
                       </dd>
                     </div>
@@ -1085,25 +1115,26 @@ export default function EventDetailPage() {
             )}
 
             {contractorPay && (
-              <Card>
+              <Card className="shadow-xs">
                 <CardHeader
                   title="התשלום שלך"
                   subtitle="כמה אתה מקבל על האירוע"
                   icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}
+                  iconTone="success"
                 />
                 <CardBody>
                   <dl className="divide-y divide-line-subtle">
                     {contractorPay.rows.map((r) => (
-                      <div key={r.id} className="flex items-start justify-between gap-3 py-2 first:pt-0">
-                        <dt className="min-w-0 shrink type-caption text-ink-tertiary">{r.label}</dt>
-                        <dd dir="ltr" className="shrink-0 tabular-nums type-body font-medium">
+                      <div key={r.id} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0">
+                        <dt className="min-w-0 shrink type-body text-ink-secondary">{r.label}</dt>
+                        <dd className="shrink-0 tabular-nums type-body font-medium">
                           {fmtMoney(r.price)}
                         </dd>
                       </div>
                     ))}
-                    <div className="flex items-baseline justify-between gap-3 pt-2">
+                    <div className="flex items-baseline justify-between gap-3 mt-2 rounded-lg bg-success-subtle px-3 py-2.5">
                       <dt className="type-body font-semibold">סך הכול</dt>
-                      <dd dir="ltr" className="tabular-nums type-title font-semibold text-success-text">
+                      <dd className="tabular-nums type-title font-bold text-success-text">
                         {fmtMoney(contractorPay.total)}
                       </dd>
                     </div>
@@ -1128,52 +1159,40 @@ export default function EventDetailPage() {
                 ],
               )}
             >
-              <div className="rounded-xl border border-line-subtle bg-surface p-3 flex flex-col justify-between shadow-xs">
-                <span className="type-caption text-ink-tertiary">סך משימות</span>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="type-title text-xl font-bold">{tasks.length}</span>
-                </div>
-              </div>
+              <TaskStat label="סך משימות" icon={<ClipboardList size={ICON.sm} strokeWidth={STROKE} />}>
+                {tasks.length}
+              </TaskStat>
 
-              <div className="rounded-xl border border-line-subtle bg-surface p-3 flex flex-col justify-between shadow-xs">
-                <span className="type-caption text-ink-tertiary">חלוקת משימות</span>
-                {/* ‏`flex-wrap`: התג השלישי מופיע בדיוק כשיש משימה שאינה
-                    הקמה/פירוק, והאריח צר מכדי להחזיק שלושה בשורה — ואז
-                    ה-truncate שבתוך Badge מקצר את התוויות. */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                  <Badge tone="info">הקמה {taskStats.setupCount}</Badge>
-                  <Badge tone="warning">פירוק {taskStats.teardownCount}</Badge>
-                  {taskStats.otherCount > 0 && <Badge>אחר {taskStats.otherCount}</Badge>}
-                </div>
-              </div>
+              <TaskStat label="חלוקת משימות" icon={<Rows3 size={ICON.sm} strokeWidth={STROKE} />}>
+                {/* ‏`flex-wrap`: הפריט השלישי מופיע בדיוק כשיש משימה שאינה
+                    הקמה/פירוק, והאריח צר בטלפון. */}
+                <span className="flex flex-wrap items-center gap-x-2.5 type-caption font-semibold text-ink-secondary">
+                  <TaskKindCount tone="setup" label="הקמה" count={taskStats.setupCount} />
+                  <TaskKindCount tone="teardown" label="פירוק" count={taskStats.teardownCount} />
+                  {taskStats.otherCount > 0 && (
+                    <TaskKindCount tone="other" label="אחר" count={taskStats.otherCount} />
+                  )}
+                </span>
+              </TaskStat>
 
               {showCrewTile && (
-                <div className="rounded-xl border border-line-subtle bg-surface p-3 flex flex-col justify-between shadow-xs">
-                  <span className="type-caption text-ink-tertiary">צוות משובץ</span>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Users size={ICON.sm} className="text-ink-tertiary" />
-                    <span className="type-title text-lg font-bold">{taskStats.totalWorkers}</span>
-                    <span className="type-caption text-ink-tertiary">עובדים</span>
-                  </div>
-                </div>
+                <TaskStat label="צוות משובץ" icon={<Users size={ICON.sm} strokeWidth={STROKE} />}>
+                  {taskStats.totalWorkers}
+                  <span className="ms-1.5 type-caption font-normal text-ink-tertiary">עובדים</span>
+                </TaskStat>
               )}
 
               {/* לא "—" למי שאינו רשאי לראות כסף: משבצת ריקה נקראת כמחיר
                   שלא הוזן, וזו אמירה על האירוע ולא על הקורא. */}
               {canSeePricing && (
-                <div className="rounded-xl border border-line-subtle bg-surface p-3 flex flex-col justify-between shadow-xs">
-                  <span className="type-caption text-ink-tertiary">סך תמחור</span>
-                  <div className="flex items-center gap-1.5 mt-1" dir="ltr">
-                    <span className="type-title text-lg font-bold text-success-text">
-                      {pricing ? fmtMoney(pricing.total) : '—'}
-                    </span>
-                  </div>
-                </div>
+                <TaskStat label="סך תמחור" icon={<Banknote size={ICON.sm} strokeWidth={STROKE} />}>
+                  {pricing ? fmtMoney(pricing.total) : '—'}
+                </TaskStat>
               )}
             </div>
 
             {/* Tasks Container Card */}
-            <Card>
+            <Card className="shadow-xs">
               {/* Header & Controls Toolbar */}
               <div className="p-4 border-b border-line-subtle flex flex-wrap items-center justify-between gap-3">
                 {/* ‏`flex-wrap` ו-`min-w-0`: לשונית "אחר" הרביעית נוספת באותו
@@ -1184,85 +1203,44 @@ export default function EventDetailPage() {
                     <Badge tone="neutral" className="tabular">{filteredTasks.length}</Badge>
                   </h2>
 
-                  {/* Filter Tabs */}
-                  <div className="flex flex-wrap items-center rounded-lg bg-subtle p-1 border border-line-subtle text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('all')}
-                      className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                        activeTab === 'all'
-                          ? 'bg-surface text-ink-primary shadow-xs'
-                          : 'text-ink-tertiary hover:text-ink-primary'
-                      }`}
-                    >
-                      הכול
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('setup')}
-                      className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                        activeTab === 'setup'
-                          ? 'bg-surface text-ink-primary shadow-xs'
-                          : 'text-ink-tertiary hover:text-ink-primary'
-                      }`}
-                    >
-                      הקמה ({taskStats.setupCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('teardown')}
-                      className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                        activeTab === 'teardown'
-                          ? 'bg-surface text-ink-primary shadow-xs'
-                          : 'text-ink-tertiary hover:text-ink-primary'
-                      }`}
-                    >
-                      פירוק ({taskStats.teardownCount})
-                    </button>
-                    {taskStats.otherCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('other')}
-                        className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                          activeTab === 'other'
-                            ? 'bg-surface text-ink-primary shadow-xs'
-                            : 'text-ink-tertiary hover:text-ink-primary'
-                        }`}
-                      >
-                        אחר ({taskStats.otherCount})
-                      </button>
-                    )}
-                  </div>
+                  <SegmentedControl
+                    className="flex-wrap"
+                    value={activeTab}
+                    onChange={setActiveTab}
+                    items={[
+                      { key: 'all', label: 'הכול' },
+                      { key: 'setup', label: `הקמה (${taskStats.setupCount})` },
+                      { key: 'teardown', label: `פירוק (${taskStats.teardownCount})` },
+                      ...(taskStats.otherCount > 0
+                        ? [{ key: 'other' as const, label: `אחר (${taskStats.otherCount})` }]
+                        : []),
+                    ]}
+                  />
                 </div>
 
                 <div className="flex items-center gap-2 ms-auto">
-                  {/* View Switcher */}
-                  <div className="flex items-center rounded-lg bg-subtle p-1 border border-line-subtle">
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('cards')}
-                      title="תצוגת כרטיסים"
-                      className={`p-1.5 rounded-md transition-all ${
-                        viewMode === 'cards'
-                          ? 'bg-surface text-primary shadow-xs'
-                          : 'text-ink-tertiary hover:text-ink-primary'
-                      }`}
-                    >
-                      <LayoutGrid size={ICON.sm} strokeWidth={STROKE} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('table')}
-                      title="תצוגת טבלה"
-                      className={`p-1.5 rounded-md transition-all ${
-                        viewMode === 'table'
-                          ? 'bg-surface text-primary shadow-xs'
-                          : 'text-ink-tertiary hover:text-ink-primary'
-                      }`}
-                    >
-                      <List size={ICON.sm} strokeWidth={STROKE} />
-                    </button>
-                  </div>
+                  <SegmentedControl
+                    value={viewMode}
+                    onChange={setViewMode}
+                    items={[
+                      {
+                        key: 'cards',
+                        label: (
+                          <span role="img" aria-label="תצוגת כרטיסים" title="תצוגת כרטיסים">
+                            <LayoutGrid size={ICON.md} strokeWidth={STROKE} aria-hidden />
+                          </span>
+                        ),
+                      },
+                      {
+                        key: 'table',
+                        label: (
+                          <span role="img" aria-label="תצוגת טבלה" title="תצוגת טבלה">
+                            <List size={ICON.md} strokeWidth={STROKE} aria-hidden />
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
 
                   {canCreateTask && (
                     <Button size="sm" variant="primary" onClick={() => setTaskDrawer({ open: true, taskId: null })}>
@@ -1304,8 +1282,8 @@ export default function EventDetailPage() {
                           key={t.id}
                           onClick={canOpenTask ? () => setTaskDrawer({ open: true, taskId: t.id }) : undefined}
                           className={cx(
-                            'group relative flex flex-col justify-between rounded-xl border border-line-subtle bg-surface p-4 transition-all duration-200',
-                            canOpenTask && 'cursor-pointer hover:border-primary/50 hover:shadow-md',
+                            'group relative flex flex-col justify-between rounded-xl border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200',
+                            canOpenTask && 'cursor-pointer hover:border-primary-border hover:shadow-md',
                           )}
                         >
                           <div className="space-y-3">
@@ -1322,7 +1300,7 @@ export default function EventDetailPage() {
                                 <StatusPill color={t.status_color}>{t.status_name}</StatusPill>
                               </div>
                               {t.customer_price != null && (
-                                <span dir="ltr" className="type-caption font-bold text-success-text tabular">
+                                <span className="type-body font-semibold text-ink tabular">
                                   {fmtMoney(t.customer_price)}
                                 </span>
                               )}
@@ -1330,27 +1308,29 @@ export default function EventDetailPage() {
 
                             {/* Task Title */}
                             <div>
-                              <h3 className="type-title font-semibold text-ink-primary group-hover:text-primary transition-colors">
+                              <h3 className="type-title font-semibold group-hover:text-primary-text transition-colors">
                                 {t.title || t.task_type_name}
                               </h3>
                             </div>
 
                             {/* Date & Time Badges */}
                             <div className="flex flex-wrap items-center gap-2 type-caption text-ink-secondary">
-                              <span className="inline-flex items-center gap-1 bg-subtle px-2 py-1 rounded-md border border-line-subtle tabular">
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 font-medium tabular">
                                 <Calendar size={ICON.xs} className="text-ink-tertiary" />
                                 {fmtDate(t.task_date)}
                               </span>
-                              <span className="inline-flex items-center gap-1 bg-subtle px-2 py-1 rounded-md border border-line-subtle tabular" dir="ltr">
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 font-medium tabular">
                                 <Clock size={ICON.xs} className="text-ink-tertiary" />
-                                {fmtTime(t.onsite_start_time) || '—'}
-                                {crewShows.endTime && t.onsite_end_time
-                                  ? `–${fmtTime(t.onsite_end_time)}`
-                                  : ''}
+                                <span dir="ltr">
+                                  {fmtTime(t.onsite_start_time) || '—'}
+                                  {crewShows.endTime && t.onsite_end_time
+                                    ? `–${fmtTime(t.onsite_end_time)}`
+                                    : ''}
+                                </span>
                               </span>
                               {crewShows.hours && t.hours_count != null && (
                                 <span className="type-caption tabular text-ink-tertiary">
-                                  ({fmtHours(t.hours_count)} שעות)
+                                  {fmtHours(t.hours_count)} שעות
                                 </span>
                               )}
                             </div>
@@ -1361,7 +1341,7 @@ export default function EventDetailPage() {
                                 className="flex items-center gap-2 pt-1"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <span className="type-caption text-ink-tertiary">בוצע ע"י</span>
+                                <span className="w-14 shrink-0 whitespace-nowrap type-caption text-ink-tertiary">בוצע ע"י</span>
                                 <Select
                                   selectSize="sm"
                                   aria-label={'בוצע ע"י'}
@@ -1383,7 +1363,7 @@ export default function EventDetailPage() {
                                 className="flex items-center gap-2"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                {isAdmin && <span className="type-caption text-ink-tertiary">אישור</span>}
+                                {isAdmin && <span className="w-14 shrink-0 type-caption text-ink-tertiary">אישור</span>}
                                 <TaskApprovalControl
                                   approval={approvalOf.get(t.id)}
                                   performedBy={t.performed_by}
@@ -1397,51 +1377,59 @@ export default function EventDetailPage() {
 
                             {/* Team Lead & Contractor info if available */}
                             {((crewShows.lead && t.team_lead_name) || t.contractor_name || t.execution_method_name) && (
-                              <div className="flex flex-wrap items-center gap-1.5 type-caption pt-1 border-t border-line-subtle/60">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-subtle pt-3 type-table">
                                 {crewShows.lead && t.team_lead_name && (
-                                  <span className="inline-flex items-center gap-1 text-ink-secondary">
+                                  <span className="inline-flex items-center gap-1.5 text-ink-secondary">
                                     <HardHat size={ICON.xs} className="text-warning-text" />
                                     <span>ר"צ: {t.team_lead_name}</span>
                                   </span>
                                 )}
                                 {t.contractor_name && (
-                                  <span className="inline-flex items-center gap-1 text-ink-secondary">
+                                  <span className="inline-flex items-center gap-1.5 text-ink-secondary">
                                     <Briefcase size={ICON.xs} className="text-info-text" />
                                     <span>{t.contractor_name}</span>
                                   </span>
                                 )}
                                 {t.execution_method_name && !t.contractor_name && (
-                                  <span className="text-ink-tertiary">({t.execution_method_name})</span>
+                                  <span className="text-ink-tertiary">{t.execution_method_name}</span>
                                 )}
                               </div>
                             )}
                           </div>
 
                           {/* Card Footer: Team Assigned Avatars */}
-                          <div className="mt-4 pt-2.5 border-t border-line-subtle flex items-center justify-between">
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-line-subtle pt-3">
                             {crewShows.names && count > 0 ? (
-                              <div className="flex flex-wrap items-center gap-1">
+                              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                                 {names.map((n) => (
                                   <span
                                     key={n}
-                                    className="rounded bg-subtle px-1.5 py-px type-caption text-ink-secondary"
+                                    className="rounded-md bg-subtle px-2 py-0.5 type-caption text-ink-secondary"
                                   >
                                     {n}
                                   </span>
                                 ))}
                                 {crewShows.count && (
-                                  <span className="type-caption tabular text-ink-tertiary">
+                                  <span
+                                    className={cx(
+                                      'ms-1 type-caption font-semibold tabular',
+                                      /* חסרים אנשים — זה מה שצריך לקפוץ לעין בכרטיס */
+                                      t.worker_count && count < t.worker_count
+                                        ? 'text-warning-text'
+                                        : 'text-ink-tertiary',
+                                    )}
+                                  >
                                     {count}/{t.worker_count || '—'} עובדים
                                   </span>
                                 )}
                               </div>
                             ) : crewShows.names ? (
-                              <span className="type-caption text-ink-tertiary">לא שובצו עובדים</span>
+                              <span className="type-caption font-semibold text-warning-text">לא שובצו עובדים</span>
                             ) : (
                               <span />
                             )}
                             {canOpenTask && (
-                              <span className="type-caption text-primary opacity-0 group-hover:opacity-100 transition-opacity font-medium">
+                              <span className="shrink-0 type-caption text-primary-text opacity-0 group-hover:opacity-100 transition-opacity font-medium">
                                 פרטים ←
                               </span>
                             )}
@@ -1527,6 +1515,43 @@ export default function EventDetailPage() {
         initial={{ event_id: event.id, customer_id: event.customer_id, task_date: event.event_date }}
       />
     </div>
+  )
+}
+
+/** עובדה בשורת המשנה של הכותרת — אייקון וערך, במקום נקודות מפרידות. */
+function HeaderFact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <span className="shrink-0 text-ink-tertiary" aria-hidden>
+        {icon}
+      </span>
+      <span className="min-w-0">{children}</span>
+    </span>
+  )
+}
+
+/** אריח סיכום מעל המשימות: תווית ואייקון למעלה, הערך למטה — תמיד על אותו קו. */
+function TaskStat({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="surface flex flex-col justify-between gap-2 p-3.5 shadow-xs">
+      <div className="flex items-center justify-between gap-2 text-ink-tertiary">
+        <span className="type-caption font-medium">{label}</span>
+        <span aria-hidden>{icon}</span>
+      </div>
+      <div className="flex min-h-7 flex-wrap items-center text-xl font-bold tabular">{children}</div>
+    </div>
+  )
+}
+
+const KIND_DOTS = { setup: 'bg-info', teardown: 'bg-warning', other: 'bg-ink-tertiary' } as const
+
+function TaskKindCount({ tone, label, count }: { tone: keyof typeof KIND_DOTS; label: string; count: number }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <span className={cx('size-1.5 rounded-full', KIND_DOTS[tone])} aria-hidden />
+      {label}
+      <span className="text-ink">{count}</span>
+    </span>
   )
 }
 
