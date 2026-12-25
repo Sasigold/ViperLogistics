@@ -13,7 +13,26 @@
  */
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { History, ICON, MessageSquarePlus, STROKE } from '../../components/ui/icons'
+import type { LucideIcon } from 'lucide-react'
+import {
+  Banknote,
+  FileText,
+  History,
+  ICON,
+  Lock,
+  LockOpen,
+  MessageSquarePlus,
+  Minus,
+  Paperclip,
+  Pencil,
+  PencilLine,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  STROKE,
+  Sparkles,
+  Trash2,
+} from '../../components/ui/icons'
 import {
   Avatar,
   Badge,
@@ -24,7 +43,6 @@ import {
   EmptyState,
   SegmentedControl,
   Skeleton,
-  StatusPill,
   Textarea,
   Tooltip,
   cx,
@@ -74,6 +92,25 @@ const KIND_COLORS: Record<EventActivityKind, string> = {
   synced: '#0284c7',
   sync_locked: '#b45309',
   sync_unlocked: '#16a34a',
+}
+
+const KIND_ICONS: Record<EventActivityKind, LucideIcon> = {
+  created: Sparkles,
+  changed: Pencil,
+  note: MessageSquarePlus,
+  deleted: Trash2,
+  restored: RotateCcw,
+  task_added: Plus,
+  task_removed: Minus,
+  spec_added: Paperclip,
+  spec_removed: Paperclip,
+  customer_signed: PencilLine,
+  price_addon_added: Banknote,
+  price_addon_removed: Banknote,
+  quote_sent: FileText,
+  synced: RefreshCw,
+  sync_locked: Lock,
+  sync_unlocked: LockOpen,
 }
 
 const KIND_LABELS: Record<EventActivityKind, string> = {
@@ -229,7 +266,8 @@ export function EventActivityLog({
           </span>
         }
         subtitle={canViewSystem ? 'שינויים והערות' : 'ההערות שנרשמו על האירוע'}
-        icon={<History size={ICON.md} strokeWidth={STROKE} />}
+        icon={<History size={ICON.lg} strokeWidth={STROKE} />}
+        iconTone="violet"
         actions={
           <>
             {canViewSystem && (
@@ -320,22 +358,31 @@ export function EventActivityLog({
         ) : (
           /* a vertical rail turns a list of entries into a readable timeline */
           <ol className="flex-1 min-h-0 overflow-y-auto pe-1 scrollbar-thin">
-            {entries.map((e) => (
-              /* הקו שייך לשורה ולא לרשימה: כך הוא נגמר ברשומה האחרונה במקום
-                 להימשך עד תחתית הכרטיס, וגולל יחד עם הרשומות */
-              <li key={e.id} className="group/entry relative ps-6">
+            {entries.map((e) => {
+              const KindIcon = KIND_ICONS[e.kind]
+              return (
+                /* הקו שייך לשורה ולא לרשימה: כך הוא נגמר ברשומה האחרונה במקום
+                   להימשך עד תחתית הכרטיס, וגולל יחד עם הרשומות */
+              <li key={e.id} className="group/entry relative ps-10">
                 <span
                   aria-hidden
-                  className="absolute top-4 -bottom-1.5 start-[0.3125rem] w-px bg-line group-last/entry:hidden"
+                  className="absolute top-8 bottom-1 start-3.5 w-px bg-line group-last/entry:hidden"
                 />
                 <span
                   aria-hidden
-                  className="absolute start-0 top-1.5 size-[0.6875rem] rounded-full ring-4 ring-surface"
-                  style={{ background: KIND_COLORS[e.kind] }}
-                />
+                  className="absolute start-0 top-0 flex size-7 items-center justify-center rounded-full text-[color-mix(in_srgb,var(--vl-kind),black_12%)] dark:text-[color-mix(in_srgb,var(--vl-kind),white_50%)]"
+                  style={
+                    {
+                      '--vl-kind': KIND_COLORS[e.kind],
+                      background: 'color-mix(in srgb, var(--vl-kind) 15%, transparent)',
+                    } as React.CSSProperties
+                  }
+                >
+                  <KindIcon size={ICON.sm} strokeWidth={2} />
+                </span>
                 <div className="pb-5 group-last/entry:pb-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill color={KIND_COLORS[e.kind]}>{KIND_LABELS[e.kind]}</StatusPill>
+                    <span className="type-body font-semibold">{KIND_LABELS[e.kind]}</span>
                     {e.actor ? (
                       <span className="inline-flex items-center gap-1.5 type-caption text-ink-secondary">
                         <Avatar name={e.actor} size="xs" />
@@ -392,7 +439,8 @@ export function EventActivityLog({
                   )}
                 </div>
               </li>
-            ))}
+              )
+            })}
           </ol>
         )}
       </CardBody>

@@ -1,12 +1,17 @@
 import { useMemo, useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Banknote,
+  Boxes,
   Briefcase,
+  Building2,
   Calendar,
+  CalendarClock,
   Check,
   ChevronDown,
+  Circle,
   ClipboardList,
   Clock,
   FileText,
@@ -17,17 +22,26 @@ import {
   Lock,
   LockOpen,
   MapPin,
+  Navigation,
+  Package,
   Paperclip,
+  PartyPopper,
   Pencil,
   PencilLine,
+  Phone,
   Plus,
+  PlusCircle,
+  ReceiptText,
   Rows3,
   STROKE,
   Trash2,
+  Truck,
+  User,
   Users,
   XCircle,
 } from '../../components/ui/icons'
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -41,6 +55,7 @@ import {
   MenuLabel,
   PageHeader,
   Popover,
+  ProgressBar,
   SegmentedControl,
   Select,
   SkeletonCard,
@@ -830,14 +845,21 @@ export default function EventDetailPage() {
     : []
 
   return (
-    <div className="space-y-5">
+    <div className="vl-fresh space-y-5">
       {dialog}
 
+      {/* ‏`data-theme` על הראש בלבד: כל מה שבתוכו נצבע בטוקנים של הכהה */}
+      <div data-theme="dark" className="vl-hero px-5 py-5 sm:px-7 sm:py-6">
+      <HeroRoad />
       <PageHeader
+        titleClassName="sm:min-w-96"
         title={
-          <span className="flex flex-wrap items-center gap-2.5">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.625rem] leading-9 sm:text-[2rem] sm:leading-10">
             {event.end_client_name || 'אירוע'}
-            <StatusPicker event={event} />
+            {/* גובה שורה משלו: בתוך הכותרת הגדולה הפיל ירש ממנה את קו הבסיס וירד נמוך */}
+            <span className="inline-flex items-center text-xs leading-4 tracking-normal">
+              <StatusPicker event={event} />
+            </span>
             {/* ‏0109: מה שמנהל המערכת אישר, כל מי שרואה את האירוע קורא —
                 ובראשם הלקוח, שזו כל הסיבה שהסימון קיים. */}
             {event.approved_at && (
@@ -856,14 +878,14 @@ export default function EventDetailPage() {
           </span>
         }
         subtitle={
-          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 type-table text-ink-secondary">
+          <span className="mt-2 mb-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 type-body text-ink-secondary">
             {/* הכותרת היא שם לקוח האירוע — מי שהזמין בפועל — ומתחתיה הלקוח
                 *במערכת*, כי שני אירועים באותו שם קצה יכולים להיות של שני
                 לקוחות, וזה ההקשר שהעובד בשטח צריך לפני כל היתר. */}
             {customer && (
               <span className="inline-flex items-center gap-1.5 font-medium text-ink">
                 <span
-                  className="size-2 shrink-0 rounded-full"
+                  className="size-2.5 shrink-0 rounded-full ring-2 ring-white/70"
                   style={{ background: customer.color ?? undefined }}
                 />
                 {customer.name}
@@ -991,6 +1013,7 @@ export default function EventDetailPage() {
           </>
         }
       />
+      </div>
 
       {/* Main 2-column grid layout: Right side = Content & Tasks; Left side = Activity Log full-height sidebar */}
       {/* ‏`grid-cols-1` ו-`min-w-0` על העמודות: בלעדיהם תוכן רחב אחד (קישור ארוך
@@ -1004,7 +1027,7 @@ export default function EventDetailPage() {
               <CardHeader
                 title="פרטי האירוע"
                 subtitle="לקוח, מיקום וזמנים"
-                icon={<ClipboardList size={ICON.md} strokeWidth={STROKE} />}
+                icon={<ClipboardList size={ICON.lg} strokeWidth={STROKE} />}
                 iconTone="primary"
               />
               <CardBody>
@@ -1012,8 +1035,8 @@ export default function EventDetailPage() {
                   {info
                     .filter(([, v]) => v != null && v !== '')
                     .map(([k, v]) => (
-                      <div key={k} className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-                        <dt className="shrink-0 type-table text-ink-tertiary">{k}</dt>
+                      <div key={k} className="flex items-start justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                        <InfoLabel icon={sectionRows.some(([label]) => label === k) ? CalendarClock : undefined}>{k}</InfoLabel>
                         {/* ערך שהוא מלל — שדה מותאם של הלקוח, הערה — עובר
                             דרך LinkedText: כתובת שנכתבה בתוכו היא קישור
                             שאפשר ללחוץ עליו, ולא מחרוזת להעתיק. שורה שהיא
@@ -1024,8 +1047,8 @@ export default function EventDetailPage() {
                       </div>
                     ))}
                   {addons.length > 0 && (
-                    <div className="flex items-baseline justify-between gap-4 py-2.5">
-                      <dt className="shrink-0 type-table text-ink-tertiary">תוספות</dt>
+                    <div className="flex items-start justify-between gap-4 py-2.5">
+                      <InfoLabel>תוספות</InfoLabel>
                       <dd className="flex flex-wrap justify-end gap-1">
                         {addons.map((a) => (
                           <Badge key={String(a)} tone="info">
@@ -1036,8 +1059,8 @@ export default function EventDetailPage() {
                     </div>
                   )}
                   {suppliers.length > 0 && (
-                    <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
-                      <dt className="shrink-0 type-table text-ink-tertiary">ספקים לאיסוף</dt>
+                    <div className="flex items-start justify-between gap-4 py-2.5 last:pb-0">
+                      <InfoLabel>ספקים לאיסוף</InfoLabel>
                       <dd className="flex flex-wrap justify-end gap-1">
                         {/* אותה הכרעה של 0147 בלו״ז: מי שאינו רשאי לקרוא את
                             טבלת הספקים עדיין צריך לדעת *שיש* איסוף — זה מה
@@ -1061,7 +1084,7 @@ export default function EventDetailPage() {
                 <CardHeader
                   title="תמחור"
                   subtitle="המחיר שהלקוח משלם"
-                  icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}
+                  icon={<Banknote size={ICON.lg} strokeWidth={STROKE} />}
                   iconTone="success"
                 />
                 <CardBody>
@@ -1095,9 +1118,9 @@ export default function EventDetailPage() {
                         ))}
                       </div>
                     )}
-                    <div className="flex items-baseline justify-between gap-3 mt-2 rounded-lg bg-primary-subtle px-3 py-2.5">
+                    <div className="flex items-baseline justify-between gap-3 mt-3 vl-total rounded-lg px-4 py-3">
                       <dt className="type-body font-semibold">סך הכול</dt>
-                      <dd className="tabular-nums type-title font-bold text-primary-text">
+                      <dd className="tabular-nums text-xl font-bold">
                         {fmtMoney(pricing.total)}
                       </dd>
                     </div>
@@ -1119,7 +1142,7 @@ export default function EventDetailPage() {
                 <CardHeader
                   title="התשלום שלך"
                   subtitle="כמה אתה מקבל על האירוע"
-                  icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}
+                  icon={<Banknote size={ICON.lg} strokeWidth={STROKE} />}
                   iconTone="success"
                 />
                 <CardBody>
@@ -1132,9 +1155,9 @@ export default function EventDetailPage() {
                         </dd>
                       </div>
                     ))}
-                    <div className="flex items-baseline justify-between gap-3 mt-2 rounded-lg bg-success-subtle px-3 py-2.5">
+                    <div className="flex items-baseline justify-between gap-3 mt-3 vl-total rounded-lg px-4 py-3">
                       <dt className="type-body font-semibold">סך הכול</dt>
-                      <dd className="tabular-nums type-title font-bold text-success-text">
+                      <dd className="tabular-nums text-xl font-bold">
                         {fmtMoney(contractorPay.total)}
                       </dd>
                     </div>
@@ -1159,14 +1182,14 @@ export default function EventDetailPage() {
                 ],
               )}
             >
-              <TaskStat label="סך משימות" icon={<ClipboardList size={ICON.sm} strokeWidth={STROKE} />}>
+              <TaskStat label="סך משימות" tone="blue" icon={<ClipboardList size={ICON.md} strokeWidth={STROKE} />}>
                 {tasks.length}
               </TaskStat>
 
-              <TaskStat label="חלוקת משימות" icon={<Rows3 size={ICON.sm} strokeWidth={STROKE} />}>
+              <TaskStat label="חלוקת משימות" tone="amber" icon={<Rows3 size={ICON.md} strokeWidth={STROKE} />}>
                 {/* ‏`flex-wrap`: הפריט השלישי מופיע בדיוק כשיש משימה שאינה
                     הקמה/פירוק, והאריח צר בטלפון. */}
-                <span className="flex flex-wrap items-center gap-x-2.5 type-caption font-semibold text-ink-secondary">
+                <span className="flex flex-wrap items-center gap-x-2.5 type-caption font-semibold tracking-normal text-ink-secondary">
                   <TaskKindCount tone="setup" label="הקמה" count={taskStats.setupCount} />
                   <TaskKindCount tone="teardown" label="פירוק" count={taskStats.teardownCount} />
                   {taskStats.otherCount > 0 && (
@@ -1176,7 +1199,7 @@ export default function EventDetailPage() {
               </TaskStat>
 
               {showCrewTile && (
-                <TaskStat label="צוות משובץ" icon={<Users size={ICON.sm} strokeWidth={STROKE} />}>
+                <TaskStat label="צוות משובץ" tone="violet" icon={<Users size={ICON.md} strokeWidth={STROKE} />}>
                   {taskStats.totalWorkers}
                   <span className="ms-1.5 type-caption font-normal text-ink-tertiary">עובדים</span>
                 </TaskStat>
@@ -1185,7 +1208,7 @@ export default function EventDetailPage() {
               {/* לא "—" למי שאינו רשאי לראות כסף: משבצת ריקה נקראת כמחיר
                   שלא הוזן, וזו אמירה על האירוע ולא על הקורא. */}
               {canSeePricing && (
-                <TaskStat label="סך תמחור" icon={<Banknote size={ICON.sm} strokeWidth={STROKE} />}>
+                <TaskStat label="סך תמחור" tone="green" icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}>
                   {pricing ? fmtMoney(pricing.total) : '—'}
                 </TaskStat>
               )}
@@ -1282,8 +1305,14 @@ export default function EventDetailPage() {
                           key={t.id}
                           onClick={canOpenTask ? () => setTaskDrawer({ open: true, taskId: t.id }) : undefined}
                           className={cx(
-                            'group relative flex flex-col justify-between rounded-xl border border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200',
-                            canOpenTask && 'cursor-pointer hover:border-primary-border hover:shadow-md',
+                            'group relative flex flex-col justify-between rounded-xl border border-line bg-surface bg-linear-to-b to-transparent to-45% p-4 shadow-xs transition-[border-color,box-shadow,translate] duration-200',
+                            /* גוון עדין לפי סוג המשימה, כדי שהקמה ופירוק יובחנו לפני שקוראים */
+                            t.task_type_code === 'setup'
+                              ? 'from-info-subtle'
+                              : t.task_type_code === 'teardown'
+                                ? 'from-warning-subtle'
+                                : 'from-subtle',
+                            canOpenTask && 'cursor-pointer hover:-translate-y-0.5 hover:border-primary-border hover:shadow-lg motion-reduce:hover:translate-y-0',
                           )}
                         >
                           <div className="space-y-3">
@@ -1300,7 +1329,7 @@ export default function EventDetailPage() {
                                 <StatusPill color={t.status_color}>{t.status_name}</StatusPill>
                               </div>
                               {t.customer_price != null && (
-                                <span className="type-body font-semibold text-ink tabular">
+                                <span className="type-title font-bold text-ink tabular">
                                   {fmtMoney(t.customer_price)}
                                 </span>
                               )}
@@ -1308,18 +1337,18 @@ export default function EventDetailPage() {
 
                             {/* Task Title */}
                             <div>
-                              <h3 className="type-title font-semibold group-hover:text-primary-text transition-colors">
+                              <h3 className="text-xl leading-7 font-bold tracking-tight group-hover:text-primary-text transition-colors">
                                 {t.title || t.task_type_name}
                               </h3>
                             </div>
 
                             {/* Date & Time Badges */}
                             <div className="flex flex-wrap items-center gap-2 type-caption text-ink-secondary">
-                              <span className="inline-flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 font-medium tabular">
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-surface px-2.5 py-1.5 type-body font-semibold text-ink ring-1 ring-line tabular">
                                 <Calendar size={ICON.xs} className="text-ink-tertiary" />
                                 {fmtDate(t.task_date)}
                               </span>
-                              <span className="inline-flex items-center gap-1.5 rounded-md bg-subtle px-2 py-1 font-medium tabular">
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-surface px-2.5 py-1.5 type-body font-semibold text-ink ring-1 ring-line tabular">
                                 <Clock size={ICON.xs} className="text-ink-tertiary" />
                                 <span dir="ltr">
                                   {fmtTime(t.onsite_start_time) || '—'}
@@ -1397,15 +1426,26 @@ export default function EventDetailPage() {
                             )}
                           </div>
 
+                          {/* כמה מהצוות כבר שובץ — אותו מונה שלמטה, במבט אחד */}
+                          {crewShows.names && crewShows.count && t.worker_count > 0 && (
+                            <ProgressBar
+                              className="mt-3"
+                              value={count}
+                              max={t.worker_count}
+                              tone={count < t.worker_count ? 'warning' : 'success'}
+                            />
+                          )}
+
                           {/* Card Footer: Team Assigned Avatars */}
-                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-line-subtle pt-3">
+                          <div className="mt-3 flex items-center justify-between gap-2">
                             {crewShows.names && count > 0 ? (
                               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                                 {names.map((n) => (
                                   <span
                                     key={n}
-                                    className="rounded-md bg-subtle px-2 py-0.5 type-caption text-ink-secondary"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-subtle py-0.5 ps-0.5 pe-2.5 type-caption font-medium text-ink-secondary"
                                   >
+                                    <Avatar name={n} size="xs" />
                                     {n}
                                   </span>
                                 ))}
@@ -1518,6 +1558,42 @@ export default function EventDetailPage() {
   )
 }
 
+/** שתי הדרכים של הלוגו, כסימן מים בקצה הראש. קישוט בלבד. */
+function HeroRoad() {
+  return (
+    <svg className="vl-hero-road" viewBox="0 300 440 240" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      <path d="M316 315.5C139.4 331.1 13.9 366.5 -18 560L78 560C55.7 379.1 163.5 340.3 316 315.5Z" fill="#fff" opacity="0.07" />
+      <path d="M376 315.5C228.1 327.5 103 393.2 198 560L376 560C218.3 464.4 157.2 358.6 376 315.5Z" fill="#6ea0ff" opacity="0.22" />
+    </svg>
+  )
+}
+
+const INFO_ICONS: Record<string, LucideIcon> = {
+  'לקוח במערכת': Building2,
+  'שם לקוח האירוע': PartyPopper,
+  'מספר אירוע': ReceiptText,
+  מיקום: MapPin,
+  'הערות למיקום': Navigation,
+  'נפח במטר': Boxes,
+  'כמות משאיות': Truck,
+  'איש קשר': User,
+  'טלפון איש קשר': Phone,
+  הערות: FileText,
+  תוספות: PlusCircle,
+  'ספקים לאיסוף': Package,
+}
+
+/** תווית בכרטיס הפרטים. שורה בלי אייקון משלה היא משימה או שדה מותאם. */
+function InfoLabel({ children, icon }: { children: string; icon?: LucideIcon }) {
+  const Icon = icon ?? INFO_ICONS[children] ?? Circle
+  return (
+    <dt className="flex h-[1.3125rem] shrink-0 items-center gap-2 type-table text-ink-secondary">
+      <Icon size={ICON.md} strokeWidth={STROKE} className="text-ink-tertiary" aria-hidden />
+      {children}
+    </dt>
+  )
+}
+
 /** עובדה בשורת המשנה של הכותרת — אייקון וערך, במקום נקודות מפרידות. */
 function HeaderFact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -1531,14 +1607,36 @@ function HeaderFact({ icon, children }: { icon: React.ReactNode; children: React
 }
 
 /** אריח סיכום מעל המשימות: תווית ואייקון למעלה, הערך למטה — תמיד על אותו קו. */
-function TaskStat({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
+const STAT_TILES = {
+  blue: 'vl-tile-blue',
+  amber: 'vl-tile-amber',
+  violet: 'vl-tile-violet',
+  green: 'vl-tile-green',
+} as const
+
+function TaskStat({
+  label,
+  icon,
+  tone,
+  children,
+}: {
+  label: string
+  icon: React.ReactNode
+  tone: keyof typeof STAT_TILES
+  children: React.ReactNode
+}) {
   return (
-    <div className="surface flex flex-col justify-between gap-2 p-3.5 shadow-xs">
+    <div className="surface flex flex-col justify-between gap-2 p-4 shadow-xs">
       <div className="flex items-center justify-between gap-2 text-ink-tertiary">
         <span className="type-caption font-medium">{label}</span>
-        <span aria-hidden>{icon}</span>
+        <span
+          aria-hidden
+          className={cx('flex size-8 shrink-0 items-center justify-center rounded-lg', STAT_TILES[tone])}
+        >
+          {icon}
+        </span>
       </div>
-      <div className="flex min-h-7 flex-wrap items-center text-xl font-bold tabular">{children}</div>
+      <div className="flex min-h-9 flex-wrap items-center text-[1.625rem] leading-9 font-bold tracking-tight tabular">{children}</div>
     </div>
   )
 }

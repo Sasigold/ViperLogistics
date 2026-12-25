@@ -5,8 +5,9 @@ import { Button, cx } from './primitives'
 
 const ICON_TILE = {
   neutral: 'bg-subtle text-ink-secondary',
-  primary: 'bg-primary-subtle text-primary-text',
-  success: 'bg-success-subtle text-success-text',
+  primary: 'vl-tile-blue',
+  success: 'vl-tile-green',
+  violet: 'vl-tile-violet',
 } as const
 
 /* ===== Card ===============================================================
@@ -74,7 +75,8 @@ export function CardHeader({
       {icon && (
         <span
           className={cx(
-            'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
+            'flex shrink-0 items-center justify-center rounded-lg',
+            iconTone === 'neutral' ? 'mt-0.5 size-7' : 'size-9',
             ICON_TILE[iconTone],
           )}
         >
@@ -269,10 +271,13 @@ export function PageHeader({
   actions,
   children,
   className,
+  titleClassName,
 }: {
   title: ReactNode
   subtitle?: ReactNode
   actions?: ReactNode
+  /** על גוש הכותרת — למשל רוחב מינימלי, שמוריד שורת כפתורים ארוכה מתחתיו */
+  titleClassName?: string
   /** filter bar or tabs rendered under the title */
   children?: ReactNode
   className?: string
@@ -280,13 +285,13 @@ export function PageHeader({
   return (
     <div className={cx('space-y-3', className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <div className="min-w-0 flex-1">
+        <div className={cx('min-w-0 flex-1', titleClassName)}>
           <h1 className="type-heading">{title}</h1>
           {subtitle && <p className="mt-0.5 type-caption text-ink-tertiary">{subtitle}</p>}
         </div>
         {/* below `sm` the actions take their own full-width row rather than
             being squeezed next to a wrapping title */}
-        {actions && <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
+        {actions && <div className="flex w-full max-w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
       </div>
       {children}
     </div>

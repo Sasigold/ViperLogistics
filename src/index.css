@@ -1498,3 +1498,83 @@
     break-inside: avoid;
   }
 }
+/* ── המראה המחודש ─────────────────────────────────────────────────────────────
+   כל מה שמחדש את המראה של מסך יושב בהיקף הזה: פינות, קו וצל — דרך הטוקנים,
+   כך שכל רכיב שבתוכו מתעדכן לבד. מסך עובר למראה החדש בעטיפה ב-`vl-fresh`.    */
+
+.vl-fresh {
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+}
+
+:root:not([data-theme='dark']) .vl-fresh {
+  --vl-border: rgb(16 24 40 / 0.07);
+  --vl-shadow-xs: 0 1px 2px rgb(23 43 99 / 0.04), 0 8px 24px -10px rgb(23 43 99 / 0.12);
+}
+
+/* שדות וכפתורים צריכים קו נראה יותר מכרטיס, שהצל נושא אותו */
+:root:not([data-theme='dark']) .vl-fresh :where(button, select, textarea, input):where(:not(.vl-hero *)) {
+  --vl-border: #dfe4ec;
+  --vl-shadow-xs: 0 1px 2px rgb(23 43 99 / 0.07);
+}
+
+/* ראש הדף: הכחול-לילה והדרך של הלוגו. האלמנט נושא `data-theme="dark"`, ולכן
+   תגים, פילים וכפתורים שבתוכו כבר בצבעי הכהה; כאן רק מה ששונה על כחול. */
+.vl-hero {
+  --vl-surface: rgb(255 255 255 / 0.09);
+  --vl-subtle: rgb(255 255 255 / 0.16);
+  --vl-inset: rgb(255 255 255 / 0.2);
+  --vl-border: rgb(255 255 255 / 0.16);
+  --vl-border-strong: rgb(255 255 255 / 0.3);
+  --vl-hover: rgb(255 255 255 / 0.1);
+  --vl-text: #ffffff;
+  --vl-text-secondary: #ccd7f5;
+  --vl-text-tertiary: #a3b5e3;
+  --vl-primary: #ffffff;
+  --vl-primary-hover: #e3ebff;
+  --vl-on-primary: #0b2f8a;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--vl-text);
+  background: linear-gradient(250deg, #0a1330 0%, #0b2263 55%, #0a3da6 100%);
+  box-shadow: 0 14px 28px -22px rgb(8 34 105 / 0.55);
+}
+
+.vl-hero-road {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 0;
+  height: 100%;
+  width: min(34rem, 100%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.vl-tile-blue,
+.vl-tile-green,
+.vl-tile-violet,
+.vl-tile-amber {
+  color: #fff;
+}
+
+.vl-tile-blue { background: linear-gradient(145deg, #4b7bff, #1f49dc); }
+.vl-tile-green { background: linear-gradient(145deg, #17a673, #067a50); }
+.vl-tile-violet { background: linear-gradient(145deg, #9466f5, #6a35d6); }
+.vl-tile-amber { background: linear-gradient(145deg, #f08a24, #c2570a); }
+
+/* הטקסט כאן לבן: בלי זה הדפסה משמיטה את הרקע ומשאירה לבן על לבן */
+.vl-hero,
+.vl-total,
+[class*='vl-tile-'] {
+  print-color-adjust: exact;
+}
+
+/* שורת סך הכול — הסכום שמחפשים בכרטיס */
+.vl-total {
+  color: #fff;
+  background: linear-gradient(250deg, #0b2263, #1149c4);
+}

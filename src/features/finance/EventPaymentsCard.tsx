@@ -314,17 +314,21 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
             {lockedHint(lockedLines.map((l) => l.label))}
           </p>
         )}
-        <div className="flex items-center justify-between gap-3 mt-2 rounded-lg bg-primary-subtle px-3 py-2.5">
+        <div className="flex items-center justify-between gap-3 mt-3 vl-total rounded-lg px-4 py-3">
           <dt className="flex flex-wrap items-center gap-1.5 type-body font-semibold">
             סך הכול מגיע
             {finalActive && <Badge tone="info">מחיר סופי</Badge>}
           </dt>
           <dd className="flex shrink-0 items-center gap-1">
-            <span className="tabular-nums type-title font-bold text-primary-text">
+            <span className="tabular-nums text-xl font-bold">
               {fmtMoney(data.due)}
             </span>
             {canEditIncome && finalActive && (
-              <IconButton label="עריכת המחיר הסופי" size="sm" onClick={() => setFinalOpen(true)}>
+              <IconButton
+                label="עריכת המחיר הסופי"
+                size="sm"
+                className="text-white hover:bg-white/15 hover:text-white"
+                onClick={() => setFinalOpen(true)}>
                 <Pencil size={ICON.sm} strokeWidth={STROKE} />
               </IconButton>
             )}
@@ -341,7 +345,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
       )}
 
       {/* שולם מול יתרה */}
-      <div className="space-y-2 rounded-xl border border-line-subtle bg-subtle/50 p-3">
+      <div className="space-y-2 rounded-xl bg-subtle/70 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge tone={STATE_TONES[state]}>{STATE_LABELS[state]}</Badge>
           {state !== 'paid' && state !== 'none' && (
@@ -354,7 +358,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
         <div className="grid grid-cols-2 gap-3">
           <div>
             <p className="type-caption text-ink-tertiary">שולם</p>
-            <p className="tabular-nums type-title font-semibold text-success-text">
+            <p className="tabular-nums text-xl font-bold text-success-text">
               {fmtMoney(data.paid)}
             </p>
           </div>
@@ -362,7 +366,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
             <p className="type-caption text-ink-tertiary">{data.balance < 0 ? 'יתרת זכות' : 'יתרה'}</p>
             <p
               className={cx(
-                'tabular-nums type-title font-semibold',
+                'tabular-nums text-xl font-bold',
                 data.balance > 0 ? 'text-error-text' : data.balance < 0 ? 'text-info-text' : 'text-success-text',
               )}
             >
