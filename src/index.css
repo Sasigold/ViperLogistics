@@ -1533,35 +1533,123 @@
   background: linear-gradient(145deg, #3f6ff5, #1f49dc);
 }
 
-/* לוח השנה: רשת בקו דק בתוך מסגרת מעוגלת, והיום הנוכחי מסומן כמו בלו״ז.
-   העיגול נחתך על `.fc-view` ולא על הכרטיס: חלונית ה-"+2" היא אחות שלו. */
+/* לוח השנה: כל יום הוא אריח על משטח, לא תא בטבלה. המרווח הוא `border-spacing`
+   של הטבלאות של FullCalendar עצמן — גם של הכותרת, ולכן העמודות נשארות מיושרות.
+   המשטח נחתך על `.fc-view` ולא על הכרטיס: חלונית ה-"+2" היא אחות שלו. */
+.vl-fresh .vl-calendar {
+  --cal-gap: 5px;
+  --cal-canvas: color-mix(in srgb, #3563f0 7%, var(--vl-surface));
+}
+
 .vl-fresh .vl-calendar .fc {
-  --fc-border-color: color-mix(in srgb, var(--vl-text) 8%, var(--vl-surface));
-  --fc-today-bg-color: color-mix(in srgb, #3563f0 9%, var(--vl-surface));
+  --fc-border-color: transparent;
+  --fc-today-bg-color: var(--vl-surface);
 }
 
 .vl-fresh .vl-calendar .fc-view {
-  border: 1px solid var(--fc-border-color);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
+  background: var(--cal-canvas);
 }
 
 .vl-fresh .vl-calendar .fc-scrollgrid,
+.vl-fresh .vl-calendar .fc-scrollgrid-section > *,
 .vl-fresh .vl-calendar .fc-list {
   border: 0;
 }
 
-/* המסגרת היא של `.fc-view`; בלי זה הקצה מצויר פעמיים */
-.vl-fresh .vl-calendar .fc-scrollgrid-section > * {
-  border: 0;
+.vl-fresh .vl-calendar :is(.fc-col-header, .fc-scrollgrid-sync-table) {
+  border-collapse: separate;
+  border-spacing: var(--cal-gap);
+}
+
+/* `border-spacing` עובר בירושה, וה-clearfix של FullCalendar הוא `display: table`
+   — בלי האיפוס כל אירוע מקבל את המרווח של האריחים מעליו ומתחתיו */
+.vl-fresh .vl-calendar :is(.fc-daygrid-day-frame, .fc-col-header-cell, .fc-list-table th, .fc-list-table td) {
+  border-spacing: 0;
+}
+
+.vl-fresh .vl-calendar .fc-scrollgrid-sync-table {
+  margin-top: calc(-1 * var(--cal-gap));
+}
+
+/* שבועות בגובה אחיד: בלי זה שבוע ריק מתכווץ והעמוס בולע את הלוח. שורה
+   שתוכנה גבוה יותר עדיין גדלה. */
+.vl-fresh .vl-calendar .fc-scrollgrid-sync-table tr {
+  height: 20%;
+}
+
+.vl-fresh .vl-calendar .fc-scrollgrid-sync-table tbody:has(> tr:only-child) > tr {
+  height: 100%;
+}
+
+.vl-fresh .vl-calendar .fc-scrollgrid-sync-table tbody:has(> tr:nth-child(6)) > tr {
+  height: 16.66%;
 }
 
 .vl-fresh .vl-calendar .fc-col-header-cell {
-  background: var(--vl-board-canvas);
+  background: transparent;
+  border: 0;
+  padding: 0.125rem 0 0;
 }
 
-.vl-fresh .vl-calendar .fc-col-header-cell.fc-day-today {
-  background: var(--fc-today-bg-color);
+.vl-fresh .vl-calendar .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+  color: var(--vl-primary-text);
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day {
+  border: 0;
+  border-radius: 12px;
+  background: var(--vl-surface);
+  box-shadow: 0 1px 2px rgb(23 43 99 / 0.06);
+  transition: box-shadow 150ms ease;
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day:hover {
+  background: var(--vl-surface);
+  box-shadow: 0 6px 18px -6px rgb(23 43 99 / 0.25);
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-sat {
+  background: color-mix(in srgb, var(--vl-surface) 62%, var(--cal-canvas));
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day.vl-holiday-day-off {
+  background: color-mix(in srgb, var(--vl-warning) 11%, var(--vl-surface));
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-other {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #3563f0 9%, transparent);
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-today {
+  background: linear-gradient(180deg, color-mix(in srgb, #3563f0 15%, var(--vl-surface)), var(--vl-surface) 65%);
+  box-shadow:
+    inset 0 0 0 2px #3563f0,
+    0 8px 22px -8px rgb(53 99 240 / 0.45);
+}
+
+.vl-fresh .vl-calendar .fc-highlight {
+  border-radius: 12px;
+}
+
+/* המספר בתחילת השורה והחג בקצה השני, כתגית */
+.vl-fresh .vl-calendar .fc-daygrid-day-number {
+  width: 100%;
+}
+
+.vl-fresh .vl-calendar .vl-day-top {
+  flex-direction: row;
+}
+
+.vl-fresh .vl-calendar .vl-day-num {
+  color: var(--vl-text);
+  font-weight: 700;
+}
+
+.vl-fresh .vl-calendar .fc-day-past .vl-day-num {
+  color: var(--vl-text-tertiary);
 }
 
 .vl-fresh .vl-calendar .fc-day-today .vl-day-num {
@@ -1574,17 +1662,25 @@
   display: none;
 }
 
-.vl-fresh .vl-calendar .fc-dayGridWeek-view .fc-day-today .fc-daygrid-day-number {
-  padding-block: 0.375rem;
+.vl-cal-weekday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
 }
 
-/* הנקודה של FullCalendar זהה בכל השורות; נקודת הסטטוס שלידה היא שאומרת משהו */
-.vl-fresh .vl-calendar .fc-list-event-graphic {
-  display: none;
+.vl-cal-weekday > b {
+  min-width: 2rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  font-size: 1.125rem;
+  line-height: 2rem;
+  color: var(--vl-text);
 }
 
-.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-other {
-  background: color-mix(in srgb, var(--vl-board-canvas) 60%, var(--vl-surface));
+.fc-day-today .vl-cal-weekday > b {
+  color: #fff;
+  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
 }
 
 .vl-fresh .vl-calendar .fc-button-group .fc-button-active {
@@ -1593,38 +1689,105 @@
 
 .vl-fresh .vl-calendar .fc-popover {
   z-index: 20;
-  border-radius: 14px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.vl-fresh .vl-calendar .fc-popover-header {
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  background: var(--cal-canvas);
+}
+
+/* סדר יום: כותרת היום על המשטח, וכל אירוע הוא שורה-אריח */
+.vl-fresh .vl-calendar .fc-list-table {
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  padding: 0 var(--cal-gap);
+}
+
+.vl-fresh .vl-calendar .fc-list-table :is(th, td) {
+  border: 0;
+}
+
+.vl-fresh .vl-calendar .fc-list-day > * {
+  background: var(--cal-canvas);
 }
 
 .vl-fresh .vl-calendar .fc-list-day-cushion {
-  background: var(--vl-board-canvas);
+  padding: 0.75rem 0.5rem 0.25rem;
+  font-size: 0.8125rem;
+  background: transparent;
 }
 
 .vl-fresh .vl-calendar .fc-list-day.fc-day-today .fc-list-day-cushion {
-  color: #fff;
-  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+  color: var(--vl-primary-text);
 }
 
-.vl-cal-chip-soft {
+.vl-fresh .vl-calendar .fc-list-event-title {
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  background: var(--vl-surface);
+}
+
+.vl-fresh .vl-calendar .fc-list-event:hover .fc-list-event-title {
+  background: color-mix(in srgb, #3563f0 4%, var(--vl-surface));
+}
+
+/* הנקודה של FullCalendar זהה בכל השורות; נקודת הסטטוס שלידה היא שאומרת משהו */
+.vl-fresh .vl-calendar .fc-list-event-graphic {
+  display: none;
+}
+
+.vl-fresh .vl-calendar .vl-cal-chip {
   color: color-mix(in srgb, var(--chip) 28%, var(--vl-text));
-  background: color-mix(in srgb, var(--chip) 17%, var(--vl-surface));
+  background: color-mix(in srgb, var(--chip) var(--chip-tint, 15%), var(--vl-surface));
 }
 
-.vl-cal-chip-soft:hover {
-  background: color-mix(in srgb, var(--chip) 27%, var(--vl-surface));
+.vl-fresh .vl-calendar .vl-cal-chip:hover {
+  background: color-mix(in srgb, var(--chip) calc(var(--chip-tint, 15%) + 9%), var(--vl-surface));
 }
 
-[data-theme='dark'] .vl-cal-chip-soft {
-  background: color-mix(in srgb, var(--chip) 30%, var(--vl-surface));
+[data-theme='dark'] .vl-calendar .vl-cal-chip {
+  --chip-tint: 30%;
 }
 
 @media (min-width: 641px) {
   .vl-fresh .vl-calendar .fc-toolbar-title {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
 
   .vl-fresh .vl-calendar .fc-daygrid-day-number {
-    font-size: 0.8125rem;
+    padding: 0.25rem 0.5rem 0.125rem;
+  }
+
+  .vl-fresh .vl-calendar .vl-day-num {
+    min-width: 1.625rem;
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.625rem;
+    text-align: center;
+  }
+
+  .vl-fresh .vl-calendar .vl-day-top:has(.vl-holiday-name) .vl-holiday-mark {
+    display: none;
+  }
+
+  .vl-fresh .vl-calendar .vl-holiday-name {
+    margin-inline-start: auto;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    background: var(--vl-warning-subtle);
+  }
+
+  .vl-fresh .vl-calendar .fc-daygrid-day-events {
+    margin-bottom: 0;
+    padding: 0 3px 4px;
+  }
+
+  .vl-fresh .vl-calendar .fc-dayGridWeek-view .fc-daygrid-event-harness {
+    margin-bottom: 5px;
   }
 
   .vl-fresh .vl-calendar .fc-daygrid-more-link {
@@ -1632,6 +1795,32 @@
     padding: 0.0625rem 0.5rem;
     border-radius: 999px;
     background: var(--vl-primary-subtle);
+  }
+}
+
+/* בטלפון הצבע חזק יותר: שם המילוי הוא מה שנקרא לאורך חודש שלם */
+@media (max-width: 640px) {
+  .vl-fresh .vl-calendar {
+    --cal-gap: 3px;
+    --chip-tint: 30%;
+  }
+
+  .vl-fresh .vl-calendar .fc-view {
+    border-radius: 12px;
+  }
+
+  .vl-fresh .vl-calendar :is(.fc-daygrid-day, .fc-highlight) {
+    border-radius: 8px;
+  }
+
+  .vl-fresh .vl-calendar .vl-day-num {
+    font-size: 0.6875rem;
+  }
+
+  .vl-cal-weekday > b {
+    min-width: 1.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5rem;
   }
 }
 
