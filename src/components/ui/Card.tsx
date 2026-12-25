@@ -298,6 +298,23 @@ export function PageHeader({
   )
 }
 
+/* ===== Hero ===============================================================
+   ראש דף כהה בצבעי הלוגו. ‏`data-theme` יושב עליו בלבד, ולכן כל מה שבתוכו
+   נצבע בטוקנים של הכהה; תפריטים וחלונות נפתחים ב-portal ונשארים בערכת הדף. */
+
+export function Hero({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div data-theme="dark" className={cx('vl-hero', className)}>
+      {/* שתי הדרכים של הלוגו, כסימן מים בקצה. קישוט בלבד. */}
+      <svg className="vl-hero-road" viewBox="0 300 440 240" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+        <path d="M316 315.5C139.4 331.1 13.9 366.5 -18 560L78 560C55.7 379.1 163.5 340.3 316 315.5Z" fill="#fff" opacity="0.07" />
+        <path d="M376 315.5C228.1 327.5 103 393.2 198 560L376 560C218.3 464.4 157.2 358.6 376 315.5Z" fill="#6ea0ff" opacity="0.22" />
+      </svg>
+      {children}
+    </div>
+  )
+}
+
 /* ===== FilterBar ==========================================================
    The recurring "row of filters over a table" pattern.                    */
 

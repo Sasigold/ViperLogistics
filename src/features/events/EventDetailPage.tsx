@@ -49,6 +49,7 @@ import {
   CardHeader,
   DataTable,
   EmptyState,
+  Hero,
   LinkedText,
   LocationText,
   MenuItem,
@@ -848,9 +849,7 @@ export default function EventDetailPage() {
     <div className="vl-fresh space-y-5">
       {dialog}
 
-      {/* ‏`data-theme` על הראש בלבד: כל מה שבתוכו נצבע בטוקנים של הכהה */}
-      <div data-theme="dark" className="vl-hero px-5 py-5 sm:px-7 sm:py-6">
-      <HeroRoad />
+      <Hero className="px-5 py-5 sm:px-7 sm:py-6">
       <PageHeader
         titleClassName="sm:min-w-96"
         title={
@@ -1013,7 +1012,7 @@ export default function EventDetailPage() {
           </>
         }
       />
-      </div>
+      </Hero>
 
       {/* Main 2-column grid layout: Right side = Content & Tasks; Left side = Activity Log full-height sidebar */}
       {/* ‏`grid-cols-1` ו-`min-w-0` על העמודות: בלעדיהם תוכן רחב אחד (קישור ארוך
@@ -1555,16 +1554,6 @@ export default function EventDetailPage() {
         initial={{ event_id: event.id, customer_id: event.customer_id, task_date: event.event_date }}
       />
     </div>
-  )
-}
-
-/** שתי הדרכים של הלוגו, כסימן מים בקצה הראש. קישוט בלבד. */
-function HeroRoad() {
-  return (
-    <svg className="vl-hero-road" viewBox="0 300 440 240" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
-      <path d="M316 315.5C139.4 331.1 13.9 366.5 -18 560L78 560C55.7 379.1 163.5 340.3 316 315.5Z" fill="#fff" opacity="0.07" />
-      <path d="M376 315.5C228.1 327.5 103 393.2 198 560L376 560C218.3 464.4 157.2 358.6 376 315.5Z" fill="#6ea0ff" opacity="0.22" />
-    </svg>
   )
 }
 

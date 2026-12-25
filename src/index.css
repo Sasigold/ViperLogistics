@@ -1519,6 +1519,25 @@
   --vl-shadow-xs: 0 1px 2px rgb(23 43 99 / 0.07);
 }
 
+/* לו״ז העבודה: כל יום הוא כרטיס על משטח, והגוון של האירוע רך יותר —
+   הקבוצה עדיין נקראת מהרקע לבדו, והטקסט הצפוף שעליו נקרא קל יותר. */
+.vl-fresh {
+  --vl-board-canvas: color-mix(in srgb, var(--vl-text-tertiary) 7%, var(--vl-surface));
+  --vl-board-band: color-mix(in srgb, var(--vl-text-secondary) 12%, var(--vl-surface));
+  --vl-board-line-color: color-mix(in srgb, var(--vl-text) 5%, transparent);
+  --vl-tone-tint: 20%;
+  --vl-tone-tint-strong: 30%;
+}
+
+.vl-board-today {
+  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+}
+
+/* סרגל של מסך עבודה: אותו ראש, בגובה של שורה */
+.vl-hero.vl-hero-bar {
+  border-radius: 18px;
+}
+
 /* ראש הדף: הכחול-לילה והדרך של הלוגו. האלמנט נושא `data-theme="dark"`, ולכן
    תגים, פילים וכפתורים שבתוכו כבר בצבעי הכהה; כאן רק מה ששונה על כחול. */
 .vl-hero {

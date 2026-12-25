@@ -1,6 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { Checkbox, Popover, StatusPill, Tooltip, cx } from '../../components/ui'
+import {
+  Boxes,
+  CalendarCheck,
+  CircleCheck,
+  ClipboardList,
+  Clock,
+  FileText,
+  HardHat,
+  MapPin,
+  PartyPopper,
+  ReceiptText,
+  Timer,
+  Truck as TruckIcon,
+  UserCheck,
+  UserPlus,
+  Users,
+  Warehouse,
+  Settings,
+} from '../../components/ui/icons'
 import { fmtDate, fmtHours, fmtTime, warehouseStartDate, warehouseStartsPreviousDay } from '../../lib/dates'
 import { shortAddress } from '../../lib/address'
 import type { ExecutionMethod, FleetLocationTarget, Status, Truck, WorkBoardRow } from '../../types/domain'
@@ -102,6 +122,8 @@ export interface BoardField {
    * theirs. Absent means the row is for everyone who can open the board.
    */
   viewPerm?: string
+  /** ליד שם השדה במקרא, כשיש לו מקום */
+  icon: LucideIcon
   /** taller row — for the team list */
   tall?: boolean
   /** this many ordinary rows tall, for a cell that holds prose */
@@ -761,7 +783,11 @@ function TeamCell({ row, canEdit, can, lookups }: CellContext) {
 
   const view =
     people.length === 0 ? (
-      <Muted>לא שובץ</Muted>
+      row.worker_count > 0 ? (
+        <span className={cx('block font-semibold text-warning-text', FS)}>לא שובץ</span>
+      ) : (
+        <Muted>לא שובץ</Muted>
+      )
     ) : (
       <span className="flex w-full flex-col items-stretch">
         {people.map((p) => (
@@ -801,16 +827,19 @@ export const BOARD_FIELDS: BoardField[] = [
      spent saying the same thing twice. */
   {
     key: 'end_client',
+    icon: PartyPopper,
     label: 'לקוח',
-    render: ({ row }) => <Clip>{row.end_client_name ?? row.title ?? '—'}</Clip>,
+    render: ({ row }) => <Clip className="font-semibold">{row.end_client_name ?? row.title ?? '—'}</Clip>,
   },
   {
     key: 'event_number',
+    icon: ReceiptText,
     label: "מס' אירוע",
     render: ({ row }) => (row.event_number ? <Clip className="tabular">{row.event_number}</Clip> : <Muted />),
   },
   {
     key: 'location',
+    icon: MapPin,
     label: 'מיקום',
     render: ({ row }) =>
       row.location_text ? (
@@ -822,11 +851,13 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'task_type',
+    icon: ClipboardList,
     label: 'סוג משימה',
     render: ({ row }) => <Clip className="font-medium">{row.task_type_name}</Clip>,
   },
   {
     key: 'warehouse_start_time',
+    icon: Warehouse,
     editPerm: PERM.TASKS_RESCHEDULE,
     label: 'התחלה במחסן',
     render: (ctx) => (
@@ -835,6 +866,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'onsite_start_time',
+    icon: Clock,
     editPerm: PERM.TASKS_RESCHEDULE,
     label: 'התחלה בשטח',
     render: (ctx) => (
@@ -843,6 +875,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'onsite_end_time',
+    icon: CalendarCheck,
     label: 'סיום בשטח',
     render: ({ row }) =>
       row.onsite_end_time ? (
@@ -855,6 +888,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'hours_count',
+    icon: Timer,
     editPerm: PERM.TASKS_RESCHEDULE,
     label: 'משך',
     render: ({ row, canEdit, patch }) => (
@@ -878,6 +912,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'worker_count',
+    icon: Users,
     editPerm: PERM.TASKS_CHANGE_WORKER_COUNT,
     label: 'כמות עובדים',
     /* the number required, on its own. The "3/5 משובצים" badge that used to
@@ -895,29 +930,34 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'event_truck_count',
+    icon: TruckIcon,
     label: 'משאיות באירוע',
     render: ({ row }) =>
       row.event_truck_count != null ? <Clip className="tabular">{row.event_truck_count}</Clip> : <Muted />,
   },
   {
     key: 'volume_m',
+    icon: Boxes,
     label: 'נפח',
     render: ({ row }) => (row.volume_m != null ? <Clip className="tabular">{row.volume_m}</Clip> : <Muted />),
   },
   {
     key: 'truck',
+    icon: TruckIcon,
     editPerm: PERM.TASKS_CHANGE_TRUCK,
     label: 'משאיות',
     render: (ctx) => <TruckCell {...ctx} />,
   },
   {
     key: 'execution_method',
+    icon: Settings,
     editPerm: PERM.TASKS_CHANGE_EXECUTION_METHOD,
     label: 'אופן ביצוע',
     render: (ctx) => <MethodCell {...ctx} />,
   },
   {
     key: 'team_lead',
+    icon: UserCheck,
     viewPerm: PERM.BOARD_VIEW_STAFFING,
     editPerm: PERM.TASKS_ASSIGN_TEAM_LEAD,
     label: 'ראש צוות',
@@ -925,6 +965,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'team',
+    icon: Users,
     viewPerm: PERM.BOARD_VIEW_STAFFING,
     editPerm: PERM.TASKS_ASSIGN_WORKER,
     label: 'צוות',
@@ -933,6 +974,7 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'contractor',
+    icon: HardHat,
     viewPerm: PERM.BOARD_VIEW_STAFFING,
     editPerm: PERM.TASKS_DELEGATE,
     label: 'קבלן',
@@ -941,6 +983,7 @@ export const BOARD_FIELDS: BoardField[] = [
   {
     /* כמה עובדים הקבלן צריך להביא — לקריאה בלבד בלו״ז; נקבע בהאצלה (0095). */
     key: 'contractor_worker_count',
+    icon: UserPlus,
     viewPerm: PERM.BOARD_VIEW_STAFFING,
     label: 'עובדים להביא',
     render: ({ row }) =>
@@ -952,12 +995,14 @@ export const BOARD_FIELDS: BoardField[] = [
   },
   {
     key: 'status',
+    icon: CircleCheck,
     editPerm: PERM.TASKS_CHANGE_STATUS,
     label: 'סטטוס',
     render: (ctx) => <StatusCell {...ctx} />,
   },
   {
     key: 'notes',
+    icon: FileText,
     editPerm: PERM.TASKS_EDIT_NOTES,
     label: 'הערות',
     /* a note is the one field on the board that is prose, and a single line of
