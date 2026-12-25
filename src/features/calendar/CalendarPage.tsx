@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import listPlugin from '@fullcalendar/list'
@@ -21,6 +22,7 @@ import {
   Plus,
   STROKE,
   Save,
+  Truck,
   X,
 } from '../../components/ui/icons'
 import {
@@ -28,6 +30,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  Hero,
   IconButton,
   Input,
   MenuItem,
@@ -564,7 +567,7 @@ export default function CalendarPage() {
         return (
           <span
             className={cx(
-              'flex min-w-0 items-center gap-1 rounded px-1 py-px type-caption',
+              'flex w-fit min-w-0 items-center gap-1 rounded-full px-2 py-px type-caption',
               'vl-holiday-chip',
               isDayOff(holiday) && 'font-bold',
             )}
@@ -679,8 +682,18 @@ export default function CalendarPage() {
             <span className="block space-y-1 py-0.5">
               <span className="block font-bold">{label}</span>
               {ev.customers && <span className="block opacity-90">{ev.customers.name}</span>}
-              {ev.location_text && <span className="block opacity-80">📍 {shortAddress(ev.location_text)}</span>}
-              {ev.truck_count != null && <span className="block opacity-80">🚚 {ev.truck_count} משאיות</span>}
+              {ev.location_text && (
+                <span className="flex items-center gap-1 opacity-80">
+                  <MapPin size={ICON.xs} className="shrink-0" />
+                  {shortAddress(ev.location_text)}
+                </span>
+              )}
+              {ev.truck_count != null && (
+                <span className="flex items-center gap-1 opacity-80">
+                  <Truck size={ICON.xs} className="shrink-0" />
+                  {ev.truck_count} משאיות
+                </span>
+              )}
               {ev.volume_m != null && <span className="block opacity-80">נפח {ev.volume_m}</span>}
               {status && <span className="block opacity-80">● {status.name}</span>}
               {approved && <span className="block font-semibold">✓ מאושר לביצוע</span>}
@@ -693,8 +706,9 @@ export default function CalendarPage() {
             className={cx(
               // `vl-cal-chip` is the handle the day popover styles itself by:
               // inside it the chip is a row you read, not a marker in a 50px cell
-              'vl-cal-chip group/ev relative flex h-full min-w-0 items-center gap-1 overflow-hidden rounded-md shadow-xs',
-              'transition-[filter,box-shadow] duration-150 hover:shadow-md hover:brightness-105',
+              'vl-cal-chip group/ev relative flex h-full min-w-0 items-center gap-1 overflow-hidden rounded-md',
+              'transition-[filter,box-shadow] duration-150 hover:shadow-md',
+              !isMobile && 'vl-cal-chip-soft',
               // every pixel of a phone's month cell belongs to the name: the
               // chip shrinks to a marker so two or three of them fit a cell
               isMobile ? 'px-1 py-0.5 max-sm:rounded-sm max-sm:px-0.5 max-sm:py-0' : 'px-1.5 py-1',
@@ -702,19 +716,21 @@ export default function CalendarPage() {
               // shown it must never be mistaken for live work
               cancelled && 'opacity-60 saturate-50',
             )}
-            style={{ background: paint.background, color: paint.color }}
+            /* במסך הגדול הצ׳יפ הוא גוון רך של הסטטוס עם פס מלא, והשם כהה עליו;
+               בטלפון המילוי נשאר מלא — שם הוא הדבר היחיד שנקרא (ראה למעלה) */
+            style={
+              isMobile
+                ? { background: paint.background, color: paint.color }
+                : ({ '--chip': status?.color ?? ev.customers?.color ?? NEUTRAL } as CSSProperties)
+            }
           >
             {!isMobile && (
-              <span
-                aria-hidden
-                className="absolute inset-y-0 start-0 w-1 rounded-s-md"
-                style={{ background: paint.railColor }}
-              />
+              <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-[var(--chip)]" />
             )}
             {showCustomerDot && (
               <span
                 aria-hidden
-                className={cx('size-1.5 shrink-0 rounded-full ring-1 ring-white/40', !isMobile && 'ms-1')}
+                className={cx('size-1.5 shrink-0 rounded-full', isMobile ? 'ring-1 ring-white/40' : 'ms-1')}
                 style={{ background: ev.customers!.color }}
                 title={ev.customers!.name}
               />
@@ -738,7 +754,10 @@ export default function CalendarPage() {
             </span>
             {/* a month cell on a phone is ~50px wide — the name has to win it */}
             {!isMobile && ev.truck_count != null && ev.truck_count > 0 && (
-              <span className="shrink-0 type-caption font-bold tabular opacity-90">{ev.truck_count}🚚</span>
+              <span className="inline-flex shrink-0 items-center gap-0.5 type-caption font-bold tabular opacity-80">
+                {ev.truck_count}
+                <Truck size={ICON.xs} strokeWidth={STROKE} aria-label="משאיות" />
+              </span>
             )}
             {/* no status dot: the chip itself is the status colour now */}
           </span>
@@ -923,12 +942,6 @@ export default function CalendarPage() {
           </button>
         </div>
       )}
-
-      {/* on desktop the panel unfolds in place; on mobile it becomes a dialog
-          so it can never push the calendar off the bottom of the screen */}
-      {filtersOpen && !isMobile && (
-        <div className="surface grid animate-slide-up gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">{filterControls}</div>
-      )}
     </>
   )
 
@@ -938,24 +951,31 @@ export default function CalendarPage() {
        במסך נמוך, כשגם אחרי שהלוח התכווץ אין מקום למקרא, העמוד עדיין יכול
        לגלול במקום לדחוס. הריפוד לפס הניווט התחתון מגיע מ-`main` ב-AppLayout,
        ולכן אין כאן `pb-shell` משלו — הוא היה נספר פעמיים ומחזיר גלילה. */
-    <div className="flex min-h-full flex-col gap-4">
+    <div className="vl-fresh flex min-h-full flex-col gap-4">
       {promptDialog}
       {menu}
 
       {isMobile ? (
-        <div className="shrink-0 space-y-3">
-          <div className="flex w-full flex-wrap items-center gap-2">{headerActions}</div>
+        <Hero className="vl-hero-bar shrink-0 space-y-3 px-2 py-2.5">
+          <div className="flex w-full flex-wrap items-center gap-1.5">{headerActions}</div>
           {headerExtras}
-        </div>
+        </Hero>
       ) : (
+        <Hero className="vl-hero-bar shrink-0 px-5 py-4">
         <PageHeader
-          className="shrink-0"
-          title="לוח שנה"
+          title={<span className="text-2xl font-bold tracking-tight">לוח שנה</span>}
           subtitle={period ? `${filtered.length} אירועים בתקופה המוצגת` : 'טוען...'}
           actions={headerActions}
         >
           {headerExtras}
         </PageHeader>
+        </Hero>
+      )}
+
+      {/* on desktop the panel unfolds in place; on mobile it becomes a dialog
+          so it can never push the calendar off the bottom of the screen */}
+      {canFilter && filtersOpen && !isMobile && (
+        <div className="surface grid shrink-0 animate-slide-up gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">{filterControls}</div>
       )}
 
       <Modal
@@ -1140,13 +1160,15 @@ export default function CalendarPage() {
                 onClick={() => setFilters((f) => ({ ...f, status: f.status === s.id ? '' : s.id }))}
                 aria-pressed={active}
                 className={cx(
-                  'scroll-row-item inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 type-caption transition-colors',
-                  active ? 'bg-selected font-semibold text-ink' : 'text-ink-secondary hover:bg-hover',
+                  'scroll-row-item inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 type-caption transition-colors',
+                  active
+                    ? 'border-primary-border bg-selected font-semibold text-ink'
+                    : 'border-line bg-surface text-ink-secondary hover:bg-hover',
                   hidden && 'opacity-50',
                 )}
               >
                 <span
-                  className="size-2.5 shrink-0 rounded-sm"
+                  className="size-2 shrink-0 rounded-full"
                   style={{ background: s.color, opacity: hidden ? 0.5 : 1 }}
                 />
                 <span className={cx(hidden && 'line-through')}>{s.name}</span>
@@ -1168,7 +1190,7 @@ export default function CalendarPage() {
       {/* a legend of one is not a legend — it just names the company you are
           already inside, which is what a client sees once RLS has scoped the rows */}
       {legend.length > 1 && (
-        <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 px-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 px-1">
           <span className="type-overline">לקוחות בתצוגה</span>
           {/* the customer's colour is the dot on the chip, not its fill */}
           {legend.map(([id, c]) => (
@@ -1176,8 +1198,10 @@ export default function CalendarPage() {
               key={id}
               onClick={() => setFilters((f) => ({ ...f, customer: f.customer === id ? '' : id }))}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 type-caption transition-colors',
-                filters.customer === id ? 'bg-selected font-semibold text-ink' : 'text-ink-secondary hover:bg-hover',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 type-caption transition-colors',
+                filters.customer === id
+                  ? 'border-primary-border bg-selected font-semibold text-ink'
+                  : 'border-line bg-surface text-ink-secondary hover:bg-hover',
               )}
             >
               <span className="size-2 shrink-0 rounded-full" style={{ background: c.color }} />

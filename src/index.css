@@ -1533,9 +1533,112 @@
   background: linear-gradient(145deg, #3f6ff5, #1f49dc);
 }
 
+/* לוח השנה: רשת בקו דק בתוך מסגרת מעוגלת, והיום הנוכחי מסומן כמו בלו״ז.
+   העיגול נחתך על `.fc-view` ולא על הכרטיס: חלונית ה-"+2" היא אחות שלו. */
+.vl-fresh .vl-calendar .fc {
+  --fc-border-color: color-mix(in srgb, var(--vl-text) 8%, var(--vl-surface));
+  --fc-today-bg-color: color-mix(in srgb, #3563f0 9%, var(--vl-surface));
+}
+
+.vl-fresh .vl-calendar .fc-view {
+  border: 1px solid var(--fc-border-color);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.vl-fresh .vl-calendar .fc-scrollgrid,
+.vl-fresh .vl-calendar .fc-list {
+  border: 0;
+}
+
+/* המסגרת היא של `.fc-view`; בלי זה הקצה מצויר פעמיים */
+.vl-fresh .vl-calendar .fc-scrollgrid-section > * {
+  border: 0;
+}
+
+.vl-fresh .vl-calendar .fc-col-header-cell {
+  background: var(--vl-board-canvas);
+}
+
+.vl-fresh .vl-calendar .fc-col-header-cell.fc-day-today {
+  background: var(--fc-today-bg-color);
+}
+
+.vl-fresh .vl-calendar .fc-day-today .vl-day-num {
+  color: #fff;
+  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+}
+
+/* בתצוגת שבוע אין מספר בתא — התאריך בכותרת — והעיגול הריק נראה כקו */
+.vl-fresh .vl-calendar .vl-day-num:empty {
+  display: none;
+}
+
+.vl-fresh .vl-calendar .fc-dayGridWeek-view .fc-day-today .fc-daygrid-day-number {
+  padding-block: 0.375rem;
+}
+
+/* הנקודה של FullCalendar זהה בכל השורות; נקודת הסטטוס שלידה היא שאומרת משהו */
+.vl-fresh .vl-calendar .fc-list-event-graphic {
+  display: none;
+}
+
+.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-other {
+  background: color-mix(in srgb, var(--vl-board-canvas) 60%, var(--vl-surface));
+}
+
+.vl-fresh .vl-calendar .fc-button-group .fc-button-active {
+  color: var(--vl-primary-text) !important;
+}
+
+.vl-fresh .vl-calendar .fc-popover {
+  z-index: 20;
+  border-radius: 14px;
+}
+
+.vl-fresh .vl-calendar .fc-list-day-cushion {
+  background: var(--vl-board-canvas);
+}
+
+.vl-fresh .vl-calendar .fc-list-day.fc-day-today .fc-list-day-cushion {
+  color: #fff;
+  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+}
+
+.vl-cal-chip-soft {
+  color: color-mix(in srgb, var(--chip) 28%, var(--vl-text));
+  background: color-mix(in srgb, var(--chip) 17%, var(--vl-surface));
+}
+
+.vl-cal-chip-soft:hover {
+  background: color-mix(in srgb, var(--chip) 27%, var(--vl-surface));
+}
+
+[data-theme='dark'] .vl-cal-chip-soft {
+  background: color-mix(in srgb, var(--chip) 30%, var(--vl-surface));
+}
+
+@media (min-width: 641px) {
+  .vl-fresh .vl-calendar .fc-toolbar-title {
+    font-size: 1.25rem;
+  }
+
+  .vl-fresh .vl-calendar .fc-daygrid-day-number {
+    font-size: 0.8125rem;
+  }
+
+  .vl-fresh .vl-calendar .fc-daygrid-more-link {
+    margin-inline-start: 2px;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: var(--vl-primary-subtle);
+  }
+}
+
 /* סרגל של מסך עבודה: אותו ראש, בגובה של שורה */
 .vl-hero.vl-hero-bar {
   border-radius: 18px;
+  --vl-primary-text: #dbe5ff;
 }
 
 /* ראש הדף: הכחול-לילה והדרך של הלוגו. האלמנט נושא `data-theme="dark"`, ולכן
