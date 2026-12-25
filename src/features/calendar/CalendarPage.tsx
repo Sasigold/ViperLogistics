@@ -5,7 +5,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import heLocale from '@fullcalendar/core/locales/he'
-import type { DayCellContentArg, DayHeaderContentArg, EventContentArg, EventDropArg } from '@fullcalendar/core'
+import type { DayCellContentArg, EventContentArg, EventDropArg } from '@fullcalendar/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import {
@@ -58,7 +58,7 @@ import type { Holiday } from '../../lib/hebrewHolidays'
 import { useIsMobile } from '../../lib/useMediaQuery'
 import { useSwipeNav } from '../../lib/useSwipeNav'
 import { EventFormModal } from '../events/EventFormModal'
-import { NEUTRAL } from '../../lib/colors'
+import { NEUTRAL, chipPaint } from '../../lib/colors'
 import type { SavedFilter } from '../../types/domain'
 import { errorMessage } from '../../lib/errors'
 
@@ -388,25 +388,6 @@ export default function CalendarPage() {
     [holidays, isMobile],
   )
 
-  /** בשבוע הכותרת נושאת את התאריך: היום מעל, המספר גדול מתחתיו. */
-  const renderDayHeader = useCallback((arg: DayHeaderContentArg) => {
-    if (arg.view.type === 'listMonth') {
-      return (
-        <span className="flex items-baseline gap-2">
-          <span className="font-bold">{arg.text}</span>
-          <span className="font-medium text-ink-tertiary">{arg.sideText}</span>
-        </span>
-      )
-    }
-    if (arg.view.type !== 'dayGridWeek') return arg.text
-    return (
-      <span className="vl-cal-weekday" aria-label={fmtDate(toISODate(arg.date))}>
-        <span>{arg.date.toLocaleDateString('he-IL', { weekday: 'long' })}</span>
-        <b>{arg.date.getDate()}</b>
-      </span>
-    )
-  }, [])
-
   /** The key to the grid's colours: every status, whether or not the range
    *  happens to hold one, because a legend that appears and disappears is not
    *  a legend. The count next to each is what the range does hold. */
@@ -607,7 +588,7 @@ export default function CalendarPage() {
          while the fill is the only thing that reads across a whole month. The
          customer keeps a dot at the leading edge, and only where there is more
          than one customer to tell apart. */
-      const chipColor = { '--chip': status?.color ?? ev.customers?.color ?? NEUTRAL } as CSSProperties
+      const paint = chipPaint(status?.color ?? ev.customers?.color)
       const cancelled = status?.code === CANCELLED
       /* ‏0109: ווי, לא צבע. הצבע של הצ׳יפ שייך לסטטוס, וסימון האישור חייב
          להיקרא *לצידו* — לקוח שרואה ווי יודע שהעבודה שלו ננעלה, בלי לשאול
@@ -694,50 +675,6 @@ export default function CalendarPage() {
         )
       }
 
-      /* בשבוע יש לכל יום עמודה שלמה בגובה המסך, ולכן האירוע הוא כרטיס שאומר
-         בעצמו את מה שבחודש מחכה בריחוף. בטלפון העמודה צרה מדי — שם נשאר הצ׳יפ. */
-      if (arg.view.type === 'dayGridWeek' && !isMobile) {
-        return (
-          <span
-            onContextMenu={(e) => openMenu(e, contextItems)}
-            className={cx(
-              'vl-cal-chip flex min-w-0 flex-col gap-1 rounded-lg border-s-[3px] border-s-[var(--chip)] p-2',
-              'transition-[background,box-shadow] duration-150 hover:shadow-md',
-              cancelled && 'opacity-60 saturate-50',
-            )}
-            style={chipColor}
-          >
-            <span className="flex min-w-0 items-start gap-1">
-              <span className={cx('min-w-0 flex-1 whitespace-normal type-body font-bold leading-5', cancelled && 'line-through')}>
-                {label}
-              </span>
-              {approved && (
-                <Check size={ICON.sm} strokeWidth={3} className="mt-0.5 shrink-0" aria-label="מאושר לביצוע" />
-              )}
-            </span>
-            {ev.customers && (
-              <span className="flex min-w-0 items-center gap-1.5 type-caption">
-                <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: ev.customers.color }} />
-                <span className="truncate">{ev.customers.name}</span>
-              </span>
-            )}
-            {ev.location_text && (
-              <span className="flex min-w-0 items-start gap-1 type-caption opacity-80">
-                <MapPin size={ICON.xs} className="mt-0.5 shrink-0" />
-                <span className="min-w-0 whitespace-normal">{shortAddress(ev.location_text)}</span>
-              </span>
-            )}
-            {ev.truck_count != null && ev.truck_count > 0 && (
-              <span className="flex items-center gap-1 type-caption opacity-80">
-                <Truck size={ICON.xs} className="shrink-0" />
-                {ev.truck_count === 1 ? 'משאית אחת' : `${ev.truck_count} משאיות`}
-              </span>
-            )}
-            {status && <span className="type-caption font-semibold">{status.name}</span>}
-          </span>
-        )
-      }
-
       return (
         <Tooltip
           placement="bottom"
@@ -771,6 +708,7 @@ export default function CalendarPage() {
               // inside it the chip is a row you read, not a marker in a 50px cell
               'vl-cal-chip group/ev relative flex h-full min-w-0 items-center gap-1 overflow-hidden rounded-md',
               'transition-[filter,box-shadow] duration-150 hover:shadow-md',
+              !isMobile && 'vl-cal-chip-soft',
               // every pixel of a phone's month cell belongs to the name: the
               // chip shrinks to a marker so two or three of them fit a cell
               isMobile ? 'px-1 py-0.5 max-sm:rounded-sm max-sm:px-0.5 max-sm:py-0' : 'px-1.5 py-1',
@@ -778,15 +716,21 @@ export default function CalendarPage() {
               // shown it must never be mistaken for live work
               cancelled && 'opacity-60 saturate-50',
             )}
-            style={chipColor}
+            /* במסך הגדול הצ׳יפ הוא גוון רך של הסטטוס עם פס מלא, והשם כהה עליו;
+               בטלפון המילוי נשאר מלא — שם הוא הדבר היחיד שנקרא (ראה למעלה) */
+            style={
+              isMobile
+                ? { background: paint.background, color: paint.color }
+                : ({ '--chip': status?.color ?? ev.customers?.color ?? NEUTRAL } as CSSProperties)
+            }
           >
             {!isMobile && (
-              <span aria-hidden className="h-3.5 w-[3px] shrink-0 rounded-full bg-[var(--chip)]" />
+              <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-[var(--chip)]" />
             )}
             {showCustomerDot && (
               <span
                 aria-hidden
-                className={cx('size-1.5 shrink-0 rounded-full', isMobile && 'max-sm:size-1')}
+                className={cx('size-1.5 shrink-0 rounded-full', isMobile ? 'ring-1 ring-white/40' : 'ms-1')}
                 style={{ background: ev.customers!.color }}
                 title={ev.customers!.name}
               />
@@ -795,14 +739,14 @@ export default function CalendarPage() {
               <Check
                 size={isMobile ? 9 : ICON.xs}
                 strokeWidth={3.5}
-                className="shrink-0"
+                className={cx('shrink-0', !isMobile && !showCustomerDot && 'ms-1')}
                 aria-label="מאושר לביצוע"
               />
             )}
             <span
               className={cx(
                 'min-w-0 flex-1 truncate type-caption font-semibold',
-                isMobile && 'max-sm:text-[0.5rem] max-sm:leading-[0.8125rem]',
+                isMobile ? 'max-sm:text-[0.5rem] max-sm:leading-[0.8125rem]' : !showCustomerDot && 'ps-1',
                 cancelled && 'line-through',
               )}
             >
@@ -1171,7 +1115,6 @@ export default function CalendarPage() {
               }}
               /* החג צמוד למספר היום — שם, ובטלפון נקודה. ראה למעלה */
               dayCellContent={renderDayCell}
-              dayHeaderContent={renderDayHeader}
               dateClick={
                 isMobile
                   ? (info) => {
