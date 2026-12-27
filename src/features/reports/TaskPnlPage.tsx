@@ -462,7 +462,7 @@ function TaskPnlTable({ rows, meta }: { rows: TaskPnlRow[]; meta: TaskPnlMeta })
                 )}
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{taskPnlLabel(r)}</span>
-                  <span className="block truncate type-caption text-ink-tertiary">
+                  <span className="block break-words whitespace-normal type-caption text-ink-tertiary">
                     {[r.customer_name, r.event_number].filter(Boolean).join(' · ') || r.task_type_name}
                   </span>
                 </span>
@@ -571,7 +571,7 @@ function TaskPnlTable({ rows, meta }: { rows: TaskPnlRow[]; meta: TaskPnlMeta })
             </div>
             <p className="truncate type-body font-semibold">{taskPnlLabel(r)}</p>
             {(r.customer_name || r.event_number) && (
-              <p className="truncate type-caption text-ink-tertiary">
+              <p className="break-words type-caption text-ink-tertiary">
                 {[r.customer_name, r.event_number].filter(Boolean).join(' · ')}
               </p>
             )}

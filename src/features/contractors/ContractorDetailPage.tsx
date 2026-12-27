@@ -816,7 +816,7 @@ function TasksTab({ contractorId }: { contractorId: string }) {
            על שני ימים, והתשלום נקרא מול האירוע. שניהם מוצגים. */
         key: 'event_date',
         header: 'תאריך אירוע',
-        width: 110,
+        width: 126,
         sortValue: (r) => r.tasks.events?.event_date,
         render: (r) =>
           r.tasks.events ? (

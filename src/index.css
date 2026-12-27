@@ -1862,6 +1862,17 @@ html[data-theme='dark'] {
 
 /* נייר לבן: בלי המסגרת, ובראש הכהה הטקסט חוזר לכהה — הדפדפן אינו מדפיס רקעים */
 @media print {
+  /* המסך גובהו כחלון, אבל הנייר ארוך כמו התוכן: בלי זה מודפס רק העמוד הראשון */
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+
+  main {
+    display: block !important;
+  }
+
   .vl-frame,
   .vl-sheet,
   .vl-hero {
@@ -1870,6 +1881,8 @@ html[data-theme='dark'] {
   }
 
   .vl-hero {
+    margin: 0;
+    padding-inline: 0;
     --vl-surface: #fff;
     --vl-raised: #fff;
     --vl-subtle: #fff;

@@ -752,8 +752,8 @@ function VehicleDocKindsTab() {
                   <FileText size={ICON.sm} strokeWidth={STROKE} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate type-body font-medium">{k.name}</p>
-                  <p className="truncate type-caption text-ink-tertiary">
+                  <p className="break-words type-body font-medium">{k.name}</p>
+                  <p className="break-words type-caption text-ink-tertiary">
                     {k.default_valid_months ? `תוקף ${k.default_valid_months} חודשים · ` : ''}
                     התראה {k.alert_days} ימים מראש
                   </p>

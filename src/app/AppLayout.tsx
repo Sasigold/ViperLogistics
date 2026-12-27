@@ -91,7 +91,7 @@ export default function AppLayout() {
 
   return (
     <PageTitleProvider>
-      <div className="flex h-full bg-frame print:bg-white">
+      <div className="flex h-full bg-frame print:block print:h-auto print:bg-white">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[90] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:type-button focus:text-on-primary"
@@ -157,7 +157,7 @@ export default function AppLayout() {
         )}
 
         {/* ── main column ─────────────────────────────────────────────────── */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col print:block">
           <header
             data-theme="dark"
             className="vl-frame relative z-30 flex h-16 shrink-0 items-center gap-2 px-3 sm:px-4 lg:px-5"
@@ -274,7 +274,7 @@ export default function AppLayout() {
             </div>
           </header>
 
-          <div className="vl-sheet flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
+          <div className="vl-sheet flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas print:block print:overflow-visible">
           {/* מוצג רק כשאין רשת: המסכים ממשיכים לצייר מהמטמון (ראו sw.ts),
               והפס אומר למה הנתונים עלולים להיות לא עדכניים ולמה כתיבה תיכשל */}
           {!online && (

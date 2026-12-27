@@ -472,7 +472,7 @@ function BoardFieldsTab({ customerId }: { customerId: string }) {
               className="flex items-center gap-3 border-b border-line-subtle px-4 py-2.5 last:border-0"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate type-body font-medium">{f.label_he}</span>
+                <span className="block break-words type-body font-medium">{f.label_he}</span>
                 {/* שדה בלי עמודה אינו נכתב מהלוח כלל — "עריכה" עליו היא הבטחה
                     שאין מי שיקיים, ולכן הוא מוצע כמוסתר/נראה בלבד */}
                 {!f.column_name && (
@@ -611,7 +611,7 @@ function FieldsTab({ customerId }: { customerId: string }) {
   const stateRow = (f: (typeof fields)[number], locked: boolean, extra?: React.ReactNode) => (
     <li key={f.field_key} className="flex items-center gap-3 border-b border-line-subtle px-4 py-2.5 last:border-0">
       <span className="min-w-0 flex-1">
-        <span className="block truncate type-body font-medium">{f.label_he}</span>
+        <span className="block break-words type-body font-medium">{f.label_he}</span>
         {locked && <span className="type-caption text-ink-tertiary">שדה חובה קבוע</span>}
         {f.customer_id !== null && (
           <span className="type-caption text-ink-tertiary">

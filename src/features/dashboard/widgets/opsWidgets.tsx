@@ -377,7 +377,7 @@ export function QuickActionsWidget(_props: WidgetProps) {
               </span>
               <span className="min-w-0">
                 <span className="block truncate type-body font-semibold">{a.label}</span>
-                <span className="block truncate type-caption text-ink-tertiary">{a.hint}</span>
+                <span className="block break-words type-caption text-ink-tertiary">{a.hint}</span>
               </span>
             </button>
           ))}
