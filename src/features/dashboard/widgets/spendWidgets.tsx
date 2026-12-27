@@ -36,7 +36,6 @@ export const CustomerSpendWidget = sectionKpi<Spend>({
   section: 'spend.summary',
   label: 'הוצאה על אירועים',
   icon: HandCoins,
-  tone: '#f59e0b',
   delta: true,
   // הוצאה שעולה אינה בשורה טובה, ולכן החץ הפוך משל כרטיס הכנסה
   invertDelta: true,
@@ -55,7 +54,6 @@ export function SpendByEventWidget({ height, opts }: WidgetProps) {
     key: r.id,
     label: r.label,
     value: Number(r.total),
-    color: '#f59e0b',
     hint: `${fmtDate(r.event_date)} · ${fmtMoney(Number(r.total))}`,
   }))
 
@@ -71,7 +69,6 @@ export function SpendByEventWidget({ height, opts }: WidgetProps) {
       opts={opts}
       seriesName="הוצאה"
       format={fmtMoney}
-      fill="#f59e0b"
       emptyTitle="אין הוצאות בטווח"
       emptyDescription="אף משימה באירועים שלך לא תומחרה בטווח שנבחר"
       /* the row is an event and the event has a page — this is the click the
@@ -106,7 +103,6 @@ export function SpendTrendWidget({ height, opts }: WidgetProps) {
       opts={opts}
       seriesName="הוצאה"
       format={fmtMoney}
-      fill="#f59e0b"
       timeAxis
       emptyTitle="אין הוצאות בטווח"
       emptyDescription="גרף מגמה נבנה מכמה תקופות — נסו טווח רחב יותר"

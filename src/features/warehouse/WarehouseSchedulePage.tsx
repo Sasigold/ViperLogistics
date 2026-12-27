@@ -361,7 +361,7 @@ function WarehouseSchedule() {
                       colSpan={d.rows.length}
                       className={cx(
                         'overflow-hidden text-ellipsis whitespace-nowrap border-b border-e border-line px-2 text-center type-caption font-semibold',
-                        d.date === today ? 'bg-[var(--vl-board-today)] text-ink' : 'bg-[var(--vl-board-band)] text-ink',
+                        d.date === today ? 'vl-board-today text-white' : 'bg-subtle text-ink',
                       )}
                     >
                       <span title={`${fmtWeekday(d.date)} · ${fmtDate(d.date)}`}>
@@ -382,7 +382,10 @@ function WarehouseSchedule() {
                   <Fragment key={d.date}>
                     {i > 0 && <DayGap />}
                     {d.rows.map((r) => (
-                      <th key={rowKey(r)} className="overflow-hidden border-b border-e border-line p-0" style={{ background: KIND_COLOR[r.kind] }}>
+                      <th key={rowKey(r)} className="overflow-hidden border-b border-e border-line p-0" style={{
+                          background: `color-mix(in srgb, ${KIND_COLOR[r.kind]} 16%, var(--vl-surface))`,
+                          boxShadow: `inset 0 3px 0 ${KIND_COLOR[r.kind]}`,
+                        }}>
                         <KindHeader row={r} canEdit={ctx.canEdit} save={ctx.save} />
                       </th>
                     ))}
@@ -446,7 +449,7 @@ function KindHeader({
   save: CellCtx['save']
 }) {
   const label = (
-    <span className="flex items-center justify-center gap-1 text-[1.2em] font-semibold text-white">
+    <span className="flex items-center justify-center gap-1 text-[1.2em] font-semibold text-ink">
       {KIND_LABEL[row.kind]}
       {row.date_is_manual && (
         <span className="text-[0.625rem] font-normal opacity-80" title="התאריך נקבע ביד">

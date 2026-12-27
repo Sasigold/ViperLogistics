@@ -49,6 +49,7 @@ import {
 } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../state/auth'
+import { ShellTitle } from '../../app/breadcrumbs'
 import { PERM } from '../../lib/permissions'
 import { useCustomers, useStatuses } from '../../lib/queries'
 import { fmtDate, toISODate } from '../../lib/dates'
@@ -951,19 +952,20 @@ export default function CalendarPage() {
        במסך נמוך, כשגם אחרי שהלוח התכווץ אין מקום למקרא, העמוד עדיין יכול
        לגלול במקום לדחוס. הריפוד לפס הניווט התחתון מגיע מ-`main` ב-AppLayout,
        ולכן אין כאן `pb-shell` משלו — הוא היה נספר פעמיים ומחזיר גלילה. */
-    <div className="vl-fresh flex min-h-full flex-col gap-4">
+    <div className="flex min-h-full flex-col">
       {promptDialog}
       {menu}
 
       {isMobile ? (
-        <Hero className="vl-hero-bar shrink-0 space-y-3 px-2 py-2.5">
+        <Hero bodyClassName="space-y-3 pb-3">
+          <ShellTitle>לוח שנה</ShellTitle>
           <div className="flex w-full flex-wrap items-center gap-1.5">{headerActions}</div>
           {headerExtras}
         </Hero>
       ) : (
-        <Hero className="vl-hero-bar shrink-0 px-5 py-4">
+        <Hero bodyClassName="pb-4">
         <PageHeader
-          title={<span className="text-2xl font-bold tracking-tight">לוח שנה</span>}
+          title="לוח שנה"
           subtitle={period ? `${filtered.length} אירועים בתקופה המוצגת` : 'טוען...'}
           actions={headerActions}
         >
@@ -975,7 +977,7 @@ export default function CalendarPage() {
       {/* on desktop the panel unfolds in place; on mobile it becomes a dialog
           so it can never push the calendar off the bottom of the screen */}
       {canFilter && filtersOpen && !isMobile && (
-        <div className="surface grid shrink-0 animate-slide-up gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">{filterControls}</div>
+        <div className="surface mb-4 grid shrink-0 animate-slide-up gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">{filterControls}</div>
       )}
 
       <Modal
@@ -1148,7 +1150,7 @@ export default function CalendarPage() {
           own status, and the cancelled one carries the toggle that reveals it
           — it is where you look when you wonder where a cancelled event went */}
       {statusLegend.length > 0 && (
-        <div className="scroll-row shrink-0 gap-x-1 gap-y-1.5 px-1 sm:flex-wrap sm:gap-x-2">
+        <div className="scroll-row mt-3 shrink-0 gap-x-1 gap-y-1.5 px-1 sm:flex-wrap sm:gap-x-2">
           <span className="scroll-row-item type-overline pe-1">סטטוס</span>
           {statusLegend.map((s) => {
             const isCancelled = s.code === CANCELLED

@@ -286,11 +286,16 @@ export default function DashboardPage() {
       <div className="space-y-4">
         <PageHeader
           title="דשבורד"
-          subtitle={`${fmtDate(range.from)} – ${fmtDate(range.to)}`}
+          titleClassName="sm:min-w-44"
+          subtitle={
+            <span className="whitespace-nowrap">
+              {`${fmtDate(range.from)} – ${fmtDate(range.to)}`}
+            </span>
+          }
           actions={
             /* on a phone this is the widest control on the screen, so the
                presets scroll and the two date fields share one row */
-            <div className="flex w-full flex-col gap-1.5 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               {/* לפני הפריסטים ולפני שדות התאריך, כי הוא הפקד היחיד שיש למי
                   שאין לו `dashboard.change_range` — ומסך שהתנועה שלו קבורה
                   בסוף שורה הוא מסך שאיש לא ימצא בו את התנועה. */}
@@ -307,17 +312,17 @@ export default function DashboardPage() {
                       <button
                         key={p.label}
                         onClick={() => setRange(p.range())}
-                        className="scroll-row-item rounded-md px-2 py-1 type-caption font-medium text-ink-tertiary transition-colors hover:bg-hover hover:text-ink"
+                        className="scroll-row-item rounded-md px-2 py-1.5 type-caption font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                       >
                         {p.label}
                       </button>
                     ))}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
                     <Input
                       type="date"
                       inputSize="sm"
-                      className="min-h-9 grow basis-32 tabular sm:min-h-0 sm:w-36 sm:grow-0 sm:basis-auto"
+                      className="min-h-9 grow basis-32 tabular sm:min-h-0 sm:w-[8.75rem] sm:grow-0 sm:basis-auto"
                       value={range.from}
                       onChange={(e) => setRange((r) => ({ ...r, from: e.target.value }))}
                       aria-label="מתאריך"
@@ -326,7 +331,7 @@ export default function DashboardPage() {
                     <Input
                       type="date"
                       inputSize="sm"
-                      className="min-h-9 grow basis-32 tabular sm:min-h-0 sm:w-36 sm:grow-0 sm:basis-auto"
+                      className="min-h-9 grow basis-32 tabular sm:min-h-0 sm:w-[8.75rem] sm:grow-0 sm:basis-auto"
                       value={range.to}
                       onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))}
                       aria-label="עד תאריך"
@@ -334,7 +339,7 @@ export default function DashboardPage() {
                   </div>
                 </>
               )}
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1 sm:ms-auto">
                 {/* The refresh is not behind `dashboard.customize`: asking for
                     today's numbers again is not arranging anything. */}
                 <IconButton

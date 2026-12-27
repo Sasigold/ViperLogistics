@@ -44,7 +44,7 @@ export function TaskListCard({
         subtitle={subtitle}
         icon={icon}
         actions={
-          <Link to="/board" className="rounded px-1.5 py-1 type-caption text-primary-text transition-colors hover:bg-hover">
+          <Link to="/board" className="rounded px-1.5 py-1 type-caption font-semibold text-primary-text transition-colors hover:bg-hover">
             הכל
           </Link>
         }
@@ -66,23 +66,23 @@ export function TaskListCard({
                   <button
                     onClick={() => onOpen?.(t.id)}
                     disabled={!onOpen}
-                    className="flex w-full items-center gap-2.5 border-b border-line-subtle px-4 py-2.5 text-start transition-colors last:border-0 hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent"
+                    className="flex w-full items-center gap-3 border-b border-line-subtle px-4 py-3 sm:px-5 text-start transition-colors last:border-0 hover:bg-hover disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     <span
-                      className="h-8 w-1 shrink-0 rounded-full"
+                      className="size-2.5 shrink-0 rounded-[3px]"
                       style={{ background: t.customer_color ?? 'var(--vl-border-strong)' }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate type-body font-medium">{label}</span>
+                        <span className="truncate type-body font-semibold">{label}</span>
                       </span>
-                      <span className="flex items-center gap-1.5 type-caption text-ink-tertiary">
+                      <span className="flex items-center gap-1.5 type-caption text-ink-secondary">
                         <span className="truncate">{t.task_type_name}</span>
                         {showDate && <span className="tabular">· {fmtDate(t.task_date)}</span>}
                         {time && !showUpdated && (
-                          <span className="tabular" dir="ltr">
-                            · {time}
+                          <span className="tabular">
+                            · <bdi dir="ltr">{time}</bdi>
                           </span>
                         )}
                         {showUpdated && <span>· {fmtRelative(t.updated_at)}</span>}

@@ -22,12 +22,15 @@ export function Tabs<K extends string>({
   onChange,
   className,
   size = 'md',
+  rail,
 }: {
   items: readonly TabItem<K>[]
   value: K
   onChange: (key: K) => void
   className?: string
   size?: 'sm' | 'md'
+  /** במסך רחב הלשוניות הן עמודה בצד — למסך שיש בו יותר לשוניות משורה */
+  rail?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -46,13 +49,13 @@ export function Tabs<K extends string>({
       role="tablist"
       /* below `sm` the strip scrolls sideways: seven tabs wrapping onto three
          rows costs more vertical space than the panel below them */
-      className={cx('flex items-center gap-1 border-b border-line max-sm:scroll-row sm:flex-wrap', className)}
+      className={cx('flex items-center gap-x-1 border-b border-line max-sm:scroll-row sm:flex-wrap', rail && 'lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-y-0.5 lg:border-b-0', className)}
       onKeyDown={(e) => {
         // in RTL the visual "next" tab is the one to the left
-        if (e.key === 'ArrowLeft') {
+        if (e.key === 'ArrowLeft' || (rail && e.key === 'ArrowDown')) {
           e.preventDefault()
           move(1)
-        } else if (e.key === 'ArrowRight') {
+        } else if (e.key === 'ArrowRight' || (rail && e.key === 'ArrowUp')) {
           e.preventDefault()
           move(-1)
         }
@@ -77,7 +80,9 @@ export function Tabs<K extends string>({
               'disabled:pointer-events-none disabled:opacity-45',
               active
                 ? 'border-primary text-primary-text'
-                : 'border-transparent text-ink-tertiary hover:border-line-strong hover:text-ink',
+                : 'border-transparent text-ink-secondary hover:border-line-strong hover:text-ink',
+              rail && 'lg:mb-0 lg:gap-2.5 lg:rounded-md lg:border-b-0 lg:px-3',
+              rail && (active ? 'lg:bg-selected' : 'lg:hover:bg-hover'),
             )}
           >
             {t.icon && <span className="shrink-0">{t.icon}</span>}
@@ -85,8 +90,8 @@ export function Tabs<K extends string>({
             {t.badge != null && (
               <span
                 className={cx(
-                  'ms-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 type-caption font-bold tabular',
-                  active ? 'bg-primary-subtle text-primary-text' : 'bg-subtle text-ink-tertiary',
+                  'ms-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 type-caption font-bold tabular',
+                  active ? 'bg-primary-subtle text-primary-text' : 'bg-inset text-ink-secondary',
                 )}
               >
                 {t.badge}
@@ -120,7 +125,7 @@ export function SegmentedControl<K extends string>({
   return (
     <div
       className={cx(
-        'items-center gap-0.5 rounded-lg bg-subtle p-0.5',
+        'items-center gap-0.5 rounded-md bg-inset p-[3px]',
         block ? 'flex w-full' : 'inline-flex shrink-0',
         className,
       )}
@@ -135,10 +140,10 @@ export function SegmentedControl<K extends string>({
             aria-pressed={active}
             onClick={() => onChange(it.key)}
             className={cx(
-              'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1 type-caption font-semibold transition-all duration-150',
+              'inline-flex items-center justify-center gap-1.5 rounded-[7px] px-3 py-1.5 type-caption font-semibold transition-colors duration-150',
               'focus-visible:outline-none focus-visible:focus-ring',
               block && 'min-w-0 flex-1',
-              active ? 'bg-surface text-ink shadow-xs' : 'text-ink-tertiary hover:text-ink',
+              active ? 'bg-surface text-ink shadow-xs dark:bg-raised' : 'text-ink-secondary hover:text-ink',
             )}
           >
             {it.icon}

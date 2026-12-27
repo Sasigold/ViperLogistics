@@ -12,6 +12,7 @@ import {
   Select,
   Skeleton,
   StatCard,
+  StatStrip,
   useToast,
 } from '../../components/ui'
 import { BarChart3, ChevronDown, Download, FileSpreadsheet, ICON, Printer, STROKE, TrendingUp } from '../../components/ui/icons'
@@ -390,6 +391,7 @@ function ReportsBody({
             <Input
               type="date"
               aria-label="מתאריך"
+              className="w-[8.75rem]"
               value={state.range.from}
               onChange={(e) => setRange(e.target.value, state.range.to)}
             />
@@ -397,6 +399,7 @@ function ReportsBody({
             <Input
               type="date"
               aria-label="עד תאריך"
+              className="w-[8.75rem]"
               value={state.range.to}
               onChange={(e) => setRange(state.range.from, e.target.value)}
             />
@@ -404,6 +407,7 @@ function ReportsBody({
           {anyTimeDim && (
             <Select
               aria-label="קיבוץ זמן"
+              className="w-32"
               value={state.bucket}
               onChange={(e) => setState({ ...state, bucket: e.target.value as ReportState['bucket'] })}
             >
@@ -477,7 +481,7 @@ function SummaryRow({
 
   if (total === null || total === undefined) return null
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         icon={<BarChart3 size={ICON.xl} strokeWidth={STROKE} />}
         label={measureLabel ?? 'סך הכול'}
@@ -492,6 +496,6 @@ function SummaryRow({
           delta={delta}
         />
       )}
-    </div>
+    </StatStrip>
   )
 }

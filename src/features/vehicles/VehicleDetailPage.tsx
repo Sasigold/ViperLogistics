@@ -114,19 +114,21 @@ export default function VehicleDetailPage() {
     <RequirePermission perm={PERM.FLEET_VIEW}>
       <div className="space-y-4">
         <PageHeader
-          title={
-            <span className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-subtle text-ink-secondary"
+          title={vehicle.name}
+          leading={
+            <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-subtle text-ink-secondary"
                 aria-hidden
               >
                 <Truck size={ICON.lg} strokeWidth={STROKE} />
               </span>
-              {vehicle.name}
+          }
+          meta={
+            <>
               <StatusPill color={VEHICLE_STATUS_COLORS[vehicle.status]}>
                 {VEHICLE_STATUS_LABELS[vehicle.status]}
               </StatusPill>
-            </span>
+            </>
           }
           subtitle={
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

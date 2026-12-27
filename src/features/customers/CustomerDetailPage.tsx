@@ -129,19 +129,21 @@ export default function CustomerDetailPage() {
     <RequirePermission perm={PERM.CUSTOMERS_VIEW}>
       <div className="space-y-4">
         <PageHeader
-          title={
-            <span className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+          title={customer.name}
+          leading={
+            <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl"
                 style={{ background: `color-mix(in srgb, ${customer.color} 14%, transparent)`, color: customer.color }}
                 aria-hidden
               >
                 <Building2 size={ICON.lg} strokeWidth={STROKE} />
               </span>
-              {customer.name}
+          }
+          meta={
+            <>
               {!customer.is_active && <StatusPill color="#8a93a5">לא פעיל</StatusPill>}
               {customer.can_create_events && <StatusPill color="#16a34a">יוצר אירועים</StatusPill>}
-            </span>
+            </>
           }
           subtitle={[customer.contact_name, customer.contact_phone].filter(Boolean).join(' · ') || 'ללא פרטי קשר'}
         >
@@ -470,7 +472,7 @@ function BoardFieldsTab({ customerId }: { customerId: string }) {
               className="flex items-center gap-3 border-b border-line-subtle px-4 py-2.5 last:border-0"
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate type-body font-medium">{f.label_he}</span>
+                <span className="block break-words type-body font-medium">{f.label_he}</span>
                 {/* שדה בלי עמודה אינו נכתב מהלוח כלל — "עריכה" עליו היא הבטחה
                     שאין מי שיקיים, ולכן הוא מוצע כמוסתר/נראה בלבד */}
                 {!f.column_name && (
@@ -609,7 +611,7 @@ function FieldsTab({ customerId }: { customerId: string }) {
   const stateRow = (f: (typeof fields)[number], locked: boolean, extra?: React.ReactNode) => (
     <li key={f.field_key} className="flex items-center gap-3 border-b border-line-subtle px-4 py-2.5 last:border-0">
       <span className="min-w-0 flex-1">
-        <span className="block truncate type-body font-medium">{f.label_he}</span>
+        <span className="block break-words type-body font-medium">{f.label_he}</span>
         {locked && <span className="type-caption text-ink-tertiary">שדה חובה קבוע</span>}
         {f.customer_id !== null && (
           <span className="type-caption text-ink-tertiary">

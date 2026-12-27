@@ -24,7 +24,7 @@ import type { ShiftGroup } from './shiftBoard'
 
 /** הצללה מקווקוות על גבי הכחול — "זה עדיין אותה משמרת, אבל בדרך". */
 const STRIPES =
-  'repeating-linear-gradient(135deg, rgba(0,0,0,0.24) 0 5px, rgba(0,0,0,0) 5px 10px)'
+  'repeating-linear-gradient(135deg, color-mix(in srgb, var(--vl-primary) 24%, transparent) 0 5px, transparent 5px 10px)'
 
 export function ShiftGroupChip({
   group,
@@ -74,7 +74,7 @@ export function ShiftGroupChip({
         onClick && 'transition-[filter,box-shadow] hover:shadow-md hover:brightness-105',
         className,
       )}
-      style={{ background: paint.background, color: paint.color }}
+      style={paint}
     >
       {/* הפס נגמר בשעה שבה מתחילה העבודה בשטח, ולכן הטקסט שמתחתיו יושב על
           החלון המשותף לכולם ולא על הנסיעה של חלקם. שעת היציאה מהמחסן נכתבת
@@ -96,7 +96,7 @@ export function ShiftGroupChip({
       <span className="flex min-h-0 flex-1 flex-col gap-0.5 px-1.5 py-1">
         <span className="flex min-w-0 items-center gap-1 leading-tight">
           <span className="truncate font-semibold">{label}</span>
-          <span className="ms-auto inline-flex shrink-0 items-center gap-0.5 rounded-full bg-black/20 px-1 font-bold">
+          <span className="ms-auto inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary px-1.5 font-bold text-on-primary">
             <Users size={ICON.xs} strokeWidth={STROKE} />
             <span className="tabular">{members.length}</span>
           </span>

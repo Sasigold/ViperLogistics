@@ -47,6 +47,8 @@ import {
   SkeletonList,
   cx,
   useToast,
+  StatCard,
+  StatStrip,
 } from '../../components/ui'
 import type { Column } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
@@ -136,8 +138,8 @@ const SHIFT_TONE: Record<ShiftTone, ToneStyle> = {
   overtime: {
     label: 'שעות נוספות',
     Icon: Clock,
-    box: 'border-violet-200 bg-violet-50 text-violet-600 dark:border-violet-900 dark:bg-violet-950/60 dark:text-violet-300',
-    text: 'text-violet-700 dark:text-violet-300',
+    box: 'border-info-border bg-info-subtle text-info',
+    text: 'text-info-text',
   },
   over: {
     label: 'חריגה',
@@ -858,55 +860,45 @@ export function AttendanceReport({
       {/* סיכום החודש. הסדר הוא מהמוחשי למופשט — ימים, שעות, ואז החריגות
           משניהם. אריח מופיע רק כשיש לו מה לומר: שעות נוספות למי שהן חלות
           עליו, בונוסים למי שניתנו, וסכומים למי שרשאי לראות אותם. */}
-      <div
-        className={cx(
-          'grid gap-3 grid-cols-2 sm:grid-cols-4',
-          (showMoney && showBonus ? 1 : 0) + (showMoney ? 1 : 0) + (hasCibus ? 1 : 0) >= 1 && 'lg:grid-cols-6',
-        )}
-      >
-        <SummaryTile
+      <StatStrip className="grid-cols-2 sm:grid-cols-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        <StatCard
           icon={<CalendarCheck size={ICON.xl} strokeWidth={STROKE} />}
           label="ימי עבודה"
           value={workDaysCount}
-          tone="#16a34a"
         />
-        <SummaryTile
+        <StatCard
           icon={<Clock size={ICON.xl} strokeWidth={STROKE} />}
           label="שעות עבודה"
           value={fmtDurationHHMM(totalWorkHours)}
           hint={showOutcome && plannedHours > 0 ? `מתוך ${fmtDurationHHMM(plannedHours)}` : undefined}
-          tone="#2e90fa"
         />
         {showOvertime && (
-          <SummaryTile
+          <StatCard
             icon={<PlusCircle size={ICON.xl} strokeWidth={STROKE} />}
             label="שעות נוספות"
             value={fmtDurationHHMM(overtimeHours)}
-            tone="#7c3aed"
           />
         )}
         {/* אותה הכרעה של `showOutcome`: "חריגה" היא מדידה מול המתוכנן, ולכן
             היא של מי שמאשר את המשמרת — לא של מי שעבד אותה. היא נשמטת כאן
             מאותה סיבה ש"מתוך" נשמט מהאריח שמעליו. */}
         {showOutcome && (
-          <SummaryTile
+          <StatCard
             icon={<PieChart size={ICON.xl} strokeWidth={STROKE} />}
             label="שעות חריגה"
             value={fmtDurationHHMM(overageHours)}
-            tone="#f59e0b"
           />
         )}
         {showMoney && showBonus && (
-          <SummaryTile
+          <StatCard
             icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
             label="בונוסים"
             value={fmtMoney(totals?.bonus ?? 0)}
             hint="כלול בסך לתשלום"
-            tone="#1fa189"
           />
         )}
         {hasCibus && cibus && (
-          <SummaryTile
+          <StatCard
             icon={<Receipt size={ICON.xl} strokeWidth={STROKE} />}
             label="סיבוס"
             value={fmtCibusAmount(cibus.totals.amount)}
@@ -917,19 +909,17 @@ export function AttendanceReport({
                   ? `${cibus.totals.unlinked_count} לא זוהו`
                   : 'הכול בזמן משמרת'
             }
-            tone="#e8590c"
           />
         )}
         {showMoney && (
-          <SummaryTile
+          <StatCard
             icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
             label='סה"כ לתשלום'
             value={fmtMoney(totals?.total ?? 0)}
             hint="מאושר בלבד"
-            tone="#3563f0"
           />
         )}
-      </div>
+      </StatStrip>
 
       {showFilters && (
         <Card className="flex flex-wrap items-end gap-3 p-4 animate-in fade-in duration-200">
@@ -976,7 +966,7 @@ export function AttendanceReport({
           הקבלן — שבו הכותרת מוסתרת — הוא לא היה נגיש בכלל. */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <h3 className="type-heading">{listTitle}</h3>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {showEmployeeFilter && (
             <div className="w-52">
               <Select
@@ -1080,7 +1070,7 @@ export function AttendanceReport({
               {showOvertime && overtimeHours > 0 && (
                 <>
                   <span className="text-ink-tertiary" aria-hidden>|</span>
-                  <span className="tabular text-violet-700 dark:text-violet-300">
+                  <span className="tabular text-info-text">
                     {fmtDurationHHMM(overtimeHours)} שעות נוספות
                   </span>
                 </>
@@ -1108,39 +1098,6 @@ export function AttendanceReport({
       <AttendanceEntryDrawer row={selected} onClose={() => setSelected(null)} />
       {adding && <ManualEntryModal onClose={() => setAdding(false)} />}
       {importingCibus && <CibusImportModal onClose={() => setImportingCibus(false)} />}
-    </div>
-  )
-}
-
-/**
- * אריח סיכום. גרסה מאונכת של StatCard: הסמל למעלה והמספר מתחתיו, כדי
- * ששורה של ארבעה תיקרא בטלפון בלי להתמעך לצדדים.
- */
-function SummaryTile({
-  icon,
-  label,
-  value,
-  hint,
-  tone,
-}: {
-  icon: ReactNode
-  label: string
-  value: ReactNode
-  hint?: string
-  tone: string
-}) {
-  return (
-    <div className="surface flex flex-col items-center gap-1 px-2 py-4 text-center">
-      <span
-        className="mb-1 flex size-11 items-center justify-center rounded-full"
-        style={{ background: `color-mix(in srgb, ${tone} 14%, transparent)`, color: tone }}
-        aria-hidden
-      >
-        {icon}
-      </span>
-      <p className="type-caption font-medium text-ink-tertiary">{label}</p>
-      <p className="type-display tabular leading-7">{value}</p>
-      {hint && <p className="type-caption tabular text-ink-tertiary">{hint}</p>}
     </div>
   )
 }
@@ -1178,7 +1135,7 @@ function ShiftCell({
 }
 
 const DELTA_CLASS: Record<ShiftRowView['deltaTone'], string> = {
-  overtime: 'text-violet-700 dark:text-violet-300',
+  overtime: 'text-info-text',
   over: 'text-warning-text',
   muted: 'text-ink-tertiary',
 }

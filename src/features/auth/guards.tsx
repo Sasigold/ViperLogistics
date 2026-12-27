@@ -13,7 +13,7 @@ import type { PermissionAction } from '../../types/domain'
 function Booting() {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 bg-canvas" role="status" aria-label="טוען">
-      <span className="flex size-12 animate-shimmer items-center justify-center rounded-2xl bg-primary text-on-primary shadow-lg">
+      <span className="flex size-12 animate-shimmer items-center justify-center rounded-xl bg-primary text-on-primary">
         <Truck size={24} strokeWidth={1.75} />
       </span>
       <Spinner size={20} />

@@ -10,6 +10,7 @@ import {
   Popover,
   Skeleton,
   StatCard,
+  StatStrip,
   useToast,
 } from '../../components/ui'
 import {
@@ -215,19 +216,17 @@ function SummaryTiles({ data }: { data: ProfitResult }) {
   const s = data.summary
   if (!s) return null
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
       <StatCard icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />} label="הכנסות" value={fmtMoney(s.revenue)} />
       <StatCard
         icon={<HardHat size={ICON.xl} strokeWidth={STROKE} />}
         label="עלות קבלנים"
         value={fmtMoney(s.contractor)}
-        tone="#f59e0b"
       />
       <StatCard
         icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
         label="עלות שכר"
         value={s.payroll === null ? '—' : fmtMoney(s.payroll)}
-        tone="#8b5cf6"
         hint={
           s.contractor_covered != null && Number(s.contractor_covered) > 0
             ? `${fmtMoney(Number(s.contractor_covered))} נוספים שולמו דרך הקבלנים ונספרים בעלות הקבלנים`
@@ -238,10 +237,10 @@ function SummaryTiles({ data }: { data: ProfitResult }) {
         icon={s.pct === null ? <TrendingUp size={ICON.xl} strokeWidth={STROKE} /> : <Percent size={ICON.xl} strokeWidth={STROKE} />}
         label="רווח גולמי"
         value={fmtMoney(s.gross)}
-        tone={s.gross >= 0 ? '#1fa189' : '#ef4444'}
+        alert={s.gross < 0 && 'error'}
         hint={s.pct === null ? 'ללא תקורה' : `${s.pct}% מההכנסות · ללא תקורה`}
       />
-    </div>
+    </StatStrip>
   )
 }
 
@@ -252,7 +251,6 @@ function ProfitTable({ rows, meta }: { rows: ProfitRow[]; meta: ProfitMeta }) {
         rows={rows}
         getRowId={(r) => r.name}
         pageSize={0}
-        zebra
         defaultSort={{ key: 'revenue', dir: 'desc' }}
         columns={[
           {

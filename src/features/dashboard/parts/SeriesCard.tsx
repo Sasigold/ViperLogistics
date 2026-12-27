@@ -48,7 +48,7 @@ const AXIS = { tick: TICK, axisLine: false, tickLine: false } as const
 const BRAND = 'var(--vl-primary)'
 
 /** a spread wide enough that neighbouring slices never read as the same colour */
-const PALETTE = ['#3b82f6', '#1fa189', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#ec4899']
+const PALETTE = Array.from({ length: 8 }, (_, i) => `var(--vl-chart-${i + 1})`)
 
 /* ===== the card =========================================================== */
 
@@ -155,7 +155,8 @@ function SeriesBody({
   const data = rows.map((r, i) => ({
     ...r,
     name: timeAxis ? fmtDate(r.label) : r.label,
-    fill: r.color ?? fill ?? PALETTE[i % PALETTE.length],
+    /* רק בעוגה הצבע הוא הזהות; בשאר הצורות השם כתוב ליד, וגוון אחד מספיק */
+    fill: r.color ?? fill ?? (form === 'donut' ? PALETTE[i % PALETTE.length] : BRAND),
   }))
   /* A `Bar` cell and a `Pie` slice are handed the datum itself, spread onto the
      shape, so `pick` reads it straight off the argument.
@@ -195,9 +196,9 @@ function SeriesBody({
         return (
           <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
             <XAxis type="number" {...AXIS} />
-            <YAxis type="category" dataKey="name" width={96} {...AXIS} />
+            <YAxis type="category" dataKey="name" width={96} interval={0} {...AXIS} />
             <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={fmt} />} />
-            <Bar dataKey="value" name={seriesName} radius={[0, 6, 6, 0]} maxBarSize={18} onClick={pick}>
+            <Bar dataKey="value" name={seriesName} radius={[0, 4, 4, 0]} maxBarSize={18} onClick={pick}>
               {data.map((d, i) => (
                 <Cell key={i} fill={d.fill} cursor={clickable ? 'pointer' : undefined} />
               ))}
@@ -276,7 +277,7 @@ function SeriesBody({
             />
             <YAxis {...AXIS} />
             <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={fmt} />} />
-            <Bar dataKey="value" name={seriesName} radius={[6, 6, 0, 0]} maxBarSize={44} onClick={pick}>
+            <Bar dataKey="value" name={seriesName} radius={[4, 4, 0, 0]} maxBarSize={44} onClick={pick}>
               {data.map((d, i) => (
                 <Cell key={i} fill={d.fill} cursor={clickable ? 'pointer' : undefined} />
               ))}
@@ -286,10 +287,41 @@ function SeriesBody({
     }
   }
 
-  return (
-    <ResponsiveContainer width="100%" height={plotHeight(form, rows.length, height || 250)}>
+  const plot = (
+    <ResponsiveContainer width="100%" height={plotHeight(form, rows.length, height || 250) - (form === 'donut' ? 56 : 0)}>
       {chart()}
     </ResponsiveContainer>
+  )
+  if (form !== 'donut') return plot
+
+  /* עוגה בלי שמות אומרת צורה ולא תוכן; המקרא יושב תחתיה, לחיץ כמו הפרוסות */
+  return (
+    <>
+      {plot}
+      <ul className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
+        {data.map((d, i) => {
+          const item = (
+            <>
+              <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: d.fill }} aria-hidden />
+              <span className="truncate">{d.name}</span>
+              {opts.values !== false && <span className="shrink-0 font-semibold tabular text-ink">{fmt(d.value)}</span>}
+            </>
+          )
+          const cls = 'flex max-w-full items-center gap-1.5 type-caption text-ink-secondary'
+          return (
+            <li key={d.key} className="min-w-0 max-w-full">
+              {onSelect ? (
+                <button type="button" onClick={() => onSelect(rows[i])} className={cx(cls, 'rounded transition-colors hover:text-ink')}>
+                  {item}
+                </button>
+              ) : (
+                <span className={cls}>{item}</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 
@@ -328,13 +360,13 @@ function RowsView({
 
   if (form === 'list') {
     return (
-      <div className="space-y-2.5 p-4">
-        {rows.map((r, i) => {
+      <div className="space-y-3 p-4 sm:px-5">
+        {rows.map((r) => {
           const bar = (
             <ProgressBar
               value={r.value}
               max={max || 1}
-              color={r.color ?? fill ?? PALETTE[i % PALETTE.length]}
+              color={r.color ?? fill ?? BRAND}
               label={label(r)}
               hint={r.hint ?? (showValues ? fmt(r.value) : undefined)}
             />
@@ -386,7 +418,7 @@ function RowsView({
                   'cursor-pointer transition-colors hover:bg-hover focus-visible:bg-hover focus-visible:outline-none',
               )}
             >
-              <td className="px-4 py-2 type-caption text-ink-secondary">
+              <td className="px-4 py-2.5 type-caption sm:px-5 text-ink-secondary">
                 <span className="flex items-center gap-2">
                   {r.color && (
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden />
@@ -395,7 +427,7 @@ function RowsView({
                 </span>
                 {r.hint && <span className="block truncate type-caption text-ink-tertiary">{r.hint}</span>}
               </td>
-              <td className="px-4 py-2 text-end type-caption tabular font-semibold text-ink">
+              <td className="px-4 py-2.5 text-end type-caption tabular sm:px-5 font-semibold text-ink">
                 {showValues ? fmt(r.value) : null}
               </td>
             </tr>
@@ -404,8 +436,8 @@ function RowsView({
         {rows.length > 1 && (
           <tfoot>
             <tr className="border-t border-line">
-              <td className="px-4 py-2 type-caption text-ink-tertiary">סך הכול</td>
-              <td className="px-4 py-2 text-end type-caption tabular font-bold text-ink">
+              <td className="px-4 py-2.5 type-caption sm:px-5 text-ink-tertiary">סך הכול</td>
+              <td className="px-4 py-2.5 text-end type-caption tabular sm:px-5 font-bold text-ink">
                 {showValues ? fmt(total) : null}
               </td>
             </tr>

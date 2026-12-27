@@ -22,7 +22,7 @@ export const ICON = {
   hero: 24,
 } as const
 
-/** lucide's default is 2 — 1.75 sits better next to Heebo's stroke. */
+/** lucide's default is 2 — 1.75 sits better next to the typeface's stroke. */
 export const STROKE = 1.75
 
 export {
@@ -35,6 +35,7 @@ export {
   PartyPopper,
   Users,
   Building2,
+  Globe,
   HardHat,
   Settings,
   Truck,

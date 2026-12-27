@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { addMonths, startOfMonth } from 'date-fns'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Card, EmptyState, PageHeader } from '../../components/ui'
+import { Card, EmptyState, PageHeader, StatStrip } from '../../components/ui'
 import { fmtMonth } from '../../lib/dates'
 import { supabase } from '../../lib/supabase'
 import { DashboardProvider } from './dashboardContext'
@@ -144,11 +144,11 @@ export default function CustomerDashboard() {
         </Card>
       ) : (
         <DashboardProvider value={ctx}>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <StatStrip className="sm:grid-cols-3">
             <CustomerEventsCountWidget size="sm" height={0} opts={{}} />
             <CustomerEventsTotalWidget size="sm" height={0} opts={{}} />
             <CustomerCommissionWidget size="sm" height={0} opts={{}} />
-          </div>
+          </StatStrip>
           <CustomerMonthsWidget size="md" height={0} opts={{}} />
         </DashboardProvider>
       )}

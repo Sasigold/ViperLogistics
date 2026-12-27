@@ -111,11 +111,11 @@ export function VehicleDriversTab({ vehicle }: { vehicle: Vehicle }) {
                 <User size={ICON.lg} strokeWidth={STROKE} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate type-body font-medium">
+                <p className="break-words type-body font-medium">
                   {current.driver_name ?? '—'}
                   {current.contractor_worker_id && <span className="font-normal text-ink-tertiary"> · עובד קבלן</span>}
                 </p>
-                <p className="truncate type-caption text-ink-tertiary">
+                <p className="break-words type-caption text-ink-tertiary">
                   מוצמד מ-{fmtDate(current.from_date)}
                   {current.note ? ` · ${current.note}` : ''}
                 </p>

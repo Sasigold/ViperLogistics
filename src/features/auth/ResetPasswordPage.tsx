@@ -1,3 +1,4 @@
+import { AuthFrame } from './AuthFrame'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AlertCircle, ICON, STROKE } from '../../components/ui/icons'
@@ -46,28 +47,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="relative flex min-h-full items-center justify-center overflow-hidden bg-canvas p-4">
-      {/* אותם שני משטחי צבע רכים של מסך ההתחברות */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 start-1/4 size-[32rem] rounded-full opacity-[0.13] blur-3xl"
-        style={{ background: 'radial-gradient(circle, var(--vl-primary), transparent 70%)' }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 end-1/4 size-[28rem] rounded-full opacity-[0.1] blur-3xl"
-        style={{ background: 'radial-gradient(circle, var(--color-accent-500), transparent 70%)' }}
-      />
-
-      <div className="relative w-full max-w-sm">
-        <div className="mb-7 flex flex-col items-center gap-3 text-center">
-          <img src="/icons/icon-192.png" className="size-14 shrink-0 rounded-2xl shadow-md" alt="ViperLogistics" />
-          <div>
-            <h1 className="type-heading">בחירת סיסמה חדשה</h1>
-            <p className="mt-0.5 type-caption text-ink-tertiary">ViperLogistics</p>
-          </div>
-        </div>
-
+    <AuthFrame title="בחירת סיסמה חדשה" subtitle="ViperLogistics">
         <div className="surface-raised p-6">
           {booted && !session ? (
             <div className="space-y-4 text-center">
@@ -120,7 +100,6 @@ export default function ResetPasswordPage() {
             </form>
           )}
         </div>
-      </div>
-    </div>
+    </AuthFrame>
   )
 }

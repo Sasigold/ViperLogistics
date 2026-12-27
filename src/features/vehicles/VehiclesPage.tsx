@@ -24,6 +24,7 @@ import {
   SearchInput,
   Select,
   StatCard,
+  StatStrip,
   StatusPill,
   Textarea,
   useToast,
@@ -186,60 +187,62 @@ export default function VehiclesPage() {
   return (
     <RequirePermission perm={PERM.FLEET_VIEW}>
       <div className="space-y-4">
-        <PageHeader title="ניהול רכבים" subtitle="הצי של החברה — מסמכים, תוקף, נהגים וכרטיסי דלק">
-          {canSweep && (
-            <Button
-              loading={sweep.isPending}
-              onClick={() =>
-                sweep.mutate(undefined, {
-                  onSuccess: (r) =>
-                    toast.success(
-                      r.documents === 0 ? 'אין מסמכים חדשים שפגים' : `נשלחו התראות על ${r.documents} מסמכים`,
-                    ),
-                  onError: (e) => toast.error(errorMessage(e)),
-                })
-              }
-            >
-              <RefreshCw size={ICON.sm} strokeWidth={STROKE} />
-              בדיקת תוקף
-            </Button>
-          )}
-          {canCreate && (
-            <Button variant="primary" onClick={() => setCreateOpen(true)}>
-              <Plus size={ICON.sm} strokeWidth={STROKE} />
-              רכב חדש
-            </Button>
-          )}
-        </PageHeader>
+        <PageHeader title="ניהול רכבים" subtitle="הצי של החברה — מסמכים, תוקף, נהגים וכרטיסי דלק"
+          actions={
+            <>
+              {canSweep && (
+                <Button
+                  loading={sweep.isPending}
+                  onClick={() =>
+                    sweep.mutate(undefined, {
+                      onSuccess: (r) =>
+                        toast.success(
+                          r.documents === 0 ? 'אין מסמכים חדשים שפגים' : `נשלחו התראות על ${r.documents} מסמכים`,
+                        ),
+                      onError: (e) => toast.error(errorMessage(e)),
+                    })
+                  }
+                >
+                  <RefreshCw size={ICON.sm} strokeWidth={STROKE} />
+                  בדיקת תוקף
+                </Button>
+              )}
+              {canCreate && (
+                <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                  <Plus size={ICON.sm} strokeWidth={STROKE} />
+                  רכב חדש
+                </Button>
+              )}
+            </>
+          }
+        />
 
         {summary && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               icon={<Truck size={ICON.xl} strokeWidth={STROKE} />}
               label="רכבים בצי"
               value={String(summary.vehicles)}
-              tone="#3563f0"
             />
             <StatCard
               icon={<CircleCheck size={ICON.xl} strokeWidth={STROKE} />}
               label="מסמכים בתוקף"
               value={String(summary.valid)}
-              tone="#22c55e"
             />
             <StatCard
               icon={<Timer size={ICON.xl} strokeWidth={STROKE} />}
               label="פגים בקרוב"
               value={String(summary.expiring)}
-              tone="#f59e0b"
+              alert={summary.expiring > 0 && 'warning'}
             />
             <StatCard
               icon={<AlertTriangle size={ICON.xl} strokeWidth={STROKE} />}
               label="פגי תוקף"
               value={String(summary.expired)}
               hint={summary.missing_required > 0 ? `${summary.missing_required} מסמכי חובה חסרים` : undefined}
-              tone="#ef4444"
+              alert={summary.expired > 0 && 'error'}
             />
-          </div>
+          </StatStrip>
         )}
 
         <Card className="flex flex-wrap items-center gap-3 p-3">

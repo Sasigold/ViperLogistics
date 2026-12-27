@@ -71,7 +71,6 @@ export function DataTable<T>({
   bulkActions,
   pageSize = 0,
   storageKey,
-  zebra = true,
   dense,
   toolbar,
   defaultSort,
@@ -96,7 +95,6 @@ export function DataTable<T>({
   pageSize?: number
   /** persists column widths and visibility */
   storageKey?: string
-  zebra?: boolean
   dense?: boolean
   toolbar?: ReactNode
   defaultSort?: SortState
@@ -307,7 +305,7 @@ export function DataTable<T>({
                 <tr className="bg-subtle">
                   {selectable && (
                     <th
-                      className="sticky z-10 border-b border-line bg-inherit px-2 py-2 text-start"
+                      className="sticky z-10 border-b border-line bg-inherit px-2 py-2.5 text-start"
                       style={{ insetInlineStart: 0 }}
                     >
                       <Checkbox
@@ -326,7 +324,7 @@ export function DataTable<T>({
                         scope="col"
                         aria-sort={isSorted ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : undefined}
                         className={cx(
-                          'group relative border-b border-line bg-inherit px-3 py-2 type-table-head',
+                          'group relative border-b border-line bg-inherit px-3 py-2.5 type-table-head',
                           ALIGN[c.align ?? 'start'],
                           c.sticky && 'sticky z-10',
                           c.headerClassName,
@@ -380,7 +378,7 @@ export function DataTable<T>({
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
                       className={cx(
                         'border-b border-line-subtle transition-colors last:border-0',
-                        isSelected ? 'bg-selected' : zebra && i % 2 === 1 ? 'bg-subtle/45' : 'bg-surface',
+                        isSelected ? 'bg-selected' : 'bg-surface',
                         'hover:bg-hover',
                         onRowClick && 'cursor-pointer',
                         rowClassName?.(row),
@@ -401,7 +399,7 @@ export function DataTable<T>({
                           className={cx(
                             c.wrap ? 'whitespace-normal break-words' : 'truncate',
                             'bg-inherit px-3 type-table',
-                            dense ? 'py-1.5' : 'py-2.5',
+                            dense ? 'py-2' : 'py-3',
                             ALIGN[c.align ?? 'start'],
                             c.sticky && 'sticky z-10',
                             c.className,

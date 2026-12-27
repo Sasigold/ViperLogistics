@@ -450,7 +450,7 @@ export function EventPaymentsCard({ eventId, bare }: { eventId: string; bare?: b
         title="תשלומים"
         subtitle="כמה מגיע לוייפר על האירוע, וכמה כבר התקבל"
         icon={<HandCoins size={ICON.md} strokeWidth={STROKE} />}
-        iconTone="success"
+       
         actions={collectButton || undefined}
       />
       <CardBody>{body}</CardBody>

@@ -12,7 +12,8 @@ export const KIND_LABEL: Record<WarehouseTaskKind, string> = {
 /**
  * צבע הכותרת של כל סוג. קבוע ולא מהפלטה של האירועים: הפלטה צובעת את גוף
  * העמודה לפי האירוע, והכותרת צריכה לומר דבר אחר — הכנה או החזרה — במבט אחד.
- * לבן עליהם קריא בשני המצבים, ולכן אין להם גרסה כהה.
+ * הלו״ז מצייר אותו כגוון רך עם פס מלא מעל, והכרטיס באירוע כנקודה — ולכן
+ * אותו ערך עובד בשני המצבים.
  */
 export const KIND_COLOR: Record<WarehouseTaskKind, string> = {
   prep: '#1d3fd8',
@@ -31,7 +32,7 @@ export function eventTones(rows: WarehouseScheduleRow[]): Map<string, string> {
   for (const r of rows) {
     if (tones.has(r.event_id)) continue
     const solid = `var(--vl-ev-${tones.size % PALETTE_SIZE})`
-    tones.set(r.event_id, `color-mix(in srgb, ${solid} var(--vl-tone-tint-strong), transparent)`)
+    tones.set(r.event_id, `color-mix(in srgb, ${solid} var(--vl-tone-tint), transparent)`)
   }
   return tones
 }

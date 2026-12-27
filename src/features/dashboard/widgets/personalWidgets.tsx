@@ -103,7 +103,6 @@ export function MyClockWidget(_props: WidgetProps) {
       icon={<Clock size={ICON.xl} strokeWidth={STROKE} />}
       label={open ? 'במשמרת מאז' : 'שעון נוכחות'}
       value={open ? fmtTime(String(open.clock_in_at).slice(11, 16)) : 'לא בעבודה'}
-      tone={open ? '#22c55e' : '#64748b'}
       hint={open ? 'ליציאה — מסך השעון' : 'להחתמה — מסך השעון'}
       onClick={() => navigate('/my/attendance')}
     />
@@ -142,7 +141,6 @@ export function MyHoursWidget(_props: WidgetProps) {
       icon={<Clock size={ICON.xl} strokeWidth={STROKE} />}
       label="השעות שלי בטווח"
       value={fmtHoursShort(hours)}
-      tone="#0ea5e9"
       hint={`${mine.length} משמרות מאושרות`}
     />
   )
@@ -166,7 +164,6 @@ export function MyPayWidget(_props: WidgetProps) {
       icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
       label="השכר שלי בטווח"
       value={fmtMoney(total)}
-      tone="#1fa189"
       hint="משמרות מאושרות בלבד"
     />
   )

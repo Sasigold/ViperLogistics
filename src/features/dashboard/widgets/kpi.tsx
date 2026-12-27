@@ -8,8 +8,8 @@ import type { WidgetProps } from '../dashboardTypes'
 import type { DashboardStats } from '../../../types/domain'
 
 /**
- * Two dozen of the widgets differ only in which field they read, what colour
- * their icon chip is and where clicking them goes. Written out longhand the
+ * Two dozen of the widgets differ only in which field they read, which icon
+ * they carry and where clicking them goes. Written out longhand the
  * registry would be a thousand lines of near-identical components and the
  * differences between them would be invisible; as a factory each one is six
  * lines of data.
@@ -20,7 +20,8 @@ export interface StatKpiConfig {
   /** `null` from the server means "not for you" — the tile renders nothing */
   select: (s: DashboardStats) => number | null | undefined
   format?: (v: number) => ReactNode
-  tone?: string
+  /** paints the tile while the figure is above zero: `error` = overdue, `warning` = missing */
+  alert?: 'error' | 'warning'
   /** true when a rising number is bad news */
   invertDelta?: boolean
   /** compare against the previous period */
@@ -50,7 +51,6 @@ export function statKpi(cfg: StatKpiConfig): ComponentType<WidgetProps> {
           icon={<Icon size={ICON.xl} strokeWidth={STROKE} />}
           label={cfg.label}
           value="—"
-          tone="#ef4444"
           hint="לא נטען"
         />
       )
@@ -69,7 +69,7 @@ export function statKpi(cfg: StatKpiConfig): ComponentType<WidgetProps> {
         icon={<Icon size={ICON.xl} strokeWidth={STROKE} />}
         label={cfg.label}
         value={cfg.format ? cfg.format(value) : value}
-        tone={cfg.tone}
+        alert={Number(value) > 0 && cfg.alert}
         invertDelta={cfg.invertDelta}
         delta={before === null || before === undefined ? null : value - before}
         hint={cfg.delta && before != null ? 'מול התקופה הקודמת' : cfg.hint?.(data)}

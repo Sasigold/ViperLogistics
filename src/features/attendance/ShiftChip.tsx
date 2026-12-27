@@ -8,7 +8,6 @@
  */
 import { ICON, MapPin, STROKE, Truck } from '../../components/ui/icons'
 import { cx } from '../../components/ui'
-import { chipPaint } from '../../lib/colors'
 import { fmtDuration, fmtShiftRange, fmtWorkEnd } from './shiftFormat'
 import type { PlannedShift } from '../../types/domain'
 
@@ -24,14 +23,15 @@ export const SHIFT_FS = 'text-[length:var(--vl-shift-fs,0.8125rem)]'
  * ממילא בתווית. מה שהצבע עשה בפועל היה להפוך לוח שבועי לפסיפס — שבע צבעים
  * בשורה אחת, שכולם אומרים "משמרת".
  *
- * הכחול הוא `brand-500` של מערכת העיצוב, ולא ערך שנבחר כאן: הצ׳יפ נצבע
- * בצבע הראשי של המערכת, ומה שנשאר לצבוע בו הוא ההבדלים שבתוך המשמרת —
+ * הכחול הוא הצבע הראשי של המערכת, כגוון רך עם פס מלא בצד: שבוע מלא של
+ * צ׳יפים מלאים היה קיר כחול שאי אפשר לקרוא. מה שנשאר לצבוע בו הוא ההבדלים שבתוך המשמרת —
  * הפסים המקווקווים של הנסיעות, והאייקונים.
  */
-export const SHIFT_COLOR = '#3563f0'
-
-/** נגזר פעם אחת: הצבע קבוע, ולכן אין טעם לחשב אותו מחדש בכל צ׳יפ. */
-export const SHIFT_PAINT = chipPaint(SHIFT_COLOR)
+export const SHIFT_PAINT = {
+  background: 'color-mix(in srgb, var(--vl-primary) var(--vl-shift-tint), var(--vl-surface))',
+  color: 'var(--vl-text)',
+  borderInlineStart: '3px solid var(--vl-primary)',
+}
 
 export function ShiftChip({
   shift,
@@ -78,7 +78,7 @@ export function ShiftChip({
         onClick && 'transition-[filter,box-shadow] hover:shadow-md hover:brightness-105',
         className,
       )}
-      style={{ background: paint.background, color: paint.color }}
+      style={paint}
     >
       {name && <span className="truncate font-bold leading-tight">{name}</span>}
       <span className="truncate font-semibold leading-tight">{shift.label ?? 'משמרת'}</span>
@@ -101,7 +101,7 @@ export function ShiftChip({
         )}
         {/* מספר המשימות הוא מה שהמגירה תפרט — כאן הוא רק רמז שיש מה לפתוח */}
         {tasks > 1 && (
-          <span className="ms-auto shrink-0 rounded-full bg-black/20 px-1 font-bold tabular">{tasks}</span>
+          <span className="ms-auto shrink-0 rounded-full bg-primary px-1.5 font-bold tabular text-on-primary">{tasks}</span>
         )}
       </span>
     </Tag>

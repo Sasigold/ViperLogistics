@@ -53,7 +53,6 @@ export const CustomerEventsCountWidget = sectionKpi<Monthly>({
      החודש הנוכחי, ושם החודש כתוב ממילא בכותרת שמעליו. */
   label: 'אירועים בחודש',
   icon: CalendarDays,
-  tone: '#3b82f6',
   delta: true,
   select: (v) => Number(v.events),
 })
@@ -64,7 +63,6 @@ export const CustomerEventsTotalWidget = sectionKpi<Monthly>({
      עבודה ומקבל עליה עמלה רואה בו את המחזור שהביא. */
   label: (v) => (v.commission_pct === null ? 'סכום לתשלום לוייפר' : 'סכום כולל של האירועים'),
   icon: HandCoins,
-  tone: '#f59e0b',
   delta: true,
   select: (v) => Number(v.total),
   format: (v) => fmtMoney(v),
@@ -84,7 +82,6 @@ export const CustomerCommissionWidget = sectionKpi<Monthly>({
   section: 'customer.monthly',
   label: 'עמלה',
   icon: Percent,
-  tone: '#22c55e',
   delta: true,
   select: (v) => (v.commission === null ? null : Number(v.commission)),
   format: (v) => fmtMoney(v),

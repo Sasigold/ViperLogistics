@@ -33,6 +33,7 @@ import {
   SkeletonList,
   Spinner,
   StatCard,
+  StatStrip,
   cx,
   fmtMoney,
   useToast,
@@ -290,18 +291,17 @@ function MonthView({
           <ProgressBar value={(exporting.done / exporting.total) * 100} label={`מכין את הקובץ… ${exporting.done}/${exporting.total}`} />
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={<Receipt size={ICON.xl} strokeWidth={STROKE} />} label="סה״כ כולל מע״מ" value={fmtMoney(t.total)} tone="#7c3aed" />
+        <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard icon={<Receipt size={ICON.xl} strokeWidth={STROKE} />} label="סה״כ כולל מע״מ" value={fmtMoney(t.total)} />
           <StatCard icon={<Calculator size={ICON.xl} strokeWidth={STROKE} />} label="לפני מע״מ" value={fmtMoney(t.before_vat)} />
-          <StatCard icon={<Percent size={ICON.xl} strokeWidth={STROKE} />} label="מע״מ" value={fmtMoney(t.vat)} tone="#0ea5e9" />
+          <StatCard icon={<Percent size={ICON.xl} strokeWidth={STROKE} />} label="מע״מ" value={fmtMoney(t.vat)} />
           <StatCard
             icon={<FileText size={ICON.xl} strokeWidth={STROKE} />}
             label="חשבוניות"
             value={t.count}
-            tone="#22c55e"
             hint={t.unreviewed > 0 ? `${t.unreviewed} ממתינות לבדיקה` : t.count > 0 ? 'כולן נבדקו' : undefined}
           />
-        </div>
+        </StatStrip>
 
         {t.foreign > 0 && (
           <p className="type-caption text-ink-tertiary">

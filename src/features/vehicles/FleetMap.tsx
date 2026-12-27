@@ -13,7 +13,7 @@ import type { FleetRoutePoint } from '../../types/domain'
 const FALLBACK_CENTER: [number, number] = [31.9, 35.0]
 const FALLBACK_ZOOM = 8
 /** צבעי המערכת (index.css) — Leaflet מצייר SVG ואינו קורא משתני CSS. */
-const PRIMARY = '#3563f0'
+const PRIMARY = '#2456f5'
 const SUCCESS = '#16a34a'
 const MUTED = '#94a3b8'
 /** ברירת מחדל יציבה — מערך חדש בכל רינדור היה מפעיל מחדש את הציור ואת ההתמקדות. */

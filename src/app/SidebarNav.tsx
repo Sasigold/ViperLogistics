@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { ChevronDown, ICON, STROKE, Search, Star, X } from '../components/ui/icons'
 import { Tooltip, cx } from '../components/ui'
@@ -28,14 +28,6 @@ function writeList(key: string, v: string[]) {
     /* אין אחסון — ההעדפה פשוט לא תישמר */
   }
 }
-
-const toneStyle = (tone: number | undefined): CSSProperties | undefined =>
-  tone === undefined
-    ? undefined
-    : {
-        color: `var(--vl-ev-${tone})`,
-        backgroundColor: `color-mix(in srgb, var(--vl-ev-${tone}) 13%, transparent)`,
-      }
 
 /**
  * התפריט עצמו: חיפוש, מועדפים, וקבוצות שנפתחות ונסגרות.
@@ -88,7 +80,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
       <nav className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pb-3 pt-1" aria-label="ניווט ראשי">
         {sections.map((section, n) => (
           <div key={section.id}>
-            {n > 0 && <div className="mx-auto mb-2 h-px w-6 bg-line-subtle" aria-hidden />}
+            {n > 0 && <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden />}
             <ul className="space-y-0.5">
               {section.items.map((item) => (
                 <li key={item.to + item.label}>
@@ -109,9 +101,9 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
     if (e.key === 'Enter' && hits[0]) navigate(hits[0].to)
   }
 
-  const row = (item: NavItem, inGroup = false) => (
+  const row = (item: NavItem) => (
     <li key={item.to + item.label} className="group/row relative">
-      <NavRow item={item} inGroup={inGroup} />
+      <NavRow item={item} fav={fav.includes(item.to)} />
       <FavButton item={item} on={fav.includes(item.to)} onToggle={toggleFav} />
     </li>
   )
@@ -120,7 +112,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
     <>
       {folding && (
         <div className="px-2 pb-2">
-          <label className="flex h-9 items-center gap-2 rounded-lg border border-line bg-canvas px-2.5 text-ink-tertiary transition-colors focus-within:border-primary-border focus-within:focus-ring">
+          <label className="flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-ink-secondary transition-colors focus-within:border-line-strong focus-within:focus-ring">
             <Search size={ICON.sm} strokeWidth={STROKE} className="shrink-0" aria-hidden />
             <input
               ref={searchRef}
@@ -132,7 +124,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
               placeholder="מעבר לדף..."
               aria-label="חיפוש בתפריט"
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent type-body text-ink outline-none placeholder:text-ink-tertiary [&::-webkit-search-cancel-button]:hidden"
+              className="min-w-0 flex-1 bg-transparent type-body text-ink outline-none placeholder:text-ink-secondary [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
@@ -176,7 +168,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
               </div>
             )}
 
-            {(top.length > 0 || favorites.length > 0) && <div className="mx-2 my-2 h-px bg-line-subtle" aria-hidden />}
+            {(top.length > 0 || favorites.length > 0) && <div className="mx-3 my-2.5 h-px bg-line" aria-hidden />}
 
             {groups.map((s) =>
               /* קבוצה של רשומה אחת (לאדמין, "אישי" = רק התראות) היא שורה, לא כותרת */
@@ -184,7 +176,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
                 <ul key={s.id}>{row(s.items[0])}</ul>
               ) : folding ? (
                 <Group key={s.id} section={s} open={open.includes(s.id)} onToggle={() => toggleGroup(s.id)}>
-                  {s.items.map((i) => row(i, true))}
+                  {s.items.map((i) => row(i))}
                 </Group>
               ) : (
                 <div key={s.id} className="pb-2">
@@ -198,7 +190,7 @@ export function SidebarNav({ sections, collapsed }: { sections: NavSection[]; co
       </nav>
 
       {footer.length > 0 && !query.trim() && (
-        <div className="shrink-0 border-t border-line-subtle px-2 py-2">
+        <div className="shrink-0 border-t border-line px-2 py-2">
           <ul className="space-y-0.5">{footer.flatMap((s) => s.items).map((i) => row(i))}</ul>
         </div>
       )}
@@ -226,11 +218,9 @@ function Group({
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 type-button text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline-none focus-visible:focus-ring"
+        className="flex h-10 w-full items-center gap-3 rounded-lg px-3 type-button text-ink transition-colors duration-150 hover:bg-hover focus-visible:outline-none focus-visible:focus-ring"
       >
-        <span className="grid size-6 shrink-0 place-items-center rounded-md" style={toneStyle(section.tone)} aria-hidden>
-          {Icon && <Icon size={ICON.sm} strokeWidth={STROKE} />}
-        </span>
+        {Icon && <Icon size={ICON.md} strokeWidth={STROKE} className="shrink-0" aria-hidden />}
         <span className="truncate font-semibold">{section.title}</span>
         <span className="ms-auto type-caption tabular text-ink-tertiary">{section.items.length}</span>
         <ChevronDown
@@ -241,7 +231,7 @@ function Group({
         />
       </button>
       {open && (
-        <ul id={panelId} className="mb-1.5 ms-[1.3rem] mt-0.5 space-y-0.5 border-s border-line ps-1.5">
+        <ul id={panelId} className="mb-1.5 mt-0.5 space-y-0.5 ps-[1.125rem]">
           {children}
         </ul>
       )}
@@ -249,7 +239,7 @@ function Group({
   )
 }
 
-function NavRow({ item, rail, inGroup }: { item: NavItem; rail?: boolean; inGroup?: boolean }) {
+function NavRow({ item, rail, fav }: { item: NavItem; rail?: boolean; fav?: boolean }) {
   const { to, label, icon: Icon, end, badge } = item
   return (
     <NavLink
@@ -257,16 +247,30 @@ function NavRow({ item, rail, inGroup }: { item: NavItem; rail?: boolean; inGrou
       end={end}
       className={({ isActive }) =>
         cx(
-          'relative flex items-center gap-2.5 rounded-lg type-button transition-colors duration-150',
+          'relative flex min-h-10 items-center gap-3 rounded-lg type-button transition-colors duration-150',
           'focus-visible:outline-none focus-visible:focus-ring',
-          rail ? 'justify-center py-2' : cx('py-2 pe-8', inGroup ? 'ps-2.5' : 'ps-3'),
-          isActive ? 'bg-selected font-semibold text-primary-text' : 'text-ink-secondary hover:bg-hover hover:text-ink',
+          rail ? 'justify-center' : 'py-1.5 pe-8 ps-3',
+          isActive ? 'bg-selected font-semibold text-ink' : 'font-medium text-ink-secondary hover:bg-hover hover:text-ink',
         )
       }
     >
-      <Icon size={ICON.md} strokeWidth={STROKE} className="shrink-0" />
-      {!rail && <span className="truncate">{label}</span>}
-      {badge === 'command' && <CommandNavBadge compact={rail} />}
+      {({ isActive }) => (
+        <>
+          <Icon size={ICON.md} strokeWidth={STROKE} className="shrink-0" />
+          {!rail && <span className="truncate">{label}</span>}
+          {badge === 'command' && <CommandNavBadge compact={rail} />}
+          {/* "כאן" — הנקודה של ה-i בלוגו. מפנה מקום לכוכב ולתג. */}
+          {isActive && !badge && !fav && (
+            <span
+              aria-hidden
+              className={cx(
+                'absolute size-2 rounded-full bg-frame-dot',
+                rail ? 'start-1.5 top-1.5' : 'end-3 group-focus-within/row:opacity-0 group-hover/row:opacity-0',
+              )}
+            />
+          )}
+        </>
+      )}
     </NavLink>
   )
 }

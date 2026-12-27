@@ -28,9 +28,10 @@ import { CommandNavBadge } from '../features/command/CommandNavBadge'
 import { AssistantButton } from '../features/assistant/AssistantButton'
 import { AssistantPanel } from '../features/assistant/AssistantPanel'
 import { PERM } from '../lib/permissionKeys'
+import { FrameRoad } from './FrameRoad'
 import { NAV_SECTIONS, ROUTE_LABELS, bottomNavItems, navAudience, navItemVisible, visibleNavSections } from './nav'
 import type { NavItem, NavSection } from './nav'
-import { PageTitleProvider, useCurrentPageTitle } from './breadcrumbs'
+import { PageTitleProvider, useCurrentPageTitle, useShellTitleSlot } from './breadcrumbs'
 import { SidebarNav } from './SidebarNav'
 import { HomePrefModal } from './HomePrefModal'
 import { markLanded, resetLanding } from './homePref'
@@ -90,7 +91,7 @@ export default function AppLayout() {
 
   return (
     <PageTitleProvider>
-      <div className="flex h-full bg-canvas">
+      <div className="flex h-full bg-frame print:block print:h-auto print:bg-white">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[90] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:type-button focus:text-on-primary"
@@ -100,22 +101,23 @@ export default function AppLayout() {
 
         {/* ── sidebar ─────────────────────────────────────────────────────── */}
         <aside
+          data-theme="dark"
           className={cx(
-            'fixed inset-y-0 start-0 z-50 flex shrink-0 flex-col border-e border-line bg-surface',
+            'vl-frame fixed inset-y-0 start-0 z-50 flex shrink-0 flex-col',
             'transition-[width,transform] duration-200 ease-[cubic-bezier(.4,0,.2,1)]',
             'lg:static lg:translate-x-0',
             // wider as a mobile drawer, where it is the only thing on screen
-            collapsed ? 'w-72 lg:w-[4.25rem]' : 'w-72 lg:w-60',
+            collapsed ? 'w-72 lg:w-[4.25rem]' : 'w-72 lg:w-[15.5rem]',
             mobileNav ? 'translate-x-0 shadow-overlay' : 'max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full',
           )}
         >
-          <div className={cx('flex h-14 shrink-0 items-center gap-2.5 px-3', collapsed && 'lg:justify-center')}>
+          <div className={cx('flex h-16 shrink-0 items-center gap-2.5 px-3.5', collapsed && 'lg:justify-center lg:px-0')}>
             <Link
               to="/"
               className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:focus-ring"
             >
-              <span className={cx('truncate type-title', collapsed && 'lg:hidden')}>ViperLogistics</span>
-              <img src="/icons/icon-192.png" alt="ViperLogistics" className="size-8 shrink-0 rounded-md" />
+              <img src="/icons/icon-192.png" alt="ViperLogistics" className="size-10 shrink-0 rounded-md" />
+              <span className={cx('truncate text-[1.0625rem] font-bold text-ink', collapsed && 'lg:hidden')}>ViperLogistics</span>
             </Link>
             <IconButton
               label="סגירת התפריט"
@@ -130,7 +132,7 @@ export default function AppLayout() {
 
           <SidebarNav sections={sections} collapsed={collapsed} />
 
-          <div className="hidden shrink-0 border-t border-line-subtle p-2 lg:block">
+          <div className="hidden shrink-0 border-t border-line p-2 lg:block">
             <button
               onClick={() => setCollapsed((v) => !v)}
               aria-label={collapsed ? 'הרחבת התפריט' : 'כיווץ התפריט'}
@@ -155,8 +157,12 @@ export default function AppLayout() {
         )}
 
         {/* ── main column ─────────────────────────────────────────────────── */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:px-4">
+        <div className="flex min-w-0 flex-1 flex-col print:block">
+          <header
+            data-theme="dark"
+            className="vl-frame relative z-30 flex h-16 shrink-0 items-center gap-2 px-3 sm:px-4 lg:px-5"
+          >
+            <FrameRoad className="absolute inset-y-0 left-0 -z-10 h-full w-[min(26rem,60%)]" />
             <BackButton />
 
             {/* on mobile the sidebar is reached from the bottom bar's "עוד", so
@@ -167,7 +173,7 @@ export default function AppLayout() {
               aria-label="ViperLogistics — לדף הבית"
               className="flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:focus-ring lg:hidden"
             >
-              <img src="/icons/icon-192.png" alt="" className="size-7 shrink-0 rounded-md" />
+              <img src="/icons/icon-192.png" alt="" className="size-8 shrink-0 rounded-md" />
             </Link>
 
             <Breadcrumbs />
@@ -175,9 +181,9 @@ export default function AppLayout() {
             <button
               onClick={() => setSearchOpen(true)}
               className={cx(
-                'ms-auto flex h-9 items-center gap-2 rounded-lg border border-line bg-canvas px-3 type-body text-ink-tertiary',
-                'transition-colors hover:border-line-strong hover:text-ink-secondary focus-visible:outline-none focus-visible:focus-ring',
-                'w-9 justify-center md:w-60 md:justify-start',
+                'ms-auto flex h-10 shrink-0 items-center gap-2 rounded-lg bg-surface px-3 type-body text-ink-secondary',
+                'transition-colors hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:focus-ring',
+                'w-10 justify-center md:w-56 md:justify-start xl:w-64',
               )}
               aria-label="חיפוש גלובלי"
             >
@@ -190,12 +196,14 @@ export default function AppLayout() {
               </span>
             </button>
 
-            <div className="flex items-center gap-0.5">
+            <div className="flex shrink-0 items-center gap-0.5">
               {assistant && <AssistantButton />}
               <NotificationsBell />
+              {/* בטלפון המתג נמצא בתפריט המשתמש, והרוחב הולך לכותרת המסך */}
               <IconButton
                 label={theme === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר'}
                 size="sm"
+                className="max-sm:hidden"
                 onClick={toggleTheme}
               >
                 {theme === 'light' ? <Moon size={ICON.md} strokeWidth={STROKE} /> : <Sun size={ICON.md} strokeWidth={STROKE} />}
@@ -266,6 +274,7 @@ export default function AppLayout() {
             </div>
           </header>
 
+          <div className="vl-sheet flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas print:block print:overflow-visible">
           {/* מוצג רק כשאין רשת: המסכים ממשיכים לצייר מהמטמון (ראו sw.ts),
               והפס אומר למה הנתונים עלולים להיות לא עדכניים ולמה כתיבה תיכשל */}
           {!online && (
@@ -296,6 +305,7 @@ export default function AppLayout() {
               <Outlet />
             </RouteGate>
           </main>
+          </div>
         </div>
 
         {/* ── עוזר ה-AI: עמודה בסוף במסך רחב, מעל התוכן בצר ── */}
@@ -324,7 +334,7 @@ function BottomNav({ sections, onMore }: { sections: NavSection[]; onMore: () =>
       aria-label="ניווט ראשי"
       data-bottom-nav
       /* below the sidebar's scrim (z-40) so opening "עוד" dims the bar too */
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-safe backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-safe lg:hidden"
     >
       <ul className="flex items-stretch">
         {items.map((item) => (
@@ -418,6 +428,7 @@ function BackButton() {
 function Breadcrumbs() {
   const { pathname } = useLocation()
   const detailTitle = useCurrentPageTitle()
+  const { setSlot, claimed } = useShellTitleSlot()
   const has = useAuth((s) => s.has)
   const me = useAuth((s) => s.me)
 
@@ -441,10 +452,10 @@ function Breadcrumbs() {
 
   return (
     <nav aria-label="מיקום נוכחי" className="min-w-0 flex-1">
-      <ol className="flex min-w-0 items-center gap-1">
+      <ol className="flex min-w-0 items-center gap-1.5">
         {/* on a phone the trail collapses to the deepest crumb — the parent is
             one tap away in the bottom bar, so spelling it out only steals width */}
-        <li className={cx('min-w-0', isDetail && 'hidden sm:block')}>
+        <li className={cx('min-w-0', isDetail ? 'hidden shrink-0 sm:block' : claimed && 'hidden')}>
           {linkParent ? (
             <Link
               to={rootPath}
@@ -456,7 +467,7 @@ function Breadcrumbs() {
             <span
               className={cx(
                 'truncate type-body',
-                isDetail ? 'text-ink-tertiary' : 'font-semibold text-ink',
+                isDetail ? 'text-ink-tertiary' : 'text-[0.9375rem] font-semibold text-ink sm:text-xl',
               )}
             >
               {rootLabel}
@@ -466,13 +477,17 @@ function Breadcrumbs() {
         {isDetail && (
           <>
             <ChevronLeft size={ICON.sm} className="hidden shrink-0 text-ink-tertiary sm:block" aria-hidden />
-            <li className="min-w-0">
-              <span className="block truncate type-body font-semibold text-ink sm:max-w-[16rem]">
-                {detailTitle ?? 'פרטים'}
-              </span>
-            </li>
+            {!claimed && (
+              <li className="min-w-0">
+                <span className="block truncate text-[0.9375rem] font-semibold text-ink sm:max-w-[24rem]">
+                  {detailTitle ?? 'פרטים'}
+                </span>
+              </li>
+            )}
           </>
         )}
+        {/* כאן יושב ה-h1 של המסך (`ShellTitle`) */}
+        <li ref={setSlot} className={cx('min-w-0', !claimed && 'hidden')} />
       </ol>
     </nav>
   )

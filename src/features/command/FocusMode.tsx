@@ -47,12 +47,15 @@ export function FocusMode({
     <div
       role="dialog"
       aria-modal="true"
+      data-theme="dark"
       aria-label={`מצב פוקוס: ${mission.title}`}
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 bg-[#0b1020] p-6 text-white"
+      className="vl-frame fixed inset-0 z-[60] flex flex-col items-center justify-center gap-6 p-6 text-white"
     >
-      <IconButton label="יציאה ממצב פוקוס" className="absolute end-4 top-4 text-white/70 hover:text-white" onClick={onClose}>
-        <X size={ICON.xl} strokeWidth={STROKE} />
-      </IconButton>
+      <div className="absolute end-4 top-4">
+        <IconButton label="יציאה ממצב פוקוס" className="text-white/70 hover:text-white" onClick={onClose}>
+          <X size={ICON.xl} strokeWidth={STROKE} />
+        </IconButton>
+      </div>
 
       <p className={cx('type-overline', cd.overdue ? 'text-red-400' : 'text-white/50')}>{cd.text}</p>
       <h2 className="max-w-2xl text-center text-3xl font-black sm:text-4xl">{mission.title}</h2>
@@ -65,7 +68,7 @@ export function FocusMode({
             cy={140}
             r={r}
             fill="none"
-            stroke={left === 0 ? '#10b981' : '#3563f0'}
+            stroke={left === 0 ? '#10b981' : '#2f6bff'}
             strokeWidth={10}
             strokeLinecap="round"
             strokeDasharray={c}

@@ -18,20 +18,20 @@
 /* ── 1. static scales ─────────────────────────────────────────────────────── */
 
 @theme {
-  --font-sans: 'Heebo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Noto Sans Hebrew', 'Heebo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* primary / brand ramp — used as `brand-*` everywhere */
   --color-brand-50: #eef3ff;
-  --color-brand-100: #dae5ff;
-  --color-brand-200: #bcd0ff;
-  --color-brand-300: #8eb0ff;
-  --color-brand-400: #5b86fb;
-  --color-brand-500: #3563f0;
-  --color-brand-600: #2148db;
-  --color-brand-700: #1c3ab4;
-  --color-brand-800: #1c338f;
-  --color-brand-900: #1c2f71;
-  --color-brand-950: #141f45;
+  --color-brand-100: #dce6ff;
+  --color-brand-200: #bccfff;
+  --color-brand-300: #8fb0ff;
+  --color-brand-400: #5c8fff;
+  --color-brand-500: #2456f5;
+  --color-brand-600: #1d47d0;
+  --color-brand-700: #1a3cae;
+  --color-brand-800: #1a2a5c;
+  --color-brand-900: #12204a;
+  --color-brand-950: #0b1536;
 
   /* secondary / accent ramp — teal, for non-primary emphasis */
   --color-accent-50: #eefbf7;
@@ -49,9 +49,9 @@
   /* radius scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-2xl: 18px;
   --radius-3xl: 24px;
 
@@ -86,70 +86,81 @@
   color-scheme: light;
 
   /* surfaces */
-  --vl-canvas: #f6f7f9;
+  --vl-canvas: #f1f4fa;
   --vl-surface: #ffffff;
   --vl-raised: #ffffff;
-  --vl-subtle: #f2f4f7;
-  --vl-inset: #eceff4;
+  --vl-subtle: #eef2f9;
+  --vl-inset: #e3e8f2;
 
   /* borders */
-  --vl-border-subtle: #eef0f4;
-  --vl-border: #e2e6ec;
-  --vl-border-strong: #cdd3de;
+  --vl-border-subtle: #e8ecf4;
+  --vl-border: #dde4ef;
+  --vl-border-strong: #c3cddf;
 
   /* text */
-  --vl-text: #101828;
-  --vl-text-secondary: #475467;
+  --vl-text: #0d1733;
+  --vl-text-secondary: #465272;
   /* ‏4.5:1 על לבן ו-4.6 על הקנבס — #8a93a5 הקודם עמד על 3.1 (WCAG AA נכשל),
      והוא הצבע של כל כיתוב, רמז ותיאור שורה במערכת */
-  --vl-text-tertiary: #667085;
+  --vl-text-tertiary: #5d6887;
   --vl-text-inverse: #ffffff;
 
   /* interaction states */
-  --vl-hover: rgb(16 24 40 / 0.04);
-  --vl-active: rgb(16 24 40 / 0.075);
-  --vl-selected: rgb(53 99 240 / 0.09);
-  --vl-selected-strong: rgb(53 99 240 / 0.16);
-  --vl-disabled-bg: #f2f4f7;
-  --vl-disabled-fg: #a6adbb;
-  --vl-focus-ring: rgb(53 99 240 / 0.35);
+  --vl-hover: rgb(20 40 100 / 0.045);
+  --vl-active: rgb(20 40 100 / 0.08);
+  --vl-selected: #e6edff;
+  --vl-selected-strong: #d3e0ff;
+  --vl-disabled-bg: #eef2f9;
+  --vl-disabled-fg: #99a3ba;
+  --vl-focus-ring: rgb(36 86 245 / 0.4);
 
   /* primary, resolved per theme so dark can lift the tone */
-  --vl-primary: #3563f0;
-  --vl-primary-hover: #2148db;
-  --vl-primary-active: #1c3ab4;
-  --vl-primary-text: #2148db;
-  --vl-primary-subtle: rgb(53 99 240 / 0.09);
-  --vl-primary-border: rgb(53 99 240 / 0.28);
+  --vl-primary: #2456f5;
+  --vl-primary-hover: #1d47d0;
+  --vl-primary-active: #1a3cae;
+  --vl-primary-text: #1d47d0;
+  --vl-primary-subtle: #e6edff;
+  --vl-primary-border: #a9c0ff;
   --vl-on-primary: #ffffff;
 
   /* semantic status quads */
-  --vl-success: #16a34a;
-  --vl-success-text: #067647;
-  --vl-success-subtle: #ecfdf3;
-  --vl-success-border: #a6efc4;
+  --vl-success: #0f9462;
+  --vl-success-text: #0a6446;
+  --vl-success-subtle: #e0f4eb;
+  --vl-success-border: #a5dcc4;
 
-  --vl-warning: #f59e0b;
-  --vl-warning-text: #b54708;
-  --vl-warning-subtle: #fffaeb;
-  --vl-warning-border: #fedf89;
+  --vl-warning: #d9590b;
+  --vl-warning-text: #9a3e08;
+  --vl-warning-subtle: #ffeedf;
+  --vl-warning-border: #fbc9a0;
 
-  --vl-error: #dc2626;
-  --vl-error-text: #b42318;
-  --vl-error-subtle: #fef3f2;
-  --vl-error-border: #fecdca;
+  --vl-error: #d3302b;
+  --vl-error-text: #a82218;
+  --vl-error-subtle: #fde9e7;
+  --vl-error-border: #f6bfba;
 
-  --vl-info: #2e90fa;
-  --vl-info-text: #175cd3;
-  --vl-info-subtle: #eff8ff;
-  --vl-info-border: #b2ddff;
+  --vl-info: #2f7de8;
+  --vl-info-text: #1d56a8;
+  --vl-info-subtle: #e4f0fe;
+  --vl-info-border: #b0d2fb;
+
+  /* סדרות בגרפים, בסדר קבוע (לא במחזור). נבדקו גם לעיוורון צבעים, בבהיר
+     ובכהה בנפרד. כתום של חוסר ואדום של איחור הם טוקנים אחרים. */
+  --vl-chart-1: #2456f5;
+  --vl-chart-2: #f47230;
+  --vl-chart-3: #00b894;
+  --vl-chart-4: #f2a600;
+  --vl-chart-5: #ee7fac;
+  --vl-chart-6: #008a17;
+  --vl-chart-7: #6a4ce2;
+  --vl-chart-8: #ec4647;
 
   /* group ramp — one hue per event on the work board. Twelve hues spaced
      around the wheel, each dark enough to read as text on a light surface.
      Order matters: consecutive slots never sit next to each other on the
      wheel, so two groups that land side by side stay easy to tell apart. */
-  --vl-ev-0: #3f56d6;
-  --vl-ev-1: #0e8a7d;
+  --vl-ev-0: #2f55e0;
+  --vl-ev-1: #078a7c;
   --vl-ev-2: #a86a08;
   --vl-ev-3: #d0265c;
   --vl-ev-4: #8a3fd4;
@@ -164,10 +175,10 @@
   /* how much of a group's hue reaches the surface behind it. One dial per
      role, resolved per theme: the same percentage that reads as a hint on
      white reads as a slab on near-black, so dark keeps its own numbers. */
-  /* 30% is the group's whole outline now: the dark rule that used to bracket
-     a run of columns is gone, and the fill alone has to carry the block. */
-  --vl-tone-tint: 30%;
-  --vl-tone-tint-strong: 42%;
+  /* כרטיס של יום על משטח: הגוון רך, והקבוצה נקראת מהרקע ומהכותרת יחד. */
+  --vl-tone-tint: 9%;
+  --vl-tone-tint-strong: 17%;
+  --vl-shift-tint: 14%;
   --vl-tone-border: 60%;
 
   /* the work board's day bands. Deliberately not the app-wide `*-subtle`
@@ -181,15 +192,20 @@
   --vl-board-holiday: color-mix(in srgb, var(--vl-warning) 22%, var(--vl-surface));
   --vl-board-holiday-soft: color-mix(in srgb, var(--vl-warning) 10%, var(--vl-surface));
 
+  /* המסגרת: תפריט צד וסרגל עליון בכחול-לילה של הלוגו. אותו צבע נושא גם ראש
+     של מסך (`vl-hero`), ולכן הם נקראים כמשטח אחד. */
+  --vl-frame: #0b1536;
+  --vl-frame-dot: #5c8fff;
+
   /* elevation */
-  --vl-shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
-  --vl-shadow-sm: 0 1px 3px 0 rgb(16 24 40 / 0.06), 0 1px 2px -1px rgb(16 24 40 / 0.05);
-  --vl-shadow-md: 0 4px 10px -2px rgb(16 24 40 / 0.07), 0 2px 4px -2px rgb(16 24 40 / 0.04);
-  --vl-shadow-lg: 0 12px 28px -6px rgb(16 24 40 / 0.1), 0 4px 10px -4px rgb(16 24 40 / 0.05);
-  --vl-shadow-overlay: 0 24px 56px -12px rgb(16 24 40 / 0.2);
+  --vl-shadow-xs: 0 1px 2px 0 rgb(13 23 51 / 0.05);
+  --vl-shadow-sm: 0 1px 3px 0 rgb(13 23 51 / 0.07);
+  --vl-shadow-md: 0 6px 16px -6px rgb(13 23 51 / 0.14);
+  --vl-shadow-lg: 0 16px 32px -12px rgb(13 23 51 / 0.2);
+  --vl-shadow-overlay: 0 28px 64px -16px rgb(11 21 54 / 0.35);
 
   /* scrim behind dialogs */
-  --vl-scrim: rgb(16 24 40 / 0.35);
+  --vl-scrim: rgb(11 21 54 / 0.5);
 
   /* logical slide origin — flipped for RTL below */
   --vl-slide-from: -100%;
@@ -208,58 +224,69 @@
   color-scheme: dark;
 
   /* surfaces lift as they come forward, they don't darken */
-  --vl-canvas: #0b0d12;
-  --vl-surface: #141821;
-  --vl-raised: #1a1f2b;
-  --vl-subtle: #1e2431;
-  --vl-inset: #10141c;
+  --vl-canvas: #0d142a;
+  --vl-surface: #151e3a;
+  --vl-raised: #1a2546;
+  --vl-subtle: #1d2849;
+  --vl-inset: #26325a;
 
-  --vl-border-subtle: rgb(255 255 255 / 0.055);
-  --vl-border: rgb(255 255 255 / 0.1);
-  --vl-border-strong: rgb(255 255 255 / 0.17);
+  --vl-border-subtle: #212c50;
+  --vl-border: #2a3660;
+  --vl-border-strong: #41507f;
 
-  --vl-text: #e9ecf3;
-  --vl-text-secondary: #a3acbd;
+  --vl-text: #eef2ff;
+  --vl-text-secondary: #bac6e6;
   /* ‏≥4.8:1 על כל משטחי הכהה (היה 3.6–4.1) */
-  --vl-text-tertiary: #8590a3;
-  --vl-text-inverse: #0b0d12;
+  --vl-text-tertiary: #9aa8ce;
+  --vl-text-inverse: #0d142a;
 
-  --vl-hover: rgb(255 255 255 / 0.05);
-  --vl-active: rgb(255 255 255 / 0.085);
-  --vl-selected: rgb(91 134 251 / 0.16);
-  --vl-selected-strong: rgb(91 134 251 / 0.26);
-  --vl-disabled-bg: rgb(255 255 255 / 0.05);
-  --vl-disabled-fg: #5c6675;
-  --vl-focus-ring: rgb(142 176 255 / 0.45);
+  --vl-hover: rgb(160 185 255 / 0.07);
+  --vl-active: rgb(160 185 255 / 0.12);
+  --vl-selected: #22356f;
+  --vl-selected-strong: #2c4489;
+  --vl-disabled-bg: #1d2849;
+  --vl-disabled-fg: #65739b;
+  --vl-focus-ring: rgb(169 192 255 / 0.5);
 
   /* lifted so it clears 4.5:1 on dark surfaces */
-  --vl-primary: #4a76f7;
-  --vl-primary-hover: #5b86fb;
-  --vl-primary-active: #8eb0ff;
-  --vl-primary-text: #8eb0ff;
-  --vl-primary-subtle: rgb(91 134 251 / 0.16);
-  --vl-primary-border: rgb(91 134 251 / 0.38);
+  --vl-primary: #3f6ffa;
+  --vl-primary-hover: #5682ff;
+  --vl-primary-active: #7599ff;
+  --vl-primary-text: #a9c0ff;
+  --vl-primary-subtle: #22356f;
+  --vl-primary-border: #3d5bb0;
   --vl-on-primary: #ffffff;
 
-  --vl-success: #16a34a;
-  --vl-success-text: #6ee7a8;
-  --vl-success-subtle: rgb(22 163 74 / 0.15);
-  --vl-success-border: rgb(22 163 74 / 0.34);
+  --vl-success: #1fa874;
+  --vl-success-text: #86e0ba;
+  --vl-success-subtle: #123a2d;
+  --vl-success-border: #245f4b;
 
-  --vl-warning: #f59e0b;
-  --vl-warning-text: #fbbf24;
-  --vl-warning-subtle: rgb(245 158 11 / 0.15);
-  --vl-warning-border: rgb(245 158 11 / 0.34);
+  --vl-warning: #ff9a52;
+  --vl-warning-text: #ffb987;
+  --vl-warning-subtle: #432812;
+  --vl-warning-border: #75451f;
 
-  --vl-error: #ef4444;
-  --vl-error-text: #fca5a5;
-  --vl-error-subtle: rgb(239 68 68 / 0.15);
-  --vl-error-border: rgb(239 68 68 / 0.36);
+  --vl-error: #ef5a50;
+  --vl-error-text: #ffb0a9;
+  --vl-error-subtle: #47201f;
+  --vl-error-border: #7a3734;
 
-  --vl-info: #3b82f6;
-  --vl-info-text: #93c5fd;
-  --vl-info-subtle: rgb(59 130 246 / 0.15);
-  --vl-info-border: rgb(59 130 246 / 0.34);
+  --vl-info: #4e93f5;
+  --vl-info-text: #a3cbff;
+  --vl-info-subtle: #17325c;
+  --vl-info-border: #2c5594;
+
+  /* סדרות בגרפים, בסדר קבוע (לא במחזור). נבדקו גם לעיוורון צבעים, בבהיר
+     ובכהה בנפרד. כתום של חוסר ואדום של איחור הם טוקנים אחרים. */
+  --vl-chart-1: #5c8fff;
+  --vl-chart-2: #e76624;
+  --vl-chart-3: #00a888;
+  --vl-chart-4: #d28e05;
+  --vl-chart-5: #e24d8b;
+  --vl-chart-6: #0aac23;
+  --vl-chart-7: #9887ef;
+  --vl-chart-8: #eb6263;
 
   /* the same twelve hues, lifted so they carry on a dark surface */
   --vl-ev-0: #9aabff;
@@ -275,8 +302,9 @@
   --vl-ev-10: #d6a582;
   --vl-ev-11: #a8c0e6;
 
-  --vl-tone-tint: 30%;
-  --vl-tone-tint-strong: 40%;
+  --vl-tone-tint: 14%;
+  --vl-tone-tint-strong: 24%;
+  --vl-shift-tint: 30%;
   --vl-tone-border: 50%;
 
   --vl-board-today: color-mix(in srgb, var(--vl-primary) 22%, var(--vl-surface));
@@ -291,7 +319,7 @@
   --vl-shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.55), 0 4px 10px -4px rgb(0 0 0 / 0.4);
   --vl-shadow-overlay: 0 24px 56px -12px rgb(0 0 0 / 0.65);
 
-  --vl-scrim: rgb(3 5 9 / 0.6);
+  --vl-scrim: rgb(3 6 18 / 0.65);
 }
 
 [dir='rtl'] {
@@ -343,6 +371,9 @@
   --color-info-subtle: var(--vl-info-subtle);
   --color-info-border: var(--vl-info-border);
 
+  --color-frame: var(--vl-frame);
+  --color-frame-dot: var(--vl-frame-dot);
+
   --color-hover: var(--vl-hover);
   --color-selected: var(--vl-selected);
   --color-selected-strong: var(--vl-selected-strong);
@@ -375,21 +406,21 @@
   font-size: 1.75rem;
   line-height: 2.25rem;
   font-weight: 700;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.01em;
 }
 
 @utility type-heading {
-  font-size: 1.375rem;
-  line-height: 1.875rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
   font-weight: 700;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
 }
 
 @utility type-title {
   font-size: 1.0625rem;
   line-height: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.011em;
+  letter-spacing: 0;
 }
 
 @utility type-subtitle {
@@ -405,8 +436,8 @@
 }
 
 @utility type-caption {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 400;
 }
 
@@ -414,28 +445,28 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 
 @utility type-table {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 400;
 }
 
 @utility type-table-head {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--vl-text-tertiary);
 }
 
 @utility type-overline {
-  font-size: 0.6875rem;
-  line-height: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--vl-text-tertiary);
 }
 
@@ -786,12 +817,6 @@
     flex: none;
     margin-inline-start: 0;
     padding-inline: 0;
-  }
-
-  [data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator,
-  [data-theme='dark'] input[type='time']::-webkit-calendar-picker-indicator,
-  [data-theme='dark'] input[type='datetime-local']::-webkit-calendar-picker-indicator {
-    filter: invert(0.75);
   }
 
   /* Spinners on number inputs are noise in a dense grid */
@@ -1498,111 +1523,144 @@
     break-inside: avoid;
   }
 }
-/* ── המראה המחודש ─────────────────────────────────────────────────────────────
-   כל מה שמחדש את המראה של מסך יושב בהיקף הזה: פינות, קו וצל — דרך הטוקנים,
-   כך שכל רכיב שבתוכו מתעדכן לבד. מסך עובר למראה החדש בעטיפה ב-`vl-fresh`.    */
+/* ── 10. המסגרת והמשטח ───────────────────────────────────────────────────────
+   המסך הוא משטח בהיר בתוך מסגרת כחול-לילה: תפריט הצד והסרגל העליון נושאים
+   `data-theme="dark"`, ולכן כל רכיב שיושב בהם כבר בצבעי הכהה; כאן רק מה ששונה
+   על הכחול של המסגרת. חלונות ותפריטים נפתחים ב-portal ונשארים בערכת הדף.    */
 
-.vl-fresh {
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 18px;
+.vl-frame,
+.vl-hero {
+  --vl-surface: #17234d;
+  --vl-raised: #1f2e61;
+  --vl-subtle: #1f2e61;
+  --vl-inset: #2a3a70;
+  --vl-border-subtle: #1c2a57;
+  --vl-border: #24336a;
+  --vl-border-strong: #41549a;
+  --vl-hover: rgb(150 180 255 / 0.1);
+  --vl-selected: #1f2f66;
+  --vl-text: #ffffff;
+  --vl-text-secondary: #b9c5e6;
+  --vl-text-tertiary: #a3b2da;
+  --vl-focus-ring: rgb(143 176 255 / 0.75);
+  color: var(--vl-text);
+  background: var(--vl-frame);
 }
 
-:root:not([data-theme='dark']) .vl-fresh {
-  --vl-border: rgb(16 24 40 / 0.07);
-  --vl-shadow-xs: 0 1px 2px rgb(23 43 99 / 0.04), 0 8px 24px -10px rgb(23 43 99 / 0.12);
+.vl-frame {
+  isolation: isolate;
 }
 
-/* שדות וכפתורים צריכים קו נראה יותר מכרטיס, שהצל נושא אותו */
-:root:not([data-theme='dark']) .vl-fresh :where(button, select, textarea, input):where(:not(.vl-hero *)) {
-  --vl-border: #dfe4ec;
-  --vl-shadow-xs: 0 1px 2px rgb(23 43 99 / 0.07);
+/* ‏--vl-hero-sheet נפתר כאן, מחוץ לראש: בתוכו `--vl-canvas` הוא כבר של הכהה */
+.vl-sheet {
+  --vl-hero-sheet: var(--vl-canvas);
+  border-start-start-radius: var(--radius-3xl);
 }
 
-/* לו״ז העבודה: כל יום הוא כרטיס על משטח, והגוון של האירוע רך יותר —
-   הקבוצה עדיין נקראת מהרקע לבדו, והטקסט הצפוף שעליו נקרא קל יותר. */
-.vl-fresh {
-  --vl-board-canvas: color-mix(in srgb, var(--vl-text-tertiary) 7%, var(--vl-surface));
+@media (width < 64rem) {
+  .vl-sheet {
+    border-start-end-radius: var(--radius-3xl);
+  }
+}
+
+/* מסך שיש לו ראש משלו ממשיך את המסגרת פנימה, והעיגול עובר לקצה התחתון שלו */
+.vl-sheet:has(.vl-hero) {
+  border-radius: 0;
+}
+
+/* על `html` בלבד: המסגרת עצמה תמיד `data-theme="dark"`, גם בערכה הבהירה */
+html[data-theme='dark'] {
+  --vl-frame: #060b1c;
+}
+
+/* ‏SVG יורש את ה-rtl, ואז `textAnchor` מתהפך ושמות הצירים נכתבים על העמודות */
+.recharts-surface {
+  direction: ltr;
+}
+
+/* לו״ז העבודה: כל יום הוא כרטיס על המשטח. הגוון של האירוע רך — הקבוצה נקראת
+   מהרקע לבדו, והטקסט הצפוף שעליו נקרא קל יותר. */
+:root,
+[data-theme='dark'] {
+  --vl-board-canvas: var(--vl-canvas);
   --vl-board-band: color-mix(in srgb, var(--vl-text-secondary) 12%, var(--vl-surface));
-  --vl-board-line-color: color-mix(in srgb, var(--vl-text) 5%, transparent);
-  --vl-tone-tint: 20%;
-  --vl-tone-tint-strong: 30%;
+  --vl-board-line-color: color-mix(in srgb, var(--vl-text) 8%, transparent);
 }
 
 .vl-board-today {
-  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+  background: var(--vl-primary);
 }
 
 /* לוח השנה: רשת בקו דק בתוך מסגרת מעוגלת, והיום הנוכחי מסומן כמו בלו״ז.
    העיגול נחתך על `.fc-view` ולא על הכרטיס: חלונית ה-"+2" היא אחות שלו. */
-.vl-fresh .vl-calendar .fc {
+.vl-calendar .fc {
   --fc-border-color: color-mix(in srgb, var(--vl-text) 8%, var(--vl-surface));
-  --fc-today-bg-color: color-mix(in srgb, #3563f0 9%, var(--vl-surface));
+  --fc-today-bg-color: color-mix(in srgb, var(--vl-primary) 9%, var(--vl-surface));
 }
 
-.vl-fresh .vl-calendar .fc-view {
+.vl-calendar .fc-view {
   border: 1px solid var(--fc-border-color);
   border-radius: 14px;
   overflow: hidden;
 }
 
-.vl-fresh .vl-calendar .fc-scrollgrid,
-.vl-fresh .vl-calendar .fc-list {
+.vl-calendar .fc-scrollgrid,
+.vl-calendar .fc-list {
   border: 0;
 }
 
 /* המסגרת היא של `.fc-view`; בלי זה הקצה מצויר פעמיים */
-.vl-fresh .vl-calendar .fc-scrollgrid-section > * {
+.vl-calendar .fc-scrollgrid-section > * {
   border: 0;
 }
 
-.vl-fresh .vl-calendar .fc-col-header-cell {
+.vl-calendar .fc-col-header-cell {
   background: var(--vl-board-canvas);
 }
 
-.vl-fresh .vl-calendar .fc-col-header-cell.fc-day-today {
+.vl-calendar .fc-col-header-cell.fc-day-today {
   background: var(--fc-today-bg-color);
 }
 
-.vl-fresh .vl-calendar .fc-day-today .vl-day-num {
+.vl-calendar .fc-day-today .vl-day-num {
   color: #fff;
-  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+  background: var(--vl-primary);
 }
 
 /* בתצוגת שבוע אין מספר בתא — התאריך בכותרת — והעיגול הריק נראה כקו */
-.vl-fresh .vl-calendar .vl-day-num:empty {
+.vl-calendar .vl-day-num:empty {
   display: none;
 }
 
-.vl-fresh .vl-calendar .fc-dayGridWeek-view .fc-day-today .fc-daygrid-day-number {
+.vl-calendar .fc-dayGridWeek-view .fc-day-today .fc-daygrid-day-number {
   padding-block: 0.375rem;
 }
 
 /* הנקודה של FullCalendar זהה בכל השורות; נקודת הסטטוס שלידה היא שאומרת משהו */
-.vl-fresh .vl-calendar .fc-list-event-graphic {
+.vl-calendar .fc-list-event-graphic {
   display: none;
 }
 
-.vl-fresh .vl-calendar .fc-daygrid-day.fc-day-other {
+.vl-calendar .fc-daygrid-day.fc-day-other {
   background: color-mix(in srgb, var(--vl-board-canvas) 60%, var(--vl-surface));
 }
 
-.vl-fresh .vl-calendar .fc-button-group .fc-button-active {
+.vl-calendar .fc-button-group .fc-button-active {
   color: var(--vl-primary-text) !important;
 }
 
-.vl-fresh .vl-calendar .fc-popover {
+.vl-calendar .fc-popover {
   z-index: 20;
   border-radius: 14px;
 }
 
-.vl-fresh .vl-calendar .fc-list-day-cushion {
+.vl-calendar .fc-list-day-cushion {
   background: var(--vl-board-canvas);
 }
 
-.vl-fresh .vl-calendar .fc-list-day.fc-day-today .fc-list-day-cushion {
+.vl-calendar .fc-list-day.fc-day-today .fc-list-day-cushion {
   color: #fff;
-  background: linear-gradient(145deg, #3f6ff5, #1f49dc);
+  background: var(--vl-primary);
 }
 
 .vl-cal-chip-soft {
@@ -1619,15 +1677,15 @@
 }
 
 @media (min-width: 641px) {
-  .vl-fresh .vl-calendar .fc-toolbar-title {
+  .vl-calendar .fc-toolbar-title {
     font-size: 1.25rem;
   }
 
-  .vl-fresh .vl-calendar .fc-daygrid-day-number {
+  .vl-calendar .fc-daygrid-day-number {
     font-size: 0.8125rem;
   }
 
-  .vl-fresh .vl-calendar .fc-daygrid-more-link {
+  .vl-calendar .fc-daygrid-more-link {
     margin-inline-start: 2px;
     padding: 0.0625rem 0.5rem;
     border-radius: 999px;
@@ -1635,68 +1693,209 @@
   }
 }
 
-/* סרגל של מסך עבודה: אותו ראש, בגובה של שורה */
-.vl-hero.vl-hero-bar {
-  border-radius: 18px;
-  --vl-primary-text: #dbe5ff;
-}
-
-/* ראש הדף: הכחול-לילה והדרך של הלוגו. האלמנט נושא `data-theme="dark"`, ולכן
-   תגים, פילים וכפתורים שבתוכו כבר בצבעי הכהה; כאן רק מה ששונה על כחול. */
+/* ראש של מסך, בתוך המסגרת: נצמד לסרגל העליון ולצדדים (המרווחים של `main`
+   נבלעים בשוליים שליליים), ומתחתיו מתחיל המשטח בעיגול. */
 .vl-hero {
-  --vl-surface: rgb(255 255 255 / 0.09);
-  --vl-subtle: rgb(255 255 255 / 0.16);
-  --vl-inset: rgb(255 255 255 / 0.2);
-  --vl-border: rgb(255 255 255 / 0.16);
-  --vl-border-strong: rgb(255 255 255 / 0.3);
-  --vl-hover: rgb(255 255 255 / 0.1);
-  --vl-text: #ffffff;
-  --vl-text-secondary: #ccd7f5;
-  --vl-text-tertiary: #a3b5e3;
+  --vl-hero-x: 0.75rem;
+  --vl-hero-top: 0.75rem;
   --vl-primary: #ffffff;
   --vl-primary-hover: #e3ebff;
   --vl-on-primary: #0b2f8a;
+  --vl-primary-text: #dbe5ff;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  border-radius: 22px;
-  color: var(--vl-text);
-  background: linear-gradient(250deg, #0a1330 0%, #0b2263 55%, #0a3da6 100%);
-  box-shadow: 0 14px 28px -22px rgb(8 34 105 / 0.55);
+  flex-shrink: 0;
+  margin-inline: calc(var(--vl-hero-x) * -1);
+  margin-top: calc(var(--vl-hero-top) * -1);
+  padding-inline: var(--vl-hero-x);
 }
 
-.vl-hero-road {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  left: 0;
-  height: 100%;
-  width: min(34rem, 100%);
-  overflow: visible;
-  pointer-events: none;
+/* גובה העיגול, במקום ה-gap של העמוד שהיה משאיר פס ריק */
+.vl-hero::after {
+  content: '';
+  display: block;
+  height: var(--radius-3xl);
+  margin-inline: calc(var(--vl-hero-x) * -1);
+  margin-bottom: -1px;
+  background: var(--vl-hero-sheet);
+  border-start-start-radius: var(--radius-3xl);
 }
 
-.vl-tile-blue,
-.vl-tile-green,
-.vl-tile-violet,
-.vl-tile-amber {
-  color: #fff;
+@media (width < 64rem) {
+  .vl-hero::after {
+    border-start-end-radius: var(--radius-3xl);
+  }
 }
 
-.vl-tile-blue { background: linear-gradient(145deg, #4b7bff, #1f49dc); }
-.vl-tile-green { background: linear-gradient(145deg, #17a673, #067a50); }
-.vl-tile-violet { background: linear-gradient(145deg, #9466f5, #6a35d6); }
-.vl-tile-amber { background: linear-gradient(145deg, #f08a24, #c2570a); }
+@media (width >= 40rem) {
+  .vl-hero {
+    --vl-hero-x: 1rem;
+    --vl-hero-top: 1rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .vl-hero {
+    --vl-hero-x: 1.5rem;
+    --vl-hero-top: 1.5rem;
+  }
+}
+
+/* מסך שממלא את הגובה (לו״ז העבודה) מרופד פחות */
+.vl-hero.vl-hero-tight {
+  --vl-hero-x: 0.5rem;
+  --vl-hero-top: 0.5rem;
+}
+
+@media (width >= 40rem) {
+  .vl-hero.vl-hero-tight {
+    --vl-hero-x: 0.625rem;
+    --vl-hero-top: 0.625rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .vl-hero.vl-hero-tight {
+    --vl-hero-x: 0.75rem;
+    --vl-hero-top: 0.75rem;
+  }
+}
 
 /* הטקסט כאן לבן: בלי זה הדפסה משמיטה את הרקע ומשאירה לבן על לבן */
+.vl-frame,
 .vl-hero,
-.vl-total,
-[class*='vl-tile-'] {
+.vl-total {
   print-color-adjust: exact;
 }
 
 /* שורת סך הכול — הסכום שמחפשים בכרטיס */
 .vl-total {
   color: #fff;
-  background: linear-gradient(250deg, #0b2263, #1149c4);
+  background: #0b1536;
+}
+
+/* ── 11. מספרים ───────────────────────────────────────────────────────────────
+   מספר יחיד הוא אריח; כמה מהם יחד הם שורה על משטח אחד (`StatStrip`). הצבע
+   שמור לחריג — באיחור, חסר — וצובע את כל התא.                                */
+
+.vl-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  color: var(--vl-text-secondary);
+}
+
+.vl-stat-value {
+  color: var(--vl-text);
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  line-height: 1.3;
+}
+
+.vl-kpi-strip .vl-stat {
+  padding-inline: 0.875rem;
+}
+
+.vl-kpi-strip .vl-stat-value {
+  font-size: clamp(1.125rem, 0.9rem + 0.6vw, 1.4375rem);
+  letter-spacing: -0.02em;
+}
+
+.vl-stat-link:hover {
+  border-color: var(--vl-border-strong);
+  background: color-mix(in srgb, var(--vl-primary) 4%, var(--vl-surface));
+}
+
+.vl-stat-error {
+  --vl-text: var(--vl-error-text);
+  --vl-text-secondary: var(--vl-error-text);
+  background: var(--vl-error-subtle);
+  border-color: transparent;
+}
+
+.vl-stat-warning {
+  --vl-text: var(--vl-warning-text);
+  --vl-text-secondary: var(--vl-warning-text);
+  background: var(--vl-warning-subtle);
+  border-color: transparent;
+}
+
+/* בטלפון שני מספרים בשורה, והאחרון האי-זוגי פורש על כולה */
+@media (width < 40rem) {
+  .vl-strip:not(.vl-kpi-strip) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vl-strip:not(.vl-kpi-strip) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .vl-strip:not(.vl-kpi-strip) .vl-stat {
+    padding: 0.75rem;
+  }
+}
+
+.vl-strip .vl-stat {
+  height: 100%;
+  border: 0;
+  border-radius: 11px;
+}
+
+.vl-strip .vl-stat:not(.vl-stat-error, .vl-stat-warning, .vl-stat-link:hover) {
+  background: transparent;
+}
+
+/* רצף ה-KPI בדשבורד: כמה שנכנס בשורה, וכולם על משטח אחד. כרטיס שלא צייר
+   כלום (אין הרשאה) אינו תופס מקום, ורצף שכולו כזה נעלם. */
+.vl-kpi-strip {
+  grid-template-columns: repeat(auto-fit, minmax(min(9.25rem, 100%), 1fr));
+}
+
+.vl-kpi-strip:not(:has([role='listitem'] > div > *)) {
+  display: none;
+}
+
+.vl-kpi-strip [role='listitem'],
+.vl-kpi-strip [role='listitem'] > div {
+  height: 100%;
+}
+
+/* נייר לבן: בלי המסגרת, ובראש הכהה הטקסט חוזר לכהה — הדפדפן אינו מדפיס רקעים */
+@media print {
+  /* המסך גובהו כחלון, אבל הנייר ארוך כמו התוכן: בלי זה מודפס רק העמוד הראשון */
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+
+  main {
+    display: block !important;
+  }
+
+  .vl-frame,
+  .vl-sheet,
+  .vl-hero {
+    background: #fff !important;
+    border-radius: 0;
+  }
+
+  .vl-hero {
+    margin: 0;
+    padding-inline: 0;
+    --vl-surface: #fff;
+    --vl-raised: #fff;
+    --vl-subtle: #fff;
+    --vl-inset: #fff;
+    --vl-border: #cbd3e3;
+    --vl-text: #0d1733;
+    --vl-text-secondary: #465272;
+    --vl-text-tertiary: #5d6887;
+  }
+
+  .vl-hero::before,
+  .vl-hero::after,
+  .vl-sheet::before {
+    display: none;
+  }
 }

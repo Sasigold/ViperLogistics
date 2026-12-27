@@ -13,6 +13,7 @@ import {
   SegmentedControl,
   Skeleton,
   StatCard,
+  StatStrip,
   Tooltip as UiTooltip,
 } from '../../components/ui'
 import {
@@ -21,6 +22,7 @@ import {
   Clock,
   Crown,
   Flame,
+  Globe,
   HardHat,
   ICON,
   MapPin,
@@ -207,14 +209,14 @@ function LoadHeatmapScreen() {
       />
 
       {/* בורר בסיס החישוב */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-2.5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="type-caption font-semibold text-ink-secondary ms-1">חישוב עומסים לפי:</span>
           <SegmentedControl
             items={[
-              { key: 'internal', label: '🏢 צוות פנימי בלבד' },
-              { key: 'contractor', label: '🤝 קבלן ספציפי' },
-              { key: 'all', label: '🌐 כללי (הכל יחד)' },
+              { key: 'internal', label: 'צוות פנימי בלבד', icon: <Users size={ICON.xs} strokeWidth={STROKE} className="max-sm:hidden" aria-hidden /> },
+              { key: 'contractor', label: 'קבלן ספציפי', icon: <HardHat size={ICON.xs} strokeWidth={STROKE} className="max-sm:hidden" aria-hidden /> },
+              { key: 'all', label: 'כללי (הכל יחד)', icon: <Globe size={ICON.xs} strokeWidth={STROKE} className="max-sm:hidden" aria-hidden /> },
             ]}
             value={scope}
             onChange={(val) => {
@@ -288,12 +290,12 @@ function SummaryTiles({
         : `${summary.delegated} משימות הואצלו לקבלנים`
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="space-y-3">
+      <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         icon={<Flame size={ICON.xl} strokeWidth={STROKE} />}
         label="היום העמוס בחודש"
         value={busiest ? `${busiest.score.pct}%` : '—'}
-        tone="#ef4444"
         hint={
           busiest
             ? `${fmtDate(busiest.day.day)}${
@@ -314,16 +316,17 @@ function SummaryTiles({
         icon={<AlertTriangle size={ICON.xl} strokeWidth={STROKE} />}
         label="ימים מעל הקיבולת"
         value={summary.overDays}
-        tone="#f59e0b"
+        alert={summary.overDays > 0 && 'error'}
         hint={topDim ? `הצוואר הנפוץ: ${topDim.bottleneckLabel}` : 'אף יום לא עבר את התקרה'}
       />
       <StatCard
         icon={<UserPlus size={ICON.xl} strokeWidth={STROKE} />}
         label="תקנים שטרם אוישו"
         value={summary.gap}
-        tone="#8b5cf6"
+        alert={summary.gap > 0 && 'warning'}
         hint={gapHint}
       />
+      </StatStrip>
       <StaffingNote summary={summary} />
       {capacity && (
         <CapacityNote
@@ -354,7 +357,7 @@ function StaffingNote({ summary }: { summary: ReturnType<typeof monthSummary> })
   if (rows.every((r) => r.need === 0)) return null
 
   return (
-    <div className="sm:col-span-2 lg:col-span-4">
+    <div>
       <Card padded className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span className="type-caption font-semibold text-ink-tertiary">
           נדרש החודש, ומה ששובץ מתוכו:
@@ -409,7 +412,7 @@ function CapacityNote({
       : LOAD_DIMENSIONS
 
   return (
-    <div className="sm:col-span-2 lg:col-span-4">
+    <div>
       <Card padded className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="type-caption font-semibold text-ink-tertiary">

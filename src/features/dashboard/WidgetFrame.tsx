@@ -96,6 +96,8 @@ export interface WidgetFrameProps {
   dragging?: boolean
   style?: React.CSSProperties
   innerRef?: (node: HTMLElement | null) => void
+  /** a cell of the KPI strip rather than a card on the twelve-column grid */
+  inStrip?: boolean
 }
 
 export function WidgetFrame({
@@ -114,6 +116,7 @@ export function WidgetFrame({
   dragging,
   style,
   innerRef,
+  inStrip,
 }: WidgetFrameProps) {
   const height = bodyHeight(item.size, item.h)
   /* 0 for a KPI tile, which sizes to its content. For everything else this is
@@ -133,14 +136,14 @@ export function WidgetFrame({
       role="listitem"
       aria-label={def.title}
       className={cx(
-        SPAN[item.size],
+        !inStrip && SPAN[item.size],
         'group/widget relative min-w-0',
         /* A KPI tile keeps its natural height — stretching a two-line number to
            a chart's height is not tidiness, it is a tall empty tile. Panels take
            the row's full height so their borders line up with each other —
            unless the whole view asked for `compact`, where nothing is stretched
            and the holes that leaves are packed by the grid instead. */
-        (maxHeight === 0 || compact) && 'self-start',
+        !inStrip && (maxHeight === 0 || compact) && 'self-start',
         /* A widget may legitimately draw nothing: an unpermitted section, a
            custom widget whose spec the catalogue no longer serves, "no events
            booked". The slot itself is still a grid item, so it keeps its columns
@@ -166,6 +169,8 @@ export function WidgetFrame({
           maxHeight > 0 && (compact ? 'widget-cap' : 'widget-fill'),
           !editing && settings && 'widget-corner',
           editing && 'pointer-events-none select-none',
+          /* אריח נמוך מדי בשביל שהסרגל ישב עליו: הוא כיסה את השם ואת המספר */
+          editing && maxHeight === 0 && 'pt-11',
         )}
       >
         <WidgetBoundary id={def.id} title={def.title}>
@@ -269,11 +274,11 @@ function EditBar({
   const tall = item.h === 'tall'
 
   return (
-    <div className="absolute inset-x-1 top-1 flex items-center gap-1 rounded-lg border border-line bg-raised/95 p-1 shadow-sm backdrop-blur">
+    <div className="absolute inset-x-1 top-1 flex items-center gap-0.5 rounded-lg border border-line bg-raised p-0.5">
       <button
         type="button"
         aria-label={`גרירת ${def.title}`}
-        className="cursor-grab rounded p-1 text-ink-tertiary hover:bg-hover hover:text-ink active:cursor-grabbing"
+        className="cursor-grab rounded px-0.5 py-1 text-ink-tertiary hover:bg-hover hover:text-ink active:cursor-grabbing"
         {...dragHandleProps}
       >
         <GripVertical size={ICON.md} strokeWidth={STROKE} aria-hidden />
@@ -281,8 +286,8 @@ function EditBar({
 
       {/* the bar sits over the widget's own header, so it has to say which
           widget is being moved — otherwise you are arranging blank rectangles */}
-      <span className="flex min-w-0 flex-1 items-center gap-1 truncate type-caption font-semibold">
-        {def.title}
+      <span className={cx('flex min-w-0 flex-1 items-center gap-1 truncate type-caption font-semibold', !resizable && '-mx-0.5')}>
+        {resizable && def.title}
         {item.lock && (
           <Tooltip content="נקבע על ידי מנהל המערכת">
             <Lock size={ICON.sm} strokeWidth={STROKE} className="shrink-0 text-ink-tertiary" aria-hidden />

@@ -76,6 +76,7 @@ export function BreakdownPanel({
           meta={current.meta ?? {}}
           height={260}
           title={title}
+          bare
           notice={<Disclosures meta={current.meta ?? {}} />}
         />
       </div>
@@ -149,7 +150,6 @@ function PanelTable({ panel, title }: { panel: PanelRun; title: string }) {
         rows={data}
         getRowId={(r) => r.row.key ?? r.row.label}
         pageSize={0}
-        zebra
         dense
         columns={[
           {
