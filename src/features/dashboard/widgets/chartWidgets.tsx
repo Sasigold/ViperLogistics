@@ -124,7 +124,6 @@ export const ContractorSplitWidget = categoryBars({
   title: 'התפלגות קבלנים',
   select: (s) => s.by_contractor,
   seriesName: 'משימות',
-  fill: '#f59e0b',
   /* 0151 again: the row is a contractor, and a contractor has a card. */
   drill: {
     probe: { to: 'contractors' },

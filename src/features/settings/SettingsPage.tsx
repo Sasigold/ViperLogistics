@@ -102,9 +102,19 @@ export default function SettingsPage() {
   return (
     <RequirePermission perm={PERM.SETTINGS_VIEW}>
       <div className="space-y-4">
-        <PageHeader title="הגדרות" subtitle="נתוני הבסיס שמזינים את כל שאר המסכים">
-          {visible.length > 1 && <Tabs items={visible} value={tab} onChange={setTab} />}
-        </PageHeader>
+        <PageHeader title="הגדרות" subtitle="נתוני הבסיס שמזינים את כל שאר המסכים" />
+
+        <div className="gap-6 space-y-4 lg:flex lg:items-start lg:space-y-0">
+          {visible.length > 1 && (
+            <Tabs
+              items={visible}
+              value={tab}
+              onChange={setTab}
+              rail
+              className="lg:surface lg:sticky lg:top-0 lg:w-56 lg:shrink-0 lg:p-2"
+            />
+          )}
+          <div className="min-w-0 flex-1">
 
         {active === 'task_types' && <TaskTypesTab />}
         {active === 'execution_methods' && <MethodsTab />}
@@ -121,6 +131,8 @@ export default function SettingsPage() {
         {active === 'notifications' && <NotificationsAdminTab />}
         {active === 'roles' && <RolesTab />}
         {active === 'recycle' && <RecycleBinTab />}
+          </div>
+        </div>
       </div>
     </RequirePermission>
   )

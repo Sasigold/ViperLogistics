@@ -146,19 +146,19 @@ export function ZoneMap({
     g.clearLayers()
     if (!draft) return
 
-    const style: L.PathOptions = { color: '#3563f0', weight: 2, dashArray: '6 4', fillOpacity: 0.15 }
+    const style: L.PathOptions = { color: '#2456f5', weight: 2, dashArray: '6 4', fillOpacity: 0.15 }
     if (draft.shape === 'polygon') {
       if (draft.points.length >= 3) L.polygon(draft.points, style).addTo(g)
       else if (draft.points.length === 2) L.polyline(draft.points, style).addTo(g)
       // הקודקודים עצמם, כדי שיהיה ברור מה נלחץ וכמה נקודות יש
       draft.points.forEach((p, i) =>
-        L.circleMarker(p, { radius: 4, color: '#3563f0', fillColor: '#fff', fillOpacity: 1 })
+        L.circleMarker(p, { radius: 4, color: '#2456f5', fillColor: '#fff', fillOpacity: 1 })
           .bindTooltip(String(i + 1), { permanent: false })
           .addTo(g),
       )
     } else if (draft.center) {
       L.circle(draft.center, { ...style, radius: draft.radius_km * 1000 }).addTo(g)
-      L.circleMarker(draft.center, { radius: 4, color: '#3563f0', fillColor: '#fff', fillOpacity: 1 }).addTo(g)
+      L.circleMarker(draft.center, { radius: 4, color: '#2456f5', fillColor: '#fff', fillOpacity: 1 }).addTo(g)
     }
   }, [draft])
 

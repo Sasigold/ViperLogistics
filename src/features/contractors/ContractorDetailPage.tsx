@@ -31,6 +31,7 @@ import {
   Skeleton,
   ErrorState,
   StatCard,
+  StatStrip,
   StatusPill,
   Switch,
   Tabs,
@@ -114,12 +115,14 @@ export default function ContractorDetailPage() {
     <RequirePermission perm={PERM.CONTRACTORS_VIEW}>
       <div className="space-y-4">
         <PageHeader
-          title={
-            <span className="flex flex-wrap items-center gap-2.5">
-              <Avatar name={contractor.name} size="lg" />
-              {contractor.name}
+          title={contractor.name}
+          leading={
+            <Avatar name={contractor.name} size="md" />
+          }
+          meta={
+            <>
               {!contractor.is_active && <StatusPill color="#8a93a5">לא פעיל</StatusPill>}
-            </span>
+            </>
           }
           subtitle={[contractor.contact_name, contractor.phone].filter(Boolean).join(' · ') || 'ללא פרטי קשר'}
         >
@@ -924,17 +927,17 @@ function TasksTab({ contractorId }: { contractorId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatStrip className="sm:grid-cols-3">
         <StatCard icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />} label="סה״כ צפוי" value={fmtMoney(expected)} />
-        <StatCard icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />} label="שולם" value={fmtMoney(paid)} tone="#16a34a" />
+        <StatCard icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />} label="שולם" value={fmtMoney(paid)} />
         <StatCard
           icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
           label="יתרה לתשלום"
           value={fmtMoney(expected - paid)}
-          tone="#f59e0b"
+          alert={expected - paid > 0 && 'warning'}
           hint={unpaidCount > 0 ? `${unpaidCount} משימות פתוחות` : 'הכול שולם'}
         />
-      </div>
+      </StatStrip>
 
       <DataTable
         rows={rows}

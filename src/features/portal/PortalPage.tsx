@@ -28,6 +28,7 @@ import {
   ProgressBar,
   SkeletonCard,
   StatCard,
+  StatStrip,
   StatusPill,
   Tooltip,
   useToast,
@@ -236,7 +237,7 @@ function ContractorSummary() {
       ) : (
         stats && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatStrip className="grid-cols-2 lg:grid-cols-4">
               <StatCard
                 icon={<Briefcase size={ICON.xl} strokeWidth={STROKE} />}
                 label="משימות"
@@ -254,17 +255,16 @@ function ContractorSummary() {
                     icon={<CircleCheck size={ICON.xl} strokeWidth={STROKE} />}
                     label="שולם"
                     value={fmtMoney(stats.paid_total ?? 0)}
-                    tone="#16a34a"
                   />
                   <StatCard
                     icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
                     label="יתרה"
                     value={fmtMoney(stats.unpaid_total ?? 0)}
-                    tone="#f59e0b"
+                    alert={(stats.unpaid_total ?? 0) > 0 && 'warning'}
                   />
                 </>
               )}
-            </div>
+            </StatStrip>
 
             {canSeeMoney && (stats.expected_total ?? 0) > 0 && (
               <Card padded>

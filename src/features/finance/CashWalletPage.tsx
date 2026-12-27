@@ -30,6 +30,7 @@ import {
   SegmentedControl,
   SkeletonList,
   StatCard,
+  StatStrip,
   Textarea,
   cx,
   fmtMoney,
@@ -187,33 +188,29 @@ export default function CashWalletPage() {
               </CardBody>
             </Card>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
                 icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
                 label="נכנס במזומן מאירועים"
                 value={fmtMoney(data.cash_in)}
-                tone="#22c55e"
               />
               <StatCard
                 icon={<TrendingUp size={ICON.xl} strokeWidth={STROKE} />}
                 label="הכנסות ידניות"
                 value={fmtMoney(data.income)}
-                tone="#3563f0"
               />
               <StatCard
                 icon={<TrendingDown size={ICON.xl} strokeWidth={STROKE} />}
                 label="הוצאות"
                 value={fmtMoney(data.expenses)}
-                tone="#ef4444"
               />
               <StatCard
                 icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
                 label="יתרה בסוף הטווח"
                 value={fmtMoney(data.closing)}
-                tone="#a855f7"
                 hint={`בתחילת הטווח: ${fmtMoney(data.opening)}`}
               />
-            </div>
+            </StatStrip>
 
             <Card>
               <CardHeader title="תנועות" subtitle={`${data.entries.length} תנועות בטווח`} />

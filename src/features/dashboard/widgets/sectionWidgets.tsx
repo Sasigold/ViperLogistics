@@ -128,7 +128,6 @@ export const TasksByMethodWidget = sectionBars({
   title: 'משימות לפי אופן ביצוע',
   dataKey: 'cnt',
   seriesName: 'משימות',
-  fill: '#0ea5e9',
   drill: { probe: { to: 'board' }, of: () => ({ to: 'board' }) },
   emptyDescription: 'לא נוצרו משימות בטווח שנבחר',
 })
@@ -158,7 +157,6 @@ export const HoursByWorkerWidget = sectionBars({
   dataKey: 'hours',
   seriesName: 'שעות',
   layout: 'vertical',
-  fill: '#0ea5e9',
   format: fmtHoursShort,
   drill: { probe: { to: 'attendance' }, of: () => ({ to: 'attendance' }) },
   emptyDescription: 'לא דווחו שעות בטווח שנבחר',
@@ -171,7 +169,6 @@ export const FleetUtilizationWidget = sectionBars({
   dataKey: 'days',
   seriesName: 'ימים',
   layout: 'vertical',
-  fill: '#64748b',
   drill: { probe: { to: 'vehicles' }, of: () => ({ to: 'vehicles' }) },
   emptyDescription: 'אף רכב לא שובץ בטווח שנבחר',
 })
@@ -181,7 +178,6 @@ export const AttendanceFlagsWidget = sectionBars({
   title: 'חריגות נוכחות',
   dataKey: 'cnt',
   seriesName: 'רשומות',
-  fill: '#f59e0b',
   drill: { probe: { to: 'attendance' }, of: () => ({ to: 'attendance' }) },
   emptyTitle: 'אין חריגות בטווח',
   emptyDescription: 'כל הדיווחים בטווח תקינים',
@@ -201,7 +197,7 @@ export function TasksTrendWidget({ height }: WidgetProps) {
         <RTooltip content={<ChartTooltip />} />
         <Legend wrapperStyle={{ fontSize: 11 }} />
         <Line type="monotone" dataKey="tasks" name="משימות" stroke="var(--vl-primary)" strokeWidth={2} dot={false} />
-        <Line type="monotone" dataKey="events" name="אירועים" stroke="#1fa189" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="events" name="אירועים" stroke="var(--vl-chart-3)" strokeWidth={2} dot={false} />
       </LineChart>
     </ChartFrame>
   )
@@ -271,7 +267,7 @@ export function NoTruckWidget(_props: WidgetProps) {
       icon={<Truck size={ICON.xl} strokeWidth={STROKE} />}
       label="משימות ללא משאית"
       value={data.count}
-      tone={data.count > 0 ? '#f59e0b' : '#22c55e'}
+      alert={data.count > 0 && 'warning'}
       hint={data.count > 0 ? 'פתוחות, בלי משאית ובלי טקסט חופשי' : 'לכל המשימות יש משאית'}
     />
   )
@@ -625,7 +621,6 @@ export function EventVolumeWidget(_props: WidgetProps) {
       icon={<Truck size={ICON.xl} strokeWidth={STROKE} />}
       label="נפח מטען בטווח"
       value={`${Number(data.volume_m).toLocaleString('he-IL')} מ״ק`}
-      tone="#64748b"
       hint={`${data.trucks} משאיות · ${data.events} אירועים`}
     />
   )
@@ -641,7 +636,6 @@ export function UnratedShiftsBadgeWidget(_props: WidgetProps) {
       icon={<AlertTriangle size={ICON.xl} strokeWidth={STROKE} />}
       label="משמרות שאינן בעלות השכר"
       value={total}
-      tone="#f59e0b"
       hint={`${data.unrated_shifts} ללא תעריף · ${data.pending_shifts} ממתינות לאישור`}
     />
   )
@@ -728,7 +722,6 @@ export function HeadcountWidget(_props: WidgetProps) {
       icon={<Users size={ICON.xl} strokeWidth={STROKE} />}
       label="סגל פעיל"
       value={data.staff}
-      tone="#22c55e"
       hint={`${data.active} חשבונות פעילים בסך הכול`}
     />
   )
@@ -743,7 +736,6 @@ export function EventTrucksWidget(_props: WidgetProps) {
       icon={<Truck size={ICON.xl} strokeWidth={STROKE} />}
       label="משאיות נדרשות"
       value={data.trucks}
-      tone="#0ea5e9"
       hint={`על פני ${data.events} אירועים`}
     />
   )

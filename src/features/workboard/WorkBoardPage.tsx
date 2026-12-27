@@ -42,6 +42,7 @@ import {
 import { supabase } from '../../lib/supabase'
 import { ilikeAny, useDebouncedValue } from '../../lib/search'
 import { useAuth } from '../../state/auth'
+import { ShellTitle } from '../../app/breadcrumbs'
 import {
   useContractors,
   useCustomers,
@@ -54,7 +55,7 @@ import {
 } from '../../lib/queries'
 import { fmtDate, fmtMonth, fmtTime, fmtWeekday, fmtWeekdayShort, toISODate } from '../../lib/dates'
 import { shortAddress } from '../../lib/address'
-import { NEUTRAL, readableOn } from '../../lib/colors'
+import { NEUTRAL } from '../../lib/colors'
 import { useIsMobile } from '../../lib/useMediaQuery'
 import { useDragScroll } from '../../lib/useDragScroll'
 import { HIGHLIGHT_CLASS } from '../../lib/deepLink'
@@ -110,12 +111,12 @@ const MAX_NOTE_LINES = 6
  * כמה תווים נכנסים בשורה אחת של תא, לפי רוחב העמודה וגודל הטופוגרפיה.
  *
  * הערכה ולא מדידה, ובכוונה: מדידה אמיתית מחייבת לצייר קודם, והלוח מוירטואל —
- * העמודה שהערתה הארוכה ביותר יושבת בה אינה בהכרח מצוירת. ‏0.52 מגודל הגופן
- * הוא הרוחב הממוצע של תו עברי ב-Heebo, והשגיאה לכל כיוון עולה שורה אחת:
+ * העמודה שהערתה הארוכה ביותר יושבת בה אינה בהכרח מצוירת. ‏0.54 מגודל הגופן
+ * הוא הרוחב הממוצע של תו עברי בגופן המערכת, והשגיאה לכל כיוון עולה שורה אחת:
  * אם ההערכה נמוכה מדי הבועה נשארת (כמו קודם), ואם היא גבוהה מדי נשאר אוויר.
  */
 function charsPerLine(colWidth: number, fontPx: number) {
-  return Math.max(8, Math.floor((colWidth - 14) / (fontPx * 0.52)))
+  return Math.max(8, Math.floor((colWidth - 14) / (fontPx * 0.54)))
 }
 
 /**
@@ -140,7 +141,7 @@ const HEADER_CLICK_MS = 280
 const DENSITY = {
   comfortable: { col: 208, row: 38, tall: 46, legend: 150, head: 34, empty: 132, fs: '0.8125rem', line: 17 },
   compact: { col: 168, row: 30, tall: 36, legend: 132, head: 30, empty: 120, fs: '0.78125rem', line: 16 },
-  minimal: { col: 112, row: 26, tall: 32, legend: 104, head: 26, empty: 96, fs: '0.75rem', line: 15 },
+  minimal: { col: 116, row: 28, tall: 34, legend: 112, head: 30, empty: 96, fs: '0.78125rem', line: 16 },
   /* A whole month of days at once is a different job from reading one of them.
      This one narrows the *column* and the type inside it and nothing else: the
      rows keep the heights of `minimal`, because a shorter row would cut what a
@@ -1196,14 +1197,14 @@ export default function WorkBoardPage() {
 
   return (
     <RequirePermission perm={PERM.BOARD_VIEW}>
-      <div className="vl-fresh flex h-full min-h-0 flex-col gap-2">
+      <div className="flex h-full min-h-0 flex-col gap-2">
         {/* ── compact header & toolbar ─────────────────────────────────── */}
         <div className="flex shrink-0 flex-col gap-2">
           {/* Main top bar */}
-          <Hero className="vl-hero-bar flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4">
+          <Hero className="vl-hero-tight" bodyClassName="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-3 sm:px-2">
             {/* Title & Stats */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <h1 className="shrink-0 text-xl font-bold tracking-tight text-ink sm:text-2xl">לו״ז עבודה</h1>
+              <ShellTitle>לו״ז עבודה</ShellTitle>
               {monthNav}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 type-caption text-ink-secondary">
                 <span className="tabular font-medium text-ink bg-subtle px-2 py-0.5 rounded-full">{rows.length} משימות</span>
@@ -1420,7 +1421,7 @@ export default function WorkBoardPage() {
         </div>
 
         {/* ── the board ──────────────────────────────────────────────────── */}
-        <div className="surface min-h-0 flex-1 overflow-hidden shadow-xs">
+        <div className={cx('min-h-0 flex-1 overflow-hidden', (isLoading || rowsError != null || rows.length === 0) && 'surface')}>
           {isLoading ? (
             <SkeletonTable rows={8} cols={6} />
           ) : rowsError != null ? (
@@ -1475,28 +1476,28 @@ export default function WorkBoardPage() {
               <div className="relative flex" style={{ width: metrics.legend + totalWidth, minHeight: '100%' }}>
                 {/* sticky field legend */}
                 <div
-                  className="sticky z-30 shrink-0 border-e border-line bg-surface"
+                  className="sticky z-30 shrink-0 border-e border-line bg-canvas"
                   style={{ insetInlineStart: 0, width: metrics.legend }}
                 >
                   {/* empty, but it still has to hold the legend level with the
                       day band and the column headers beside it */}
                   <div
-                    className="sticky top-0 z-10 border-b border-line bg-subtle"
+                    className="sticky top-0 z-10 bg-canvas"
                     style={{ height: headerH }}
                   />
                   {fields.map((f, i) => (
                     <div
                       key={f.key}
                       className={cx(
-                        'flex items-center gap-2 border-b border-line-subtle px-2.5 type-caption font-semibold text-ink-secondary',
-                        !legendIcons && 'justify-center text-center',
+                        'flex items-center gap-2 border-b px-2 type-caption font-medium text-ink-secondary',
+                        lineAfter(fields, i),
                       )}
                       style={{ height: rowHeights[i] }}
                     >
                       {/* the legend narrows with the board, so its own labels
                           are the first thing the tightest widths cut */}
                       {legendIcons && (
-                        <f.icon size={ICON.sm} strokeWidth={STROKE} className="shrink-0 text-primary-text" aria-hidden />
+                        <f.icon size={ICON.sm} strokeWidth={STROKE} className="shrink-0 text-ink-tertiary" aria-hidden />
                       )}
                       <Tooltip content={f.label}>
                         <span className="truncate">{f.label}</span>
@@ -1506,12 +1507,12 @@ export default function WorkBoardPage() {
                 </div>
 
                 {/* virtualized track */}
-                <div className="relative bg-[var(--vl-board-canvas)]" style={{ width: totalWidth }}>
+                <div className="relative bg-canvas" style={{ width: totalWidth }}>
                   {/* header band: day groups + event bands + per-task headers */}
                   {/* the same canvas as the gaps in the body: any other colour
                       filled the gap between two days, so the header read as
                       continuous over a body that is not */}
-                  <div className="sticky top-0 z-20 bg-[var(--vl-board-canvas)]" style={{ height: headerH }}>
+                  <div className="sticky top-0 z-20 bg-canvas" style={{ height: headerH }}>
                     {visibleBands.map((b) => {
                       const isToday = b.dayKey === today
                       const quiet = b.count === 0
@@ -1520,7 +1521,8 @@ export default function WorkBoardPage() {
                         <div
                           key={b.dayKey}
                           className={cx(
-                            'absolute top-0 flex flex-col items-center justify-center overflow-hidden rounded-t-lg px-2 leading-tight',
+                            'absolute top-0 flex flex-col items-center justify-center overflow-hidden rounded-t-xl border border-b-0 px-2 leading-tight',
+                            isToday ? 'border-primary' : 'border-line',
                             /* a past day is a past day: painting the whole band
                                red turned every old week into a wall, and the
                                per-task mark that used to justify it is gone
@@ -1533,7 +1535,9 @@ export default function WorkBoardPage() {
                                 ? 'bg-[var(--vl-board-holiday)]'
                                 : holiday
                                   ? 'bg-[var(--vl-board-holiday-soft)]'
-                                  : 'bg-[var(--vl-board-band)]',
+                                  : quiet
+                                    ? 'bg-surface/60'
+                                    : 'bg-surface',
                           )}
                           style={{ insetInlineStart: b.start, width: b.width, height: DAY_HEAD_H }}
                         >
@@ -1570,13 +1574,13 @@ export default function WorkBoardPage() {
                             <span
                               className={cx(
                                 'truncate type-caption font-bold tabular',
-                                isToday ? 'text-white' : quiet ? 'text-ink-tertiary' : 'text-ink-secondary',
+                                isToday ? 'text-white' : quiet ? 'text-ink-tertiary' : 'text-ink',
                               )}
                             >
                               {fmtDate(b.dayKey)}
                             </span>
                             {isToday && (
-                              <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[10px] font-bold text-[#1f49dc]">
+                              <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[0.6875rem] font-bold text-[#1d47d0]">
                                 היום
                               </span>
                             )}
@@ -1602,7 +1606,7 @@ export default function WorkBoardPage() {
                           {col.kind === 'spine' ? (
                             <SpineHeader dayKey={col.dayKey} count={col.count} onExpand={() => toggleDay(col.dayKey)} />
                           ) : col.kind === 'empty' ? (
-                            <div className="h-full bg-surface/60" />
+                            <div className="h-full border-x border-line bg-surface/60" />
                           ) : (
                             <TaskHeader
                               row={col.row}
@@ -1623,6 +1627,18 @@ export default function WorkBoardPage() {
 
                   {/* body cells */}
                   <div className="relative" style={{ height: bodyHeight }}>
+                    {/* מסגרת הכרטיס של כל יום, מעל העמודות שלו */}
+                    {visibleBands.map((b) => (
+                      <div
+                        key={b.dayKey}
+                        aria-hidden
+                        className={cx(
+                          'pointer-events-none absolute top-0 z-10 rounded-b-xl border border-t-0',
+                          b.dayKey === today ? 'border-primary' : 'border-line',
+                        )}
+                        style={{ insetInlineStart: b.start, width: b.width, height: bodyHeight }}
+                      />
+                    ))}
                     {virtualItems.map((vi) => {
                       const col = columns[vi.index]
                       if (!col) return null
@@ -1631,7 +1647,7 @@ export default function WorkBoardPage() {
                         return (
                           <div
                             key={col.id}
-                            className="absolute top-0 bg-subtle/60"
+                            className="absolute top-0 rounded-b-xl bg-subtle/60"
                             style={{ insetInlineStart: vi.start, width, height: bodyHeight }}
                           />
                         )
@@ -1655,6 +1671,7 @@ export default function WorkBoardPage() {
                             tone={col.tone}
                             groupKey={col.groupKey}
                             active={activeGroup === col.groupKey}
+                            edge={dayEdge(columns, vi.index)}
                             onHover={hoverGroup}
                             style={{ insetInlineStart: vi.start, width }}
                           />
@@ -1744,7 +1761,7 @@ function MobileBoard({
   onToggleDay: (dayKey: string) => void
 }) {
   return (
-    <div ref={containerRef} className="h-full space-y-2 overflow-y-auto bg-[var(--vl-board-canvas)] p-2">
+    <div ref={containerRef} className="h-full space-y-3 overflow-y-auto">
       {days.map((day) => {
         const isToday = day.dayKey === today
         const quiet = day.count === 0
@@ -1754,7 +1771,8 @@ function MobileBoard({
             <h3
               className={cx(
                 'sticky top-0 z-10 flex items-center gap-1.5 rounded-lg px-3',
-                quiet ? 'py-1' : 'py-2 shadow-xs',
+                quiet ? 'py-1' : 'border py-2',
+                !quiet && (isToday ? 'border-primary' : 'border-line'),
                 isToday
                   ? 'vl-board-today'
                   : isDayOff(holiday)
@@ -1762,8 +1780,8 @@ function MobileBoard({
                     : holiday
                       ? 'bg-[var(--vl-board-holiday-soft)]'
                       : quiet
-                        ? 'bg-[var(--vl-board-canvas)]'
-                        : 'bg-[var(--vl-board-band)]',
+                        ? 'bg-canvas'
+                        : 'bg-surface',
               )}
             >
               <button
@@ -1805,13 +1823,13 @@ function MobileBoard({
                     <span
                       className={cx(
                         'truncate type-button tabular',
-                        isToday ? 'text-white' : quiet ? 'text-ink-tertiary' : 'text-ink-secondary',
+                        isToday ? 'text-white' : quiet ? 'text-ink-tertiary' : 'text-ink',
                       )}
                     >
                       {fmtDate(day.dayKey)}
                     </span>
                     {isToday && (
-                      <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[10px] font-bold text-[#1f49dc]">
+                      <span className="shrink-0 rounded-full bg-white px-1.5 py-px text-[0.6875rem] font-bold text-[#1d47d0]">
                         היום
                       </span>
                     )}
@@ -1823,14 +1841,14 @@ function MobileBoard({
             {!quiet &&
               !day.collapsed &&
               day.clusters.map((cluster) => (
-                <div key={cluster.key} className="mt-2 overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
+                <div key={cluster.key} className="mt-2 overflow-hidden rounded-xl border border-line bg-surface">
                   {cluster.tone && (
                     <div
                       className="flex items-center gap-1.5 border-b border-line-subtle px-3 py-1.5"
                       style={{ background: cluster.tone.tint }}
                     >
                       <span
-                        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold tabular text-white"
+                        className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular text-white dark:text-[#0d142a]"
                         style={{ background: cluster.tone.solid }}
                       >
                         {cluster.tone.index}
@@ -1939,7 +1957,7 @@ const MobileTaskCard = memo(function MobileTaskCard({
 
         <span className="block truncate type-body font-semibold">{label}</span>
 
-        <span className="flex flex-wrap items-center gap-x-1.5 type-caption text-ink-tertiary">
+        <span className="flex flex-wrap items-center gap-x-1.5 type-caption text-ink-secondary">
           <span className="truncate">{row.task_type_name}</span>
           {(performer ?? row.customer_name) && (
             <span className="truncate">· {performer ?? row.customer_name}</span>
@@ -1999,7 +2017,7 @@ const MobileTaskCard = memo(function MobileTaskCard({
               type="button"
               aria-label="שיבוץ הצוות"
               onClick={() => onPanel(row.id, 'staffing')}
-              className="rounded-md border border-line bg-surface p-2 text-ink-secondary transition-colors hover:bg-hover"
+              className="rounded-md border border-line bg-surface p-3 text-ink-secondary transition-colors hover:bg-hover"
             >
               <Users size={ICON.sm} strokeWidth={STROKE} />
             </button>
@@ -2009,7 +2027,7 @@ const MobileTaskCard = memo(function MobileTaskCard({
               type="button"
               aria-label="האצלה לקבלנים"
               onClick={() => onPanel(row.id, 'contractor')}
-              className="rounded-md border border-line bg-surface p-2 text-ink-secondary transition-colors hover:bg-hover"
+              className="rounded-md border border-line bg-surface p-3 text-ink-secondary transition-colors hover:bg-hover"
             >
               <HardHat size={ICON.sm} strokeWidth={STROKE} />
             </button>
@@ -2091,13 +2109,15 @@ const TaskHeader = memo(function TaskHeader({
     <div
       onMouseEnter={() => onHover(groupKey)}
       onMouseLeave={() => onHover(null)}
-      className="group relative flex h-full items-center justify-center border-b border-line px-1.5"
-      style={{ background: fill, color: readableOn(fill) }}
+      className="group relative flex h-full items-center justify-center gap-1.5 border-b border-line px-1.5 text-ink"
+      /* הצבע הוא זהות ולא משטח: גוון רך וריבוע מלא, והשם נשאר בדיו */
+      style={{ background: `color-mix(in srgb, ${fill} 15%, var(--vl-surface))` }}
     >
       {/* nothing sits beside the name. The pencil that used to live here was a
           five-pixel target against the edge of a column the reader is dragging
           past, and every graze of it opened the task for editing — the name
           itself still opens it on a double press. */}
+      <span className="size-2 shrink-0 rounded-[3px]" style={{ background: fill }} aria-hidden />
       <Tooltip
         content={
           !canOpenTask
@@ -2148,7 +2168,22 @@ function SpineHeader({ dayKey, count, onExpand }: { dayKey: string; count: numbe
  * העבודה עצמה בחודש שרובו ריק; משימה חדשה נפתחת מהסרגל שמעל הלוח.
  */
 function EmptyDayColumn({ style }: { style: React.CSSProperties }) {
-  return <div className="absolute top-0 bg-surface/60" style={style} />
+  return <div className="absolute top-0 rounded-b-xl bg-surface/60" style={style} />
+}
+
+/** הקו שמתחת לשורה: עבה כשהשדה הבא שייך לקבוצה אחרת, ואין בתחתית הכרטיס. */
+function lineAfter(fields: typeof BOARD_FIELDS, i: number) {
+  const next = fields[i + 1]
+  if (!next) return 'border-transparent'
+  return next.group === fields[i].group
+    ? 'border-[color:var(--vl-board-line-color)]'
+    : 'border-[color:var(--vl-border-strong)]'
+}
+
+/** העמודה הראשונה והאחרונה של יום נושאות את העיגול של הכרטיס שלו. */
+function dayEdge(columns: BoardColumn[], i: number) {
+  const first = i === 0 || columns[i - 1].gapAfter
+  return cx(first && 'rounded-es-xl', (columns[i].gapAfter || i === columns.length - 1) && 'rounded-ee-xl')
 }
 
 /* ===== one task's column of field cells =================================== */
@@ -2165,6 +2200,7 @@ const TaskColumn = memo(
     tone,
     groupKey,
     active,
+    edge,
     onHover,
     style,
   }: {
@@ -2182,6 +2218,8 @@ const TaskColumn = memo(
     tone: GroupTone | null
     groupKey: string
     active: boolean
+    /** הפינות התחתונות שהעמודה מחזיקה בכרטיס של היום */
+    edge: string
     onHover: (key: string | null) => void
     style: React.CSSProperties
   }) {
@@ -2196,7 +2234,7 @@ const TaskColumn = memo(
       <div
         onMouseEnter={() => onHover(groupKey)}
         onMouseLeave={() => onHover(null)}
-        className="absolute top-0 bg-surface"
+        className={cx('absolute top-0 overflow-hidden bg-surface', edge)}
         style={{
           ...style,
           position: 'absolute',
@@ -2213,7 +2251,10 @@ const TaskColumn = memo(
         {fields.map((f, i) => (
           <div
             key={f.key}
-            className="flex items-center justify-center overflow-hidden border-b border-[color:var(--vl-board-line-color)] transition-colors hover:bg-hover"
+            className={cx(
+              'flex items-center justify-center overflow-hidden border-b transition-colors hover:bg-hover',
+              lineAfter(fields, i),
+            )}
             style={{ height: heights[i] }}
           >
             {/* no scroller inside the cell: the row that needs the room — the
@@ -2245,6 +2286,7 @@ const TaskColumn = memo(
     a.lookups === b.lookups &&
     a.tone === b.tone &&
     a.active === b.active &&
+    a.edge === b.edge &&
     a.style.insetInlineStart === b.style.insetInlineStart &&
     a.style.width === b.style.width,
 )

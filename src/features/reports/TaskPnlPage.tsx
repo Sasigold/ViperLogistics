@@ -11,6 +11,7 @@ import {
   Select,
   Skeleton,
   StatCard,
+  StatStrip,
   StatusPill,
   useToast,
 } from '../../components/ui'
@@ -386,7 +387,7 @@ function SummaryTiles({ data }: { data: TaskPnlResult }) {
   const s = data.summary
   if (!s) return null
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
         label="הכנסה"
@@ -397,13 +398,11 @@ function SummaryTiles({ data }: { data: TaskPnlResult }) {
         icon={<HardHat size={ICON.xl} strokeWidth={STROKE} />}
         label="פחות: עלות קבלנים"
         value={fmtMoney(s.contractor)}
-        tone="#f59e0b"
       />
       <StatCard
         icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
         label="פחות: שכר כולל נטל מעביד"
         value={fmtMoney(s.payroll_with_employer)}
-        tone="#8b5cf6"
         hint={
           s.payroll_contractor_covered > 0
             ? `${fmtMoney(s.payroll)} שכר + ${s.employer_pct}% נטל · ${fmtMoney(
@@ -416,10 +415,10 @@ function SummaryTiles({ data }: { data: TaskPnlResult }) {
         icon={s.pct === null ? <TrendingUp size={ICON.xl} strokeWidth={STROKE} /> : <Percent size={ICON.xl} strokeWidth={STROKE} />}
         label="שווה: רווח גולמי"
         value={fmtMoney(s.gross)}
-        tone={s.gross >= 0 ? '#1fa189' : '#ef4444'}
+        alert={s.gross < 0 && 'error'}
         hint={s.pct === null ? 'ללא תקורה' : `${s.pct}% מההכנסה · ללא תקורה`}
       />
-    </div>
+    </StatStrip>
   )
 }
 
@@ -448,7 +447,6 @@ function TaskPnlTable({ rows, meta }: { rows: TaskPnlRow[]; meta: TaskPnlMeta })
         rows={rows}
         getRowId={(r) => r.task_id}
         pageSize={25}
-        zebra
         storageKey="task-pnl"
         defaultSort={{ key: 'task_date', dir: 'asc' }}
         columns={[

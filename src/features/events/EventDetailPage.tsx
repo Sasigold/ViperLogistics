@@ -67,6 +67,8 @@ import {
   fmtMoney,
   useConfirm,
   useToast,
+  StatCard,
+  StatStrip,
 } from '../../components/ui'
 import type { Column } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
@@ -846,11 +848,12 @@ export default function EventDetailPage() {
     : []
 
   return (
-    <div className="vl-fresh space-y-5">
+    <div>
       {dialog}
 
-      <Hero className="px-5 py-5 sm:px-7 sm:py-6">
+      <Hero bodyClassName="pt-1 pb-5">
       <PageHeader
+        inline
         titleClassName="sm:min-w-96"
         title={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1.625rem] leading-9 sm:text-[2rem] sm:leading-10">
@@ -1027,7 +1030,7 @@ export default function EventDetailPage() {
                 title="פרטי האירוע"
                 subtitle="לקוח, מיקום וזמנים"
                 icon={<ClipboardList size={ICON.lg} strokeWidth={STROKE} />}
-                iconTone="primary"
+               
               />
               <CardBody>
                 <dl className="divide-y divide-line-subtle">
@@ -1084,7 +1087,7 @@ export default function EventDetailPage() {
                   title="תמחור"
                   subtitle="המחיר שהלקוח משלם"
                   icon={<Banknote size={ICON.lg} strokeWidth={STROKE} />}
-                  iconTone="success"
+                 
                 />
                 <CardBody>
                   <dl className="divide-y divide-line-subtle">
@@ -1142,7 +1145,7 @@ export default function EventDetailPage() {
                   title="התשלום שלך"
                   subtitle="כמה אתה מקבל על האירוע"
                   icon={<Banknote size={ICON.lg} strokeWidth={STROKE} />}
-                  iconTone="success"
+                 
                 />
                 <CardBody>
                   <dl className="divide-y divide-line-subtle">
@@ -1173,19 +1176,19 @@ export default function EventDetailPage() {
           {/* Redesigned Tasks Section */}
           <div className="space-y-4">
             {/* Tasks Summary KPI Bar */}
-            <div
+            <StatStrip
               className={cx(
-                'grid grid-cols-2 gap-3',
+                'grid-cols-2',
                 { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' }[
                   2 + (showCrewTile ? 1 : 0) + (canSeePricing ? 1 : 0)
                 ],
               )}
             >
-              <TaskStat label="סך משימות" tone="blue" icon={<ClipboardList size={ICON.md} strokeWidth={STROKE} />}>
+              <TaskStat label="סך משימות" icon={<ClipboardList size={ICON.md} strokeWidth={STROKE} />}>
                 {tasks.length}
               </TaskStat>
 
-              <TaskStat label="חלוקת משימות" tone="amber" icon={<Rows3 size={ICON.md} strokeWidth={STROKE} />}>
+              <TaskStat label="חלוקת משימות" icon={<Rows3 size={ICON.md} strokeWidth={STROKE} />}>
                 {/* ‏`flex-wrap`: הפריט השלישי מופיע בדיוק כשיש משימה שאינה
                     הקמה/פירוק, והאריח צר בטלפון. */}
                 <span className="flex flex-wrap items-center gap-x-2.5 type-caption font-semibold tracking-normal text-ink-secondary">
@@ -1198,7 +1201,7 @@ export default function EventDetailPage() {
               </TaskStat>
 
               {showCrewTile && (
-                <TaskStat label="צוות משובץ" tone="violet" icon={<Users size={ICON.md} strokeWidth={STROKE} />}>
+                <TaskStat label="צוות משובץ" icon={<Users size={ICON.md} strokeWidth={STROKE} />}>
                   {taskStats.totalWorkers}
                   <span className="ms-1.5 type-caption font-normal text-ink-tertiary">עובדים</span>
                 </TaskStat>
@@ -1207,11 +1210,11 @@ export default function EventDetailPage() {
               {/* לא "—" למי שאינו רשאי לראות כסף: משבצת ריקה נקראת כמחיר
                   שלא הוזן, וזו אמירה על האירוע ולא על הקורא. */}
               {canSeePricing && (
-                <TaskStat label="סך תמחור" tone="green" icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}>
+                <TaskStat label="סך תמחור" icon={<Banknote size={ICON.md} strokeWidth={STROKE} />}>
                   {pricing ? fmtMoney(pricing.total) : '—'}
                 </TaskStat>
               )}
-            </div>
+            </StatStrip>
 
             {/* Tasks Container Card */}
             <Card className="shadow-xs">
@@ -1304,14 +1307,14 @@ export default function EventDetailPage() {
                           key={t.id}
                           onClick={canOpenTask ? () => setTaskDrawer({ open: true, taskId: t.id }) : undefined}
                           className={cx(
-                            'group relative flex flex-col justify-between rounded-xl border border-line bg-surface bg-linear-to-b to-transparent to-45% p-4 shadow-xs transition-[border-color,box-shadow,translate] duration-200',
-                            /* גוון עדין לפי סוג המשימה, כדי שהקמה ופירוק יובחנו לפני שקוראים */
+                            'group relative flex flex-col justify-between rounded-xl border border-t-[3px] border-line bg-surface p-4 transition-[border-color,box-shadow] duration-200',
+                            /* פס עליון לפי סוג המשימה, כדי שהקמה ופירוק יובחנו לפני שקוראים */
                             t.task_type_code === 'setup'
-                              ? 'from-info-subtle'
+                              ? 'border-t-info'
                               : t.task_type_code === 'teardown'
-                                ? 'from-warning-subtle'
-                                : 'from-subtle',
-                            canOpenTask && 'cursor-pointer hover:-translate-y-0.5 hover:border-primary-border hover:shadow-lg motion-reduce:hover:translate-y-0',
+                                ? 'border-t-warning'
+                                : 'border-t-line-strong',
+                            canOpenTask && 'cursor-pointer hover:border-primary-border hover:shadow-md',
                           )}
                         >
                           <div className="space-y-3">
@@ -1595,39 +1598,9 @@ function HeaderFact({ icon, children }: { icon: React.ReactNode; children: React
   )
 }
 
-/** אריח סיכום מעל המשימות: תווית ואייקון למעלה, הערך למטה — תמיד על אותו קו. */
-const STAT_TILES = {
-  blue: 'vl-tile-blue',
-  amber: 'vl-tile-amber',
-  violet: 'vl-tile-violet',
-  green: 'vl-tile-green',
-} as const
-
-function TaskStat({
-  label,
-  icon,
-  tone,
-  children,
-}: {
-  label: string
-  icon: React.ReactNode
-  tone: keyof typeof STAT_TILES
-  children: React.ReactNode
-}) {
-  return (
-    <div className="surface flex flex-col justify-between gap-2 p-4 shadow-xs">
-      <div className="flex items-center justify-between gap-2 text-ink-tertiary">
-        <span className="type-caption font-medium">{label}</span>
-        <span
-          aria-hidden
-          className={cx('flex size-8 shrink-0 items-center justify-center rounded-lg', STAT_TILES[tone])}
-        >
-          {icon}
-        </span>
-      </div>
-      <div className="flex min-h-9 flex-wrap items-center text-[1.625rem] leading-9 font-bold tracking-tight tabular">{children}</div>
-    </div>
-  )
+/** מספר אחד מעל המשימות, תא בתוך `StatStrip`. */
+function TaskStat({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return <StatCard label={label} icon={icon} value={children} />
 }
 
 const KIND_DOTS = { setup: 'bg-info', teardown: 'bg-warning', other: 'bg-ink-tertiary' } as const

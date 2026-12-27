@@ -183,12 +183,12 @@ function DayHeader({ date, isToday }: { date: Date; isToday: boolean }) {
     <div
       className={cx(
         'sticky top-0 z-20 flex flex-col items-center justify-center border-b border-s border-line',
-        isToday ? 'bg-[var(--vl-board-today)]' : 'bg-subtle',
+        isToday ? 'vl-board-today text-white' : 'bg-subtle',
       )}
       style={{ height: HEAD_H }}
     >
       <span className="type-caption font-semibold">{format(date, 'EEEE', { locale: he })}</span>
-      <span className="type-caption tabular text-ink-tertiary">{format(date, 'dd/MM')}</span>
+      <span className={cx('type-caption tabular', !isToday && 'text-ink-tertiary')}>{format(date, 'dd/MM')}</span>
     </div>
   )
 }

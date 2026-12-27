@@ -77,7 +77,7 @@ function ChangeValue({ field, value }: { field: string; value: string | null }) 
 
 const KIND_COLORS: Record<EventActivityKind, string> = {
   created: '#16a34a',
-  changed: '#3563f0',
+  changed: '#2456f5',
   note: '#1fa189',
   deleted: '#dc2626',
   restored: '#16a34a',
@@ -267,7 +267,7 @@ export function EventActivityLog({
         }
         subtitle={canViewSystem ? 'שינויים והערות' : 'ההערות שנרשמו על האירוע'}
         icon={<History size={ICON.lg} strokeWidth={STROKE} />}
-        iconTone="violet"
+       
         actions={
           <>
             {canViewSystem && (

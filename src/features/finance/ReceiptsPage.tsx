@@ -27,6 +27,7 @@ import {
   PageHeader,
   Select,
   StatCard,
+  StatStrip,
   Textarea,
   useConfirm,
   useToast,
@@ -201,14 +202,18 @@ export default function ReceiptsPage() {
     <RequirePermission perm={PERM.FINANCE_RECEIPTS_VIEW}>
       <div className="space-y-4">
         {dialog}
-        <PageHeader title="רישום תקבולים" subtitle="מה שהלקוחות העבירו בפועל, מול החוב של התקופה">
-          {canManage && (
-            <Button variant="primary" onClick={() => setModal({ open: true, editing: null })}>
-              <Plus size={ICON.sm} strokeWidth={STROKE} />
-              תקבול חדש
-            </Button>
-          )}
-        </PageHeader>
+        <PageHeader title="רישום תקבולים" subtitle="מה שהלקוחות העבירו בפועל, מול החוב של התקופה"
+          actions={
+            <>
+              {canManage && (
+                <Button variant="primary" onClick={() => setModal({ open: true, editing: null })}>
+                  <Plus size={ICON.sm} strokeWidth={STROKE} />
+                  תקבול חדש
+                </Button>
+              )}
+            </>
+          }
+        />
 
         {/* בורר החודש — אותה תבנית של דוח הנוכחות: ימין = אחורה ב-RTL */}
         <Card className="flex flex-wrap items-center justify-between gap-3 p-3">
@@ -229,26 +234,24 @@ export default function ReceiptsPage() {
         </Card>
 
         {summary && (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatStrip className="sm:grid-cols-3">
             <StatCard
               icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
               label="סה״כ תשלום לוויפר"
               value={fmtMoney(Number(summary.owed))}
-              tone="#a855f7"
             />
             <StatCard
               icon={<ReceiptIcon size={ICON.xl} strokeWidth={STROKE} />}
               label="שולם"
               value={fmtMoney(Number(summary.paid))}
-              tone="#22c55e"
             />
             <StatCard
               icon={<XCircle size={ICON.xl} strokeWidth={STROKE} />}
               label="לא שולם"
               value={fmtMoney(Number(summary.unpaid))}
-              tone="#ef4444"
+              alert={Number(summary.unpaid) > 0 && 'warning'}
             />
-          </div>
+          </StatStrip>
         )}
 
         <Card>

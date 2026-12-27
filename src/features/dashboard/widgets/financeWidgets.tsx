@@ -83,7 +83,8 @@ export function sectionKpi<T>(cfg: {
   icon: ComponentType<{ size?: number; strokeWidth?: number }>
   select: (v: T) => number | null | undefined
   format?: (v: number) => ReactNode
-  tone?: string
+  /** paints the tile while the figure is above zero */
+  alert?: 'error' | 'warning'
   invertDelta?: boolean
   delta?: boolean
   hint?: (v: T) => ReactNode
@@ -105,7 +106,7 @@ export function sectionKpi<T>(cfg: {
         icon={<Icon size={ICON.xl} strokeWidth={STROKE} />}
         label={label}
         value={cfg.format ? cfg.format(value) : value}
-        tone={cfg.tone}
+        alert={Number(value) > 0 && cfg.alert}
         invertDelta={cfg.invertDelta}
         delta={before === null || before === undefined ? null : Math.round((value - before) * 100) / 100}
         hint={cfg.hint?.(data)}
@@ -132,7 +133,6 @@ export const PayrollTotalWidget = sectionKpi<Payroll>({
   section: 'cost.payroll',
   label: 'עלות שכר',
   icon: Wallet,
-  tone: '#8b5cf6',
   delta: true,
   select: (p) => Number(p.total),
   format: shekel,
@@ -143,7 +143,6 @@ export const PayrollOvertimeWidget = sectionKpi<Payroll>({
   section: 'cost.payroll',
   label: 'שעות נוספות',
   icon: AlertTriangle,
-  tone: '#f59e0b',
   select: (p) => Number(p.overtime_hours),
   hint: (p) => `מתוך ${p.paid_hours} שעות לתשלום`,
 })
@@ -152,7 +151,6 @@ export const PayrollBonusWidget = sectionKpi<Payroll>({
   section: 'cost.payroll',
   label: 'בונוסים',
   icon: Banknote,
-  tone: '#22c55e',
   select: (p) => Number(p.bonus),
   format: shekel,
   hint: () => 'כלול בעלות השכר, לא נוסף עליה',
@@ -162,7 +160,6 @@ export const HoursTotalWidget = sectionKpi<{ actual_hours: number; shifts: numbe
   section: 'attendance.hours',
   label: 'שעות עבודה',
   icon: Wallet,
-  tone: '#0ea5e9',
   delta: true,
   select: (h) => Number(h.actual_hours),
   hint: (h) => `${h.shifts} משמרות · ${h.workers} עובדים`,
@@ -174,7 +171,6 @@ export const ContractorCostWidget = sectionKpi<ContractorCost>({
   section: 'cost.contractor',
   label: 'עלות קבלנים',
   icon: HardHat,
-  tone: '#f59e0b',
   delta: true,
   select: (c) => Number(c.expected),
   format: shekel,
@@ -185,7 +181,6 @@ export const ContractorUnpaidWidget = sectionKpi<ContractorCost>({
   section: 'cost.contractor',
   label: 'יתרה לקבלנים',
   icon: Wallet,
-  tone: '#ef4444',
   invertDelta: true,
   delta: true,
   select: (c) => Number(c.unpaid),
@@ -205,9 +200,9 @@ export function ContractorAgingWidget({ height }: WidgetProps) {
   const aging = data?.aging
   const rows = aging
     ? [
-        { name: 'עד 30 יום', value: Number(aging.d0_30), color: '#22c55e' },
-        { name: '31–60', value: Number(aging.d31_60), color: '#f59e0b' },
-        { name: 'מעל 60', value: Number(aging.d60), color: '#ef4444' },
+        { name: 'עד 30 יום', value: Number(aging.d0_30), color: 'var(--vl-chart-3)' },
+        { name: '31–60', value: Number(aging.d31_60), color: 'var(--vl-chart-4)' },
+        { name: 'מעל 60', value: Number(aging.d60), color: 'var(--vl-chart-8)' },
       ]
     : []
   const total = rows.reduce((s, r) => s + r.value, 0)
@@ -334,9 +329,9 @@ export function MarginTrendWidget({ height }: WidgetProps) {
         <YAxis {...AXIS} width={64} tickFormatter={shekelTick} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Bar dataKey="revenue" name="הכנסות" fill="#1fa189" radius={[4, 4, 0, 0]} maxBarSize={28} />
-        <Bar dataKey="contractor" name="קבלנים" stackId="cost" fill="#f59e0b" maxBarSize={28} />
-        <Bar dataKey="payroll" name="שכר" stackId="cost" fill="#8b5cf6" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="revenue" name="הכנסות" fill="var(--vl-chart-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Bar dataKey="contractor" name="קבלנים" stackId="cost" fill="var(--vl-chart-2)" maxBarSize={28} />
+        <Bar dataKey="payroll" name="שכר" stackId="cost" fill="var(--vl-chart-7)" radius={[4, 4, 0, 0]} maxBarSize={28} />
         <Line type="monotone" dataKey="gross" name="רווח גולמי" stroke="var(--vl-primary)" strokeWidth={2} dot={false} />
       </ComposedChart>
     </ChartFrame>
@@ -457,7 +452,7 @@ export function UnpricedTasksWidget(_props: WidgetProps) {
       icon={<AlertTriangle size={ICON.xl} strokeWidth={STROKE} />}
       label="משימות ללא תמחור"
       value={data.unpriced}
-      tone={data.unpriced > 0 ? '#f59e0b' : '#22c55e'}
+      alert={data.unpriced > 0 && 'warning'}
       hint={data.unpriced > 0 ? `מתוך ${data.total} משימות בטווח — אינן בסך ההכנסות` : 'כל המשימות מתומחרות'}
     />
   )
@@ -473,7 +468,7 @@ export function PayrollByWorkerWidget({ height }: WidgetProps) {
         <XAxis type="number" {...AXIS} />
         <YAxis type="category" dataKey="name" width={86} {...AXIS} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
-        <Bar dataKey="total" name="שכר" fill="#8b5cf6" radius={[0, 6, 6, 0]} maxBarSize={18} />
+        <Bar dataKey="total" name="שכר" fill="var(--vl-chart-7)" radius={[0, 4, 4, 0]} maxBarSize={18} />
       </BarChart>
     </ChartFrame>
   )
@@ -490,8 +485,8 @@ export function CostByContractorWidget({ height }: WidgetProps) {
         <YAxis type="category" dataKey="name" width={86} {...AXIS} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Bar dataKey="expected" name="מחויב" fill="#f59e0b" radius={[0, 6, 6, 0]} maxBarSize={14} />
-        <Bar dataKey="paid" name="שולם" fill="#22c55e" radius={[0, 6, 6, 0]} maxBarSize={14} />
+        <Bar dataKey="expected" name="מחויב" fill="var(--vl-chart-2)" radius={[0, 4, 4, 0]} maxBarSize={14} />
+        <Bar dataKey="paid" name="שולם" fill="var(--vl-chart-3)" radius={[0, 4, 4, 0]} maxBarSize={14} />
       </BarChart>
     </ChartFrame>
   )
@@ -507,7 +502,7 @@ export function RevenueTrendWidget({ height }: WidgetProps) {
         <XAxis dataKey="bucket" {...AXIS} tickFormatter={(v: string) => fmtDate(v)} />
         <YAxis {...AXIS} width={64} tickFormatter={shekelTick} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
-        <Bar dataKey="total" name="הכנסות" fill="#1fa189" radius={[6, 6, 0, 0]} maxBarSize={40} />
+        <Bar dataKey="total" name="הכנסות" fill="var(--vl-chart-1)" radius={[4, 4, 0, 0]} maxBarSize={40} />
       </BarChart>
     </ChartFrame>
   )
@@ -527,7 +522,7 @@ export function RevenueByCustomerWidget({ height }: WidgetProps) {
         <XAxis dataKey="name" {...AXIS} interval={0} angle={-25} textAnchor="end" height={54} />
         <YAxis {...AXIS} width={64} tickFormatter={shekelTick} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
-        <Bar dataKey="total" name="הכנסות" radius={[6, 6, 0, 0]} maxBarSize={44}>
+        <Bar dataKey="total" name="הכנסות" radius={[4, 4, 0, 0]} maxBarSize={44}>
           {(data ?? []).map((r, i) => (
             <Cell key={i} fill={r.color} />
           ))}
@@ -541,7 +536,6 @@ export const ContractorPaidWidget = sectionKpi<ContractorCost>({
   section: 'cost.contractor',
   label: 'שולם לקבלנים',
   icon: Banknote,
-  tone: '#22c55e',
   select: (c) => Number(c.paid),
   format: shekel,
   hint: (c) =>
@@ -554,7 +548,6 @@ export const RevenueForecastWidget = sectionKpi<{ total: number; tasks: number }
   section: 'revenue.forecast',
   label: 'תחזית הכנסות',
   icon: Banknote,
-  tone: '#1fa189',
   select: (f) => Number(f.total),
   format: shekel,
   hint: (f) => `${f.tasks} משימות עתידיות מתומחרות`,
@@ -570,7 +563,7 @@ export function PayrollTrendWidget({ height }: WidgetProps) {
         <XAxis dataKey="bucket" {...AXIS} tickFormatter={(v: string) => fmtDate(v)} />
         <YAxis {...AXIS} width={64} tickFormatter={shekelTick} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip format={shekel} />} />
-        <Bar dataKey="total" name="שכר" fill="#8b5cf6" radius={[6, 6, 0, 0]} maxBarSize={40} />
+        <Bar dataKey="total" name="שכר" fill="var(--vl-chart-7)" radius={[4, 4, 0, 0]} maxBarSize={40} />
       </BarChart>
     </ChartFrame>
   )
@@ -596,8 +589,8 @@ export function CostStructureWidget(_props: WidgetProps) {
           <EmptyState compact art="table" title="אין עלות רשומה בטווח" />
         ) : (
           <div className="space-y-2.5">
-            <ProgressBar value={contractor} max={total} color="#f59e0b" label="קבלנים" hint={fmtMoney(contractor)} />
-            <ProgressBar value={payroll} max={total} color="#8b5cf6" label="שכר" hint={fmtMoney(payroll)} />
+            <ProgressBar value={contractor} max={total} color="var(--vl-chart-2)" label="קבלנים" hint={fmtMoney(contractor)} />
+            <ProgressBar value={payroll} max={total} color="var(--vl-chart-7)" label="שכר" hint={fmtMoney(payroll)} />
           </div>
         )}
       </CardBody>
@@ -620,7 +613,6 @@ export function AvgPerEventWidget(_props: WidgetProps) {
       icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
       label="הכנסה ממוצעת לאירוע"
       value={events > 0 ? fmtMoney(total / events) : '—'}
-      tone="#1fa189"
       hint={events > 0 ? `${events} אירועים בטווח` : 'אין אירועים בטווח'}
     />
   )
@@ -642,8 +634,8 @@ export function ManualPricingShareWidget(_props: WidgetProps) {
           <EmptyState compact art="table" title="אין משימות מתומחרות בטווח" />
         ) : (
           <div className="space-y-2.5">
-            <ProgressBar value={Number(data.auto)} max={priced} color="#1fa189" label="לפי מחשבון" hint={String(data.auto)} />
-            <ProgressBar value={Number(data.manual)} max={priced} color="#f59e0b" label="ידני" hint={String(data.manual)} />
+            <ProgressBar value={Number(data.auto)} max={priced} color="var(--vl-chart-1)" label="לפי מחשבון" hint={String(data.auto)} />
+            <ProgressBar value={Number(data.manual)} max={priced} color="var(--vl-chart-2)" label="ידני" hint={String(data.manual)} />
           </div>
         )}
       </CardBody>

@@ -24,9 +24,9 @@ const BTN_BASE =
 
 const BTN_VARIANTS: Record<BtnVariant, string> = {
   primary:
-    'border-transparent bg-primary text-on-primary shadow-xs hover:bg-primary-hover active:bg-primary-hover',
+    'border-transparent bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-hover',
   secondary:
-    'border-line bg-surface text-ink shadow-xs hover:bg-subtle hover:border-line-strong active:bg-inset',
+    'border-line bg-surface text-ink hover:bg-subtle hover:border-line-strong active:bg-inset',
   outlined:
     'border-primary-border bg-transparent text-primary-text hover:bg-primary-subtle active:bg-primary-subtle',
   ghost: 'border-transparent bg-transparent text-ink-secondary hover:bg-hover hover:text-ink active:bg-hover',
@@ -34,9 +34,9 @@ const BTN_VARIANTS: Record<BtnVariant, string> = {
 }
 
 const BTN_SIZES: Record<BtnSize, string> = {
-  sm: 'h-8 px-2.5 text-[0.8125rem]',
-  md: 'h-9 px-3',
-  lg: 'h-10 px-4 text-[0.9375rem]',
+  sm: 'h-9 px-3',
+  md: 'h-10 px-4',
+  lg: 'h-11 px-5 text-[0.9375rem]',
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -84,7 +84,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   bare?: boolean
 }
 
-const ICON_SIZES: Record<BtnSize, string> = { sm: 'size-8', md: 'size-9', lg: 'size-10' }
+const ICON_SIZES: Record<BtnSize, string> = { sm: 'size-9', md: 'size-10', lg: 'size-11' }
 
 export function IconButton({
   label,
@@ -263,7 +263,7 @@ export function Tooltip({
             id={id}
             role="tooltip"
             className={cx(
-              'fixed z-[100] max-w-xs animate-fade-in overflow-y-auto rounded-md bg-ink px-2 py-1 type-caption font-medium text-ink-inverse shadow-lg',
+              'fixed z-[100] max-w-xs animate-fade-in overflow-y-auto rounded-md bg-ink px-2.5 py-1.5 type-caption font-medium text-ink-inverse shadow-lg',
               /* a bubble opened by a press may be scrolled; one that follows
                  the pointer must never get in its way */
               openOnClick ? 'overscroll-contain' : 'pointer-events-none',
@@ -366,12 +366,12 @@ export function LinkedText({
 export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info'
 
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-subtle text-ink-secondary ring-line',
-  primary: 'bg-primary-subtle text-primary-text ring-primary-border',
-  success: 'bg-success-subtle text-success-text ring-success-border',
-  warning: 'bg-warning-subtle text-warning-text ring-warning-border',
-  error: 'bg-error-subtle text-error-text ring-error-border',
-  info: 'bg-info-subtle text-info-text ring-info-border',
+  neutral: 'bg-inset text-ink-secondary',
+  primary: 'bg-primary-subtle text-primary-text',
+  success: 'bg-success-subtle text-success-text',
+  warning: 'bg-warning-subtle text-warning-text',
+  error: 'bg-error-subtle text-error-text',
+  info: 'bg-info-subtle text-info-text',
 }
 
 export function Badge({
@@ -388,14 +388,13 @@ export function Badge({
   children: ReactNode
 }) {
   const base =
-    'inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 type-caption font-semibold ring-1 ring-inset'
+    'inline-flex max-w-full items-center gap-1 rounded-sm px-2 py-0.5 type-caption font-semibold'
   if (color) {
     return (
       <span
         className={cx(
           base,
-          'text-[color-mix(in_srgb,var(--vl-badge),black_20%)] ring-[color-mix(in_srgb,var(--vl-badge),transparent_72%)]',
-          'dark:text-[color-mix(in_srgb,var(--vl-badge),white_55%)]',
+          'text-[color-mix(in_srgb,var(--vl-badge),black_42%)] dark:text-[color-mix(in_srgb,var(--vl-badge),white_55%)]',
           className,
         )}
         style={
@@ -425,8 +424,8 @@ export function StatusPill({ color, children, className }: { color?: string | nu
   return (
     <span
       className={cx(
-        'inline-flex max-w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 type-caption font-semibold',
-        'text-[color-mix(in_srgb,var(--vl-pill),black_20%)] dark:text-[color-mix(in_srgb,var(--vl-pill),white_55%)]',
+        'inline-flex max-w-full items-center gap-1.5 rounded-sm px-2 py-0.5 type-caption font-semibold',
+        'text-[color-mix(in_srgb,var(--vl-pill),black_42%)] dark:text-[color-mix(in_srgb,var(--vl-pill),white_55%)]',
         className,
       )}
       style={
@@ -483,7 +482,7 @@ export function Avatar({
         ring && 'ring-2 ring-surface',
         className,
       )}
-      style={{ background: `hsl(${h} 72% 92%)`, color: `hsl(${h} 62% 32%)` }}
+      style={{ background: `hsl(${h} 60% 91%)`, color: `hsl(${h} 60% 28%)` }}
       title={name}
     >
       {initials(name || '?')}

@@ -129,19 +129,21 @@ export default function CustomerDetailPage() {
     <RequirePermission perm={PERM.CUSTOMERS_VIEW}>
       <div className="space-y-4">
         <PageHeader
-          title={
-            <span className="flex flex-wrap items-center gap-2.5">
-              <span
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+          title={customer.name}
+          leading={
+            <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl"
                 style={{ background: `color-mix(in srgb, ${customer.color} 14%, transparent)`, color: customer.color }}
                 aria-hidden
               >
                 <Building2 size={ICON.lg} strokeWidth={STROKE} />
               </span>
-              {customer.name}
+          }
+          meta={
+            <>
               {!customer.is_active && <StatusPill color="#8a93a5">לא פעיל</StatusPill>}
               {customer.can_create_events && <StatusPill color="#16a34a">יוצר אירועים</StatusPill>}
-            </span>
+            </>
           }
           subtitle={[customer.contact_name, customer.contact_phone].filter(Boolean).join(' · ') || 'ללא פרטי קשר'}
         >

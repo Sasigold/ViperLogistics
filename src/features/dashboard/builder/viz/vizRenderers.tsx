@@ -34,7 +34,7 @@ const AXIS = { tick: TICK, axisLine: false, tickLine: false } as const
 const BRAND = 'var(--vl-primary)'
 
 /** a spread wide enough that neighbouring slices never read as the same colour */
-const PALETTE = ['#3b82f6', '#1fa189', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#ec4899']
+const PALETTE = Array.from({ length: 8 }, (_, i) => `var(--vl-chart-${i + 1})`)
 
 export interface VizProps {
   spec: QuerySpec
@@ -44,6 +44,8 @@ export interface VizProps {
   title: string
   subtitle?: string
   loading?: boolean
+  /** בלי כרטיס וכותרת משלו — הקורא כבר מצייר אותם */
+  bare?: boolean
   /** rendered under the header — the estimate and coverage disclosures */
   notice?: React.ReactNode
 }
@@ -91,7 +93,6 @@ function NumberViz({ rows, meta, spec, title, subtitle, notice }: VizProps) {
         icon={<Zap size={ICON.xl} strokeWidth={STROKE} />}
         label={title}
         value={formatValue(value == null ? null : Number(value), meta, spec.viz_opts.decimals)}
-        tone={BRAND}
         hint={subtitle}
       />
       {notice}
@@ -116,7 +117,7 @@ function GaugeViz({ rows, meta, spec, title, subtitle, notice }: VizProps) {
         {formatValue(value, meta, spec.viz_opts.decimals)}
       </p>
       <div className="mt-2">
-        <ProgressBar value={pct} color={good ? '#1fa189' : '#f59e0b'} />
+        <ProgressBar value={pct} color={good ? 'var(--vl-success)' : 'var(--vl-warning)'} />
       </div>
       <p className="mt-1.5 type-caption tabular text-ink-tertiary">
         {target > 0 ? `${pct}% מהיעד ${formatValue(target, meta, spec.viz_opts.decimals)}` : 'לא הוגדר יעד'}
@@ -130,10 +131,11 @@ function GaugeViz({ rows, meta, spec, title, subtitle, notice }: VizProps) {
 /* ===== bars =============================================================== */
 
 function BarViz(props: VizProps) {
-  const { rows, spec, meta, height, title, subtitle, loading, notice } = props
+  const { rows, spec, meta, height, title, subtitle, loading, notice, bare } = props
   const data = prepare(rows, spec, meta)
   return (
     <ChartFrame
+      bare={bare}
       title={title}
       subtitle={subtitle}
       actions={notice}
@@ -145,7 +147,7 @@ function BarViz(props: VizProps) {
         <XAxis dataKey="name" {...AXIS} interval={0} angle={-25} textAnchor="end" height={54} />
         <YAxis {...AXIS} allowDecimals={meta.unit !== 'count'} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip />} />
-        <Bar dataKey="value" name={title} radius={[6, 6, 0, 0]} maxBarSize={44}>
+        <Bar dataKey="value" name={title} radius={[4, 4, 0, 0]} maxBarSize={44}>
           {data.map((d, i) => (
             <Cell key={i} fill={d.fill} />
           ))}
@@ -158,15 +160,15 @@ function BarViz(props: VizProps) {
 /* Horizontal, for the top-N shape: these labels are names, and a name tilted
    25° on a bottom axis is a name you read sideways. */
 function RowViz(props: VizProps) {
-  const { rows, spec, meta, height, title, subtitle, loading } = props
+  const { rows, spec, meta, height, title, subtitle, loading, bare } = props
   const data = prepare(rows, spec, meta)
   return (
-    <ChartFrame title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
+    <ChartFrame bare={bare} title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 12, bottom: 4, left: 4 }}>
         <XAxis type="number" {...AXIS} allowDecimals={meta.unit !== 'count'} />
         <YAxis type="category" dataKey="name" width={96} {...AXIS} />
         <RTooltip cursor={{ fill: 'var(--vl-hover)' }} content={<ChartTooltip />} />
-        <Bar dataKey="value" name={title} radius={[0, 6, 6, 0]} maxBarSize={18}>
+        <Bar dataKey="value" name={title} radius={[0, 4, 4, 0]} maxBarSize={18}>
           {data.map((d, i) => (
             <Cell key={i} fill={d.fill} />
           ))}
@@ -179,10 +181,10 @@ function RowViz(props: VizProps) {
 /* ===== time series ======================================================== */
 
 function LineViz(props: VizProps) {
-  const { rows, spec, meta, height, title, subtitle, loading } = props
+  const { rows, spec, meta, height, title, subtitle, loading, bare } = props
   const data = prepare(rows, spec, meta)
   return (
-    <ChartFrame title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
+    <ChartFrame bare={bare} title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
       <LineChart data={data} margin={{ top: 4, right: 8, bottom: 4, left: -20 }}>
         <XAxis dataKey="name" {...AXIS} />
         <YAxis {...AXIS} allowDecimals={meta.unit !== 'count'} />
@@ -194,10 +196,10 @@ function LineViz(props: VizProps) {
 }
 
 function AreaViz(props: VizProps) {
-  const { rows, spec, meta, height, title, subtitle, loading } = props
+  const { rows, spec, meta, height, title, subtitle, loading, bare } = props
   const data = prepare(rows, spec, meta)
   return (
-    <ChartFrame title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
+    <ChartFrame bare={bare} title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
       <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 4, left: -20 }}>
         <defs>
           <linearGradient id="vl-custom-area" x1="0" y1="0" x2="0" y2="1">
@@ -224,10 +226,10 @@ function AreaViz(props: VizProps) {
 /* ===== composition ======================================================== */
 
 function DonutViz(props: VizProps) {
-  const { rows, spec, meta, height, title, subtitle, loading } = props
+  const { rows, spec, meta, height, title, subtitle, loading, bare } = props
   const data = prepare(rows, spec, meta)
   return (
-    <ChartFrame title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
+    <ChartFrame bare={bare} title={title} subtitle={subtitle} loading={loading} empty={!data.length} height={height}>
       <PieChart>
         <Pie data={data} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="82%" paddingAngle={2}>
           {data.map((d, i) => (

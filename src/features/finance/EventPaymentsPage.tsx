@@ -24,6 +24,7 @@ import {
   SearchInput,
   SegmentedControl,
   StatCard,
+  StatStrip,
   cx,
   fmtMoney,
 } from '../../components/ui'
@@ -372,26 +373,24 @@ export default function EventPaymentsPage() {
         )}
 
         {summary && (
-          <div className={cx('grid gap-3', finalEvents > 0 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3')}>
+          <StatStrip className={cx(finalEvents > 0 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'sm:grid-cols-3')}>
             <StatCard
               icon={<Banknote size={ICON.xl} strokeWidth={STROKE} />}
               label="סה״כ מגיע"
               value={fmtMoney(Number(summary.due))}
-              tone="#a855f7"
               hint={`${summary.events} אירועים בטווח`}
             />
             <StatCard
               icon={<ReceiptIcon size={ICON.xl} strokeWidth={STROKE} />}
               label="שולם"
               value={fmtMoney(Number(summary.paid))}
-              tone="#22c55e"
               hint={`${summary.paid_events} אירועים שולמו במלואם`}
             />
             <StatCard
               icon={<XCircle size={ICON.xl} strokeWidth={STROKE} />}
               label="עוד לא שולם"
               value={fmtMoney(Number(summary.unpaid))}
-              tone="#ef4444"
+              alert={Number(summary.unpaid) > 0 && 'warning'}
               hint={`${summary.open_events} אירועים עם יתרה`}
             />
             {/* ‏0249: "היה אמור להגיע 20,000, קיבלתי 10,000" — על כל הטווח */}
@@ -400,7 +399,6 @@ export default function EventPaymentsPage() {
                 icon={<PencilLine size={ICON.xl} strokeWidth={STROKE} />}
                 label="מחיר סופי מול החישוב"
                 value={`${fmtSignedMoney(finalDelta, fmtMoney)} ${fmtSignedPct(finalPct)}`.trim()}
-                tone="#f59e0b"
                 hint={
                   `${finalEvents === 1 ? 'אירוע אחד' : `${finalEvents} אירועים`} · ` +
                   `מחושב ${fmtMoney(Number(summary.final_calculated ?? 0))} ← סופי ${fmtMoney(Number(summary.final_total ?? 0))}` +
@@ -408,7 +406,7 @@ export default function EventPaymentsPage() {
                 }
               />
             )}
-          </div>
+          </StatStrip>
         )}
 
         <Card>

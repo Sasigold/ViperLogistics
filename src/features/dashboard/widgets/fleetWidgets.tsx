@@ -33,7 +33,7 @@ export function FleetStatusWidget(_props: WidgetProps) {
       icon={<Truck size={ICON.xl} strokeWidth={STROKE} />}
       label="רכבים בצי"
       value={data.total}
-      tone={unavailable > 0 ? '#f59e0b' : '#3563f0'}
+      alert={unavailable > 0 && 'warning'}
       hint={
         unavailable > 0
           ? `${data.active} זמינים · ${data.in_garage} במוסך · ${data.inactive} מושבתים`

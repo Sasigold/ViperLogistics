@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { ChevronLeft, ICON, STROKE, SlidersHorizontal } from '../components/ui/icons'
 import { Button, Card, EmptyState, PageHeader } from '../components/ui'
@@ -7,16 +6,6 @@ import { useAuth } from '../state/auth'
 import { HomePrefModal } from './HomePrefModal'
 import { useHomePref, useVisibleSections } from './useHomePref'
 import { launcherTiles } from './homePref'
-import type { NavTone } from './nav'
-
-/* אותו גוון של הקבוצה כמו בתפריט, כדי שהכפתור ייראה כמו הרשומה שלו */
-const toneStyle = (tone: NavTone | undefined): CSSProperties =>
-  tone === undefined
-    ? { color: 'var(--color-primary-text)', backgroundColor: 'var(--color-primary-subtle)' }
-    : {
-        color: `var(--vl-ev-${tone})`,
-        backgroundColor: `color-mix(in srgb, var(--vl-ev-${tone}) 13%, transparent)`,
-      }
 
 function greeting(hour: number) {
   if (hour < 5) return 'לילה טוב'
@@ -81,11 +70,10 @@ export default function StartPage() {
                   <li key={item.to}>
                     <Link
                       to={item.to}
-                      className="group flex h-full min-h-28 flex-col justify-between gap-3 rounded-2xl border border-line-subtle bg-surface p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-line hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-y-0"
+                      className="group flex h-full min-h-28 flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-primary-border hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <span
-                        className="grid size-11 place-items-center rounded-xl"
-                        style={toneStyle(section.tone)}
+                        className="grid size-11 place-items-center rounded-xl bg-primary-subtle text-primary-text"
                         aria-hidden
                       >
                         <Icon size={22} strokeWidth={STROKE} />

@@ -96,7 +96,7 @@ export function onTimePct(done: number, onTime: number): number | null {
 export const PRIORITIES: readonly { value: 1 | 2 | 3 | 4; label: string; color: string }[] = [
   { value: 1, label: 'P1 · קריטי', color: '#dc2626' },
   { value: 2, label: 'P2 · גבוה', color: '#f97316' },
-  { value: 3, label: 'P3 · רגיל', color: '#3563f0' },
+  { value: 3, label: 'P3 · רגיל', color: '#2456f5' },
   { value: 4, label: 'P4 · נמוך', color: '#667085' },
 ]
 

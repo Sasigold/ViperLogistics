@@ -4,6 +4,22 @@ import { cx } from '../../components/ui'
 import type { LayoutItem, Packing, WidgetDef } from './dashboardTypes'
 
 /**
+ * Splits the order into runs, so that three or more KPI tiles standing next to
+ * each other are drawn as one strip of figures instead of a row of equal cards.
+ * The order itself is untouched — it is the stored one, read left to right.
+ */
+function runs(items: LayoutItem[]) {
+  const out: { start: number; strip: boolean; items: LayoutItem[] }[] = []
+  items.forEach((item, i) => {
+    const last = out[out.length - 1]
+    if (item.size === 'sm' && last?.items[0].size === 'sm') last.items.push(item)
+    else out.push({ start: i, strip: false, items: [item] })
+  })
+  for (const r of out) r.strip = r.items[0].size === 'sm' && r.items.length >= 3
+  return out
+}
+
+/**
  * The twelve-column grid, read-only.
  *
  * The order the layout stores is the order the grid draws — with one opt-in
@@ -37,18 +53,23 @@ export function DashboardGrid({
        opt out per item with `self-start` rather than the whole grid opting out
        on their behalf. */
     <div role="list" className={cx('grid grid-cols-12 gap-4', PACK_CLASS[packing])}>
-      {items.map((item, i) => {
-        const def = byId.get(item.id)
-        if (!def) return null
-        return (
+      {runs(items.filter((it) => byId.has(it.id))).map((run) => {
+        const frames = run.items.map((item, k) => (
           <WidgetFrame
             key={item.id}
             item={item}
-            def={def}
+            def={byId.get(item.id)!}
             packing={packing}
-            position={{ index: i, total: items.length }}
+            position={{ index: run.start + k, total: items.length }}
             onOpt={onOpt}
+            inStrip={run.strip}
           />
+        ))
+        if (!run.strip) return frames
+        return (
+          <div key={run.items[0].id} role="presentation" className="vl-strip vl-kpi-strip surface col-span-12 grid gap-1 p-1.5">
+            {frames}
+          </div>
         )
       })}
     </div>

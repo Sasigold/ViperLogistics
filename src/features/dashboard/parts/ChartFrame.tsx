@@ -21,6 +21,7 @@ export function ChartFrame({
   emptyTitle = 'אין נתונים בטווח',
   loading,
   height = CHART_H,
+  bare,
 }: {
   title: ReactNode
   subtitle?: ReactNode
@@ -30,12 +31,12 @@ export function ChartFrame({
   emptyTitle?: string
   loading?: boolean
   height?: number
+  /** הגרף יושב בתוך פאנל שכבר נושא את הכותרת — בלי כרטיס ושם נוספים */
+  bare?: boolean
 }) {
-  return (
-    <Card>
-      <CardHeader title={title} subtitle={subtitle} actions={actions} />
-      <CardBody>
-        {loading ? (
+  const body = (
+    <>
+      {loading ? (
           <Skeleton className="w-full" style={{ height }} />
         ) : empty ? (
           <div style={{ height }} className="flex items-center justify-center">
@@ -46,7 +47,20 @@ export function ChartFrame({
             {children}
           </ResponsiveContainer>
         )}
-      </CardBody>
+    </>
+  )
+
+  if (bare)
+    return (
+      <div className="p-4">
+        {actions && <div className="mb-2">{actions}</div>}
+        {body}
+      </div>
+    )
+  return (
+    <Card>
+      <CardHeader title={title} subtitle={subtitle} actions={actions} />
+      <CardBody>{body}</CardBody>
     </Card>
   )
 }

@@ -22,7 +22,7 @@ import type { SearchResult } from '../../types/domain'
 
 const KINDS = {
   event: { icon: PartyPopper, label: 'אירועים', tone: '#8b5cf6' },
-  customer: { icon: Building2, label: 'לקוחות', tone: '#3563f0' },
+  customer: { icon: Building2, label: 'לקוחות', tone: '#2456f5' },
   profile: { icon: User, label: 'עובדים', tone: '#1fa189' },
   task: { icon: ClipboardList, label: 'משימות', tone: '#f59e0b' },
 } as const

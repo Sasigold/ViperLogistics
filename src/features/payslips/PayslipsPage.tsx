@@ -30,6 +30,7 @@ import {
   Select,
   SkeletonList,
   StatCard,
+  StatStrip,
   Tooltip,
   cx,
   fmtMoney,
@@ -264,12 +265,11 @@ function MonthCard({ canManage, canCost }: { canManage: boolean; canCost: boolea
         {isLoading && <SkeletonList rows={4} />}
 
         {showCost && t && t.count > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               icon={<Wallet size={ICON.xl} strokeWidth={STROKE} />}
               label="עלות מעביד כוללת"
               value={fmtMoney(t.employer_cost)}
-              tone="#7c3aed"
               hint={t.with_amounts < t.count ? `${t.count - t.with_amounts} תלושים בלי סכומים` : undefined}
             />
             <StatCard
@@ -281,15 +281,13 @@ function MonthCard({ canManage, canCost }: { canManage: boolean; canCost: boolea
               icon={<Calculator size={ICON.xl} strokeWidth={STROKE} />}
               label="הפרשות המעביד"
               value={fmtMoney(t.employer_contributions)}
-              tone="#0ea5e9"
             />
             <StatCard
               icon={<Users size={ICON.xl} strokeWidth={STROKE} />}
               label="נטו ששולם"
               value={fmtMoney(t.net_pay)}
-              tone="#22c55e"
             />
-          </div>
+          </StatStrip>
         )}
 
         {waiting > 0 && (

@@ -37,6 +37,7 @@ import {
   SegmentedControl,
   SkeletonList,
   StatCard,
+  StatStrip,
   StatusPill,
   Switch,
   cx,
@@ -343,15 +344,15 @@ function ConnectionCard({
         }
       />
       <CardBody className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="אירועים מקושרים" value={connection.linked_events} />
           <StatCard label="נכנסו ביממה" value={connection.received_24h} />
-          <StatCard label="ממתינים לטיפול" value={connection.failed_open} />
+          <StatCard label="ממתינים לטיפול" value={connection.failed_open} alert={connection.failed_open > 0 && 'warning'} />
           <StatCard
             label="אירוע אחרון"
             value={connection.last_event_at ? fmtRelative(connection.last_event_at) : '—'}
           />
-        </div>
+        </StatStrip>
 
         {quiet && (
           <p className="rounded-lg bg-subtle px-3 py-2 type-caption text-ink-secondary">

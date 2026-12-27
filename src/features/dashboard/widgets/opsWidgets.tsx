@@ -71,7 +71,13 @@ export function DayTimelineWidget(_props: WidgetProps) {
   }, [today])
 
   useEffect(() => {
-    selectedPillRef.current?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+    /* הרצועה בלבד: `scrollIntoView` גולל גם את הדף, והדשבורד נפתח באמצע */
+    const pill = selectedPillRef.current
+    const strip = pill?.parentElement
+    if (!pill || !strip) return
+    const a = pill.getBoundingClientRect()
+    const b = strip.getBoundingClientRect()
+    strip.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: 'smooth' })
   }, [selectedDate])
 
   return (
@@ -122,19 +128,19 @@ export function DayTimelineWidget(_props: WidgetProps) {
                   ref={isSelected ? selectedPillRef : undefined}
                   onClick={() => setSelectedDate(d)}
                   className={cx(
-                    'flex shrink-0 flex-col items-center justify-center rounded-lg px-2.5 py-1 text-center transition-all',
+                    'flex h-12 min-w-10 shrink-0 flex-col items-center justify-center rounded-md px-2 text-center transition-colors',
                     isSelected
-                      ? 'bg-brand-primary text-white shadow-xs font-semibold'
+                      ? 'bg-primary text-on-primary font-semibold'
                       : 'hover:bg-subtle text-ink-secondary hover:text-ink'
                   )}
                 >
-                  <span className="type-caption text-[11px] opacity-80">{weekday}</span>
-                  <span className="type-caption font-bold text-xs">{dayNum}</span>
+                  <span className="type-caption leading-4">{weekday}</span>
+                  <span className="type-caption font-bold leading-4 tabular">{dayNum}</span>
                   {isCurrentToday && (
                     <span
                       className={cx(
                         'size-1 rounded-full mt-0.5',
-                        isSelected ? 'bg-white' : 'bg-brand-primary'
+                        isSelected ? 'bg-on-primary' : 'bg-primary'
                       )}
                     />
                   )}
@@ -158,7 +164,7 @@ export function DayTimelineWidget(_props: WidgetProps) {
         {isLoading ? (
           <SkeletonList rows={4} />
         ) : (
-          <DayTimeline tasks={data} onOpen={openTask} isToday={isToday} />
+          <DayTimeline tasks={data} onOpen={openTask} day={selectedDate} today={today} />
         )}
       </CardBody>
     </Card>
@@ -354,7 +360,7 @@ export function QuickActionsWidget(_props: WidgetProps) {
               type="button"
               onClick={a.run}
               className={cx(
-                'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start transition-colors',
+                'flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-start transition-colors',
                 a.primary
                   ? 'border-primary-border bg-primary-subtle/50 hover:bg-primary-subtle'
                   : 'border-line hover:border-line-strong hover:bg-hover',
@@ -362,7 +368,7 @@ export function QuickActionsWidget(_props: WidgetProps) {
             >
               <span
                 className={cx(
-                  'flex size-8 shrink-0 items-center justify-center rounded-lg',
+                  'flex size-9 shrink-0 items-center justify-center rounded-md',
                   a.primary ? 'bg-primary text-on-primary' : 'bg-subtle text-ink-secondary',
                 )}
                 aria-hidden

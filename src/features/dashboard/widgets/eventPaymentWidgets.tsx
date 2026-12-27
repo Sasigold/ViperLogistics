@@ -34,8 +34,8 @@ const AXIS = { tick: { fontSize: 11, fill: 'var(--vl-text-tertiary)' }, axisLine
 
 /* צבעי הגרף נבדקו בבודק הפלטה (כולל עיוורון צבעים, בבהיר ובכהה): ירוק מול
    אדום נכשל בדאוטן, ולכן שולם = טורקיז ועוד לא = כתום. */
-const PAID = '#1fa189'
-const UNPAID = '#ea580c'
+const PAID = 'var(--vl-chart-3)'
+const UNPAID = 'var(--vl-chart-2)'
 
 function subject(v: EventPaymentsDashboard): string {
   return v.customers.length === 1 ? v.customers[0] : 'תשלומי אירועים'
@@ -96,8 +96,8 @@ function manualRows(v: ClientShare): { name: string; share: number; commission: 
     .map((r) => ({ name: r.name, share: Number(r.share), commission: Number(r.commission) }))
 }
 
-const SHARE_TONE = '#3563f0'
-const COMMISSION_TONE = '#ef4444'
+const SHARE_TONE = 'var(--vl-chart-1)'
+const COMMISSION_TONE = 'var(--vl-chart-7)'
 
 interface Metric {
   key: string
@@ -112,20 +112,13 @@ interface Metric {
 function MetricCell({ m }: { m: Metric }) {
   const inner = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 type-caption font-medium leading-snug break-words text-ink-tertiary">{m.label}</p>
-        <span
-          className="flex size-7 shrink-0 items-center justify-center rounded-lg"
-          style={{ background: `color-mix(in srgb, ${m.tone} 12%, transparent)`, color: m.tone }}
-          aria-hidden
-        >
+      <p className="flex items-start gap-1.5 type-caption font-medium break-words text-ink-secondary">
+        <span className="flex h-[1.125rem] shrink-0 items-center [&>svg]:size-[0.9375rem]" style={{ color: m.tone }} aria-hidden>
           {m.icon}
         </span>
-      </div>
-      <p
-        className="type-display tabular font-bold leading-tight tracking-tight break-words text-ink text-[clamp(1.15rem,2.2vw,1.65rem)]"
-        title={fmtMoney(m.value)}
-      >
+        {m.label}
+      </p>
+      <p className="vl-stat-value tabular font-semibold break-words" title={fmtMoney(m.value)}>
         {fmtMoney(m.value)}
       </p>
       <div className="mt-auto border-t border-line-subtle/40 pt-1.5 type-caption leading-snug break-words text-ink-tertiary">
@@ -135,7 +128,7 @@ function MetricCell({ m }: { m: Metric }) {
   )
   /* עמודה עם `gap-2`, והרמז ב-`mt-auto`: בתא שנמתח לגובה השורה הרמז יורד
      לתחתית, ובתא בגובהו הטבעי נשאר בכל זאת מרווח מעל הקו שלו. */
-  const cell = 'flex min-w-0 flex-col gap-2 bg-surface p-3 text-start'
+  const cell = 'flex min-w-0 flex-col gap-1.5 bg-surface p-4 text-start'
   return m.onClick ? (
     <button
       type="button"

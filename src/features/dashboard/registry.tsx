@@ -147,7 +147,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'הכנסות בטווח',
       icon: Banknote,
-      tone: '#1fa189',
       delta: true,
       select: (s) => (s.revenue ? Number(s.revenue.total) : null),
       format: (v) => fmtMoney(v),
@@ -456,7 +455,7 @@ export const WIDGETS: WidgetDef[] = [
     icon: icon(Clock),
     sizes: ['sm'],
     defaultOn: true,
-    Component: statKpi({ label: 'משימות היום', icon: Clock, tone: '#8b5cf6', select: (s) => s.tasks_today }),
+    Component: statKpi({ label: 'משימות היום', icon: Clock, select: (s) => s.tasks_today }),
   },
   {
     id: 'ops.tasks_week',
@@ -469,7 +468,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'משימות השבוע',
       icon: Calendar,
-      tone: '#0ea5e9',
       select: (s) => s.tasks_week,
       to: '/board',
     }),
@@ -485,7 +483,7 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'משימות באיחור',
       icon: AlertTriangle,
-      tone: '#ef4444',
+      alert: 'error',
       invertDelta: true,
       select: (s) => s.tasks_overdue,
       to: '/board',
@@ -606,7 +604,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'עובדים זמינים היום',
       icon: Users,
-      tone: '#22c55e',
       select: (s) => s.available_workers,
       to: '/users',
     }),
@@ -1065,7 +1062,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'משימות פתוחות',
       icon: ClipboardList,
-      tone: '#0ea5e9',
       delta: true,
       select: (s) => s.tasks_open,
       to: '/board',
@@ -1081,7 +1077,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'אירועים עתידיים',
       icon: PartyPopper,
-      tone: '#1fa189',
       select: (s) => s.events_upcoming,
       to: '/events',
     }),
@@ -1098,7 +1093,6 @@ export const WIDGETS: WidgetDef[] = [
     Component: statKpi({
       label: 'אירועים שהסתיימו',
       icon: CheckCheck,
-      tone: '#22c55e',
       delta: true,
       select: (s) => s.events_done,
     }),

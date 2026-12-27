@@ -2,13 +2,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ChevronDown, TrendingDown, TrendingUp } from 'lucide-react'
 import { Button, cx } from './primitives'
+import { ShellTitle } from '../../app/breadcrumbs'
 
-const ICON_TILE = {
-  neutral: 'bg-subtle text-ink-secondary',
-  primary: 'vl-tile-blue',
-  success: 'vl-tile-green',
-  violet: 'vl-tile-violet',
-} as const
 
 /* ===== Card ===============================================================
    One container for every panel in the product: same radius, same border,
@@ -51,7 +46,6 @@ export function CardHeader({
   subtitle,
   actions,
   icon,
-  iconTone = 'neutral',
   className,
   compact,
 }: {
@@ -59,33 +53,24 @@ export function CardHeader({
   subtitle?: ReactNode
   actions?: ReactNode
   icon?: ReactNode
-  /** הגוון של אריח האייקון — אותה שפה של קבוצות התפריט (כספים בירוק) */
-  iconTone?: keyof typeof ICON_TILE
   className?: string
   compact?: boolean
 }) {
   return (
     <div
       className={cx(
-        'flex items-start gap-3 border-b border-line-subtle',
-        compact ? 'px-3 py-2.5' : 'px-4 py-3',
+        'flex gap-y-2.5 max-sm:flex-wrap items-start gap-3 border-b border-line-subtle',
+        compact ? 'px-3.5 py-3' : 'px-4 py-3.5 sm:px-5',
         className,
       )}
     >
       {icon && (
-        <span
-          className={cx(
-            'flex shrink-0 items-center justify-center rounded-lg',
-            iconTone === 'neutral' ? 'mt-0.5 size-7' : 'size-9',
-            ICON_TILE[iconTone],
-          )}
-        >
-          {icon}
-        </span>
+        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-ink-tertiary">{icon}</span>
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 max-sm:basis-44">
         <h2 className="truncate type-title">{title}</h2>
-        {subtitle && <p className="mt-0.5 truncate type-caption text-ink-tertiary">{subtitle}</p>}
+        {/* בטלפון המשפט יורד שורה במקום להיחתך: אין שם ריחוף שיראה את סופו */}
+        {subtitle && <p className="mt-0.5 type-caption text-ink-tertiary sm:truncate">{subtitle}</p>}
       </div>
       {/* `data-card-actions` for the same reason `data-card-body` exists: a
           container outside the card — the dashboard's widget frame, which puts
@@ -102,7 +87,7 @@ export function CardBody({ children, className, padded = true }: { children: Rea
      make every card in a grid row the same height. An attribute rather than a
      `:last-child` rule, because a card with a footer has its body second. */
   return (
-    <div data-card-body className={cx(padded && 'p-4', className)}>
+    <div data-card-body className={cx(padded && 'p-4 sm:px-5', className)}>
       {children}
     </div>
   )
@@ -165,14 +150,17 @@ export function CollapsibleCard({
 }
 
 /* ===== StatCard ===========================================================
-   A KPI tile: icon, label, value, and an optional delta against the
-   previous period.                                                        */
+   A figure: label, value, and an optional delta against the previous period.
+   Colour here means one thing — "this one needs you" (`alert`) — so an ordinary
+   figure stays quiet and the exception is the only thing that stands out.
+
+   On its own it is a tile; inside a `StatStrip` it is a cell of one surface.  */
 
 export function StatCard({
   icon,
   label,
   value,
-  tone = '#3563f0',
+  alert,
   hint,
   delta,
   /** true when a rising number is bad (e.g. overdue tasks) */
@@ -183,7 +171,8 @@ export function StatCard({
   icon?: ReactNode
   label: ReactNode
   value: ReactNode
-  tone?: string
+  /** paint the whole figure: `error` = overdue / owed, `warning` = missing */
+  alert?: 'error' | 'warning' | false | null
   hint?: ReactNode
   delta?: number | null
   invertDelta?: boolean
@@ -196,47 +185,47 @@ export function StatCard({
 
   const inner = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 type-caption font-medium text-ink-tertiary leading-snug break-words">
-          {label}
-        </p>
+      <span className="flex items-start gap-1.5 type-caption font-medium">
         {icon && (
-          <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg"
-            style={{ background: `color-mix(in srgb, ${tone} 12%, transparent)`, color: tone }}
-            aria-hidden
-          >
+          <span className="flex h-[1.125rem] shrink-0 items-center opacity-80 [&>svg]:size-[0.9375rem]" aria-hidden>
             {icon}
           </span>
         )}
-      </div>
-      <div className="mt-2 min-w-0">
-        <p
-          className="type-display tabular font-bold tracking-tight text-ink leading-tight break-words text-[clamp(1.15rem,2.2vw,1.65rem)]"
-          title={typeof value === 'string' || typeof value === 'number' ? String(value) : undefined}
-        >
-          {value}
-        </p>
-      </div>
-      {/* Always rendered, with the populated row's height reserved, so a tile
-          with no delta or hint stands exactly as tall as one that has them —
-          KPI tiles sharing a row line up instead of stair-stepping. */}
-      <div className="mt-2.5 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 border-t border-line-subtle/40 pt-1.5 type-caption text-ink-tertiary">
-        {showDelta && (
-          <span
-            className={cx(
-              'inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 type-caption font-semibold tabular',
-              good ? 'bg-success-subtle text-success-text' : 'bg-error-subtle text-error-text',
-            )}
-          >
-            {up ? <TrendingUp size={11} aria-hidden /> : <TrendingDown size={11} aria-hidden />}
-            {up ? '+' : ''}
-            {delta}
-          </span>
-        )}
-        {hint && <div className="min-w-0 flex-1 leading-snug break-words text-ink-tertiary">{hint}</div>}
-      </div>
+        <span className="min-w-0 break-words">{label}</span>
+      </span>
+      <span
+        className="vl-stat-value mt-1 block tabular break-words font-semibold"
+        title={typeof value === 'string' || typeof value === 'number' ? String(value) : undefined}
+      >
+        {value}
+      </span>
+      {(showDelta || hint) && (
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 type-caption">
+          {showDelta && (
+            <span
+              className={cx(
+                'inline-flex shrink-0 items-center gap-0.5 font-semibold tabular',
+                good ? 'text-success-text' : 'text-error-text',
+              )}
+            >
+              {up ? <TrendingUp size={13} aria-hidden /> : <TrendingDown size={13} aria-hidden />}
+              <span dir="ltr">
+                {up ? '+' : ''}
+                {delta.toLocaleString('he-IL', { maximumFractionDigits: 2 })}
+              </span>
+            </span>
+          )}
+          {hint && <span className="min-w-0 break-words">{hint}</span>}
+        </span>
+      )}
     </>
+  )
+
+  const cls = cx(
+    'vl-stat surface min-w-0 px-4 py-3.5 text-start',
+    alert === 'error' && 'vl-stat-error',
+    alert === 'warning' && 'vl-stat-warning',
+    className,
   )
 
   if (onClick)
@@ -244,26 +233,26 @@ export function StatCard({
       <button
         type="button"
         onClick={onClick}
-        className={cx(
-          /* `block w-full`: a <button> is inline-block, so a clickable tile
-             would shrink to fit its text while the plain <div> tile below
-             fills its cell — two tiles side by side in the same grid column
-             came out different widths, and the inline baseline put them at
-             different heights too. */
-          'surface overflow-hidden block w-full p-4 text-start transition-[box-shadow,border-color,transform] duration-200',
-          'hover:-translate-y-px hover:border-line-strong hover:shadow-md focus-visible:outline-none focus-visible:focus-ring',
-          className,
-        )}
+        /* `block w-full`: a <button> is inline-block, so a clickable tile would
+           shrink to fit its text while the plain tile below fills its cell. */
+        className={cx(cls, 'vl-stat-link block w-full transition-colors duration-150 focus-visible:outline-none focus-visible:focus-ring')}
       >
         {inner}
       </button>
     )
 
-  return <div className={cx('surface overflow-hidden p-4', className)}>{inner}</div>
+  return <div className={cls}>{inner}</div>
+}
+
+/** מספרי המסך על משטח אחד, במקום שורת כרטיסים שווים. הרשת היא של הקורא. */
+export function StatStrip({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx('vl-strip surface grid gap-1 p-1.5', className)}>{children}</div>
 }
 
 /* ===== PageHeader =========================================================
-   Consistent title block for every screen.                                */
+   Consistent title block for every screen. The title itself is drawn in the
+   frame's top bar (`ShellTitle`); what stays here is its context line, the
+   actions, and whatever filters come under them.                          */
 
 export function PageHeader({
   title,
@@ -272,10 +261,19 @@ export function PageHeader({
   children,
   className,
   titleClassName,
+  inline,
+  leading,
+  meta,
 }: {
   title: ReactNode
+  /** סמל או תמונה לפני השם, ותגיות אחריו. בטלפון הסרגל צר: הסמל נעלם
+      והתגיות יורדות לשורה שמתחת לכותרת */
+  leading?: ReactNode
+  meta?: ReactNode
   subtitle?: ReactNode
   actions?: ReactNode
+  /** הכותרת נשארת בגוף הדף ולא עולה למסגרת — למסך שיש לו ראש משלו */
+  inline?: boolean
   /** על גוש הכותרת — למשל רוחב מינימלי, שמוריד שורת כפתורים ארוכה מתחתיו */
   titleClassName?: string
   /** filter bar or tabs rendered under the title */
@@ -284,33 +282,45 @@ export function PageHeader({
 }) {
   return (
     <div className={cx('space-y-3', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <div className={cx('min-w-0 flex-1', titleClassName)}>
-          <h1 className="type-heading">{title}</h1>
-          {subtitle && <p className="mt-0.5 type-caption text-ink-tertiary">{subtitle}</p>}
+      {!inline && (
+        <ShellTitle>
+          {leading && <span className="shrink-0 max-sm:hidden">{leading}</span>}
+          {leading || meta ? <span className="min-w-0">{title}</span> : title}
+          {meta && <span className="flex shrink-0 items-center gap-1.5 max-sm:hidden">{meta}</span>}
+        </ShellTitle>
+      )}
+      {(inline || subtitle || actions || meta) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+          {inline ? (
+            <div className={cx('min-w-0 flex-1', titleClassName)}>
+              <h1 className="type-heading">{title}</h1>
+              {subtitle && <div className="mt-0.5 type-body text-ink-secondary">{subtitle}</div>}
+            </div>
+          ) : (
+            <div className={cx('min-w-0 flex-1 type-body text-ink-secondary', titleClassName)}>
+              {subtitle}
+              {meta && <div className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">{meta}</div>}
+            </div>
+          )}
+          {/* below `sm` the actions take their own full-width row rather than
+              being squeezed next to a wrapping title */}
+          {actions && <div className="flex w-full max-w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
         </div>
-        {/* below `sm` the actions take their own full-width row rather than
-            being squeezed next to a wrapping title */}
-        {actions && <div className="flex w-full max-w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
-      </div>
+      )}
       {children}
     </div>
   )
 }
 
 /* ===== Hero ===============================================================
-   ראש דף כהה בצבעי הלוגו. ‏`data-theme` יושב עליו בלבד, ולכן כל מה שבתוכו
-   נצבע בטוקנים של הכהה; תפריטים וחלונות נפתחים ב-portal ונשארים בערכת הדף. */
+   ראש של מסך שממשיך את המסגרת הכהה פנימה. ‏`data-theme` יושב עליו בלבד, ולכן
+   כל מה שבתוכו נצבע בטוקנים של הכהה; תפריטים וחלונות נפתחים ב-portal ונשארים
+   בערכת הדף. חייב להיות הילד הראשון של המסך — הוא נצמד לסרגל העליון.       */
 
-export function Hero({ children, className }: { children: ReactNode; className?: string }) {
+export function Hero({ children, className, bodyClassName }: { children: ReactNode; className?: string; bodyClassName?: string }) {
   return (
     <div data-theme="dark" className={cx('vl-hero', className)}>
-      {/* שתי הדרכים של הלוגו, כסימן מים בקצה. קישוט בלבד. */}
-      <svg className="vl-hero-road" viewBox="0 300 440 240" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
-        <path d="M316 315.5C139.4 331.1 13.9 366.5 -18 560L78 560C55.7 379.1 163.5 340.3 316 315.5Z" fill="#fff" opacity="0.07" />
-        <path d="M376 315.5C228.1 327.5 103 393.2 198 560L376 560C218.3 464.4 157.2 358.6 376 315.5Z" fill="#6ea0ff" opacity="0.22" />
-      </svg>
-      {children}
+      <div className={bodyClassName}>{children}</div>
     </div>
   )
 }
