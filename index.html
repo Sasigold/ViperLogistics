@@ -179,6 +179,43 @@
           pointer-events: none;
         }
       }
+      /* ההודעה כשהקוד לא עלה — ה-CSS של האפליקציה אולי לא ירד, ולכן היא כאן */
+      #vl-stuck {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        color: #fff;
+        background: #05070c;
+        font-family: 'Noto Sans Hebrew', system-ui, sans-serif;
+      }
+      #vl-stuck h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      #vl-stuck p {
+        margin: 0;
+        max-width: 340px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: #a5acb9;
+      }
+      #vl-stuck button {
+        min-height: 44px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #1a66f2;
+      }
       @media (prefers-reduced-motion: reduce) {
         #vl-splash *,
         #vl-splash.vl-splash--out .vl-sp-logo {
@@ -271,6 +308,22 @@
         var el = document.getElementById('vl-splash')
         if (window.self !== window.top || location.pathname.indexOf('/embed/') === 0) el.remove()
         else el.dataset.t0 = String(performance.now())
+
+        /* הקוד לא עלה בכלל (קובץ שלא ירד, רשת תקועה): root עדיין ריק, ובלי זה
+           היה כאן מסך ריק. אם הבאנדל מגיע אחר כך, React מחליף את ההודעה.
+           כשהקוד עלה אבל השרת לא ענה — ראו Booting ב-guards.tsx. */
+        setTimeout(function () {
+          var root = document.getElementById('root')
+          if (root.childNodes.length) return
+          root.innerHTML =
+            '<div id="vl-stuck" role="alert"><h1>הטעינה נמשכת יותר מהרגיל</h1>' +
+            '<p>האפליקציה לא הצליחה להיטען. כדאי לעבור בין Wi-Fi לסלולר, לכבות VPN אם יש, ולנסות שוב.</p>' +
+            '<button type="button">נסה שוב</button></div>'
+          root.querySelector('button').onclick = function () {
+            location.reload()
+          }
+          el.classList.add('vl-splash--out')
+        }, 10000)
       })()
     </script>
     <script type="module" src="/src/main.tsx"></script>

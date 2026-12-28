@@ -1,16 +1,37 @@
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useMatches } from 'react-router'
 import { Truck } from '../../components/ui/icons'
 import { Button, Card, EmptyState, Spinner } from '../../components/ui'
 import { useAuth } from '../../state/auth'
 import { errorMessage } from '../../lib/errors'
+import { dismissSplash } from '../../app/splash'
 import { navAudience } from '../../app/nav'
 import type { NavAudience } from '../../app/nav'
 import type { PageKey } from '../../app/pages'
 import type { PermissionAction } from '../../types/domain'
 
-/** Branded boot screen — better than a bare spinner on a cold load. */
+/** כמה זמן מחכים לעלייה לפני שאומרים למשתמש שמשהו תקוע. אותו מספר ב-index.html. */
+const BOOT_SLOW_MS = 10_000
+
+/**
+ * Branded boot screen — better than a bare spinner on a cold load.
+ *
+ * בקשה שנתקעת בלי לענות (רשת סלולר מתה, VPN) אינה שגיאה, ולכן `meError` לא
+ * נדלק והמסך הזה היה נשאר לנצח. אחרי `BOOT_SLOW_MS` הוא אומר מה קורה ומציע
+ * לנסות שוב. העלייה עצמה ממשיכה ברקע: אם התשובה מגיעה, המסך מתחלף לבד.
+ */
 function Booting() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSlow(true)
+      dismissSplash()
+    }, BOOT_SLOW_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  if (slow) return <BootSlow />
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 bg-canvas" role="status" aria-label="טוען">
       <span className="flex size-12 animate-shimmer items-center justify-center rounded-xl bg-primary text-on-primary">
@@ -42,6 +63,29 @@ function BootFailed({ error, onRetry }: { error: unknown; onRetry: () => void })
                 התנתקות
               </Button>
             </>
+          }
+        />
+      </Card>
+    </div>
+  )
+}
+
+function BootSlow() {
+  return (
+    <div className="flex h-full items-center justify-center bg-canvas p-4" role="alert">
+      <Card className="w-full max-w-md">
+        <EmptyState
+          art="alert"
+          title="הטעינה נמשכת יותר מהרגיל"
+          description={
+            navigator.onLine
+              ? 'לא הצלחנו להתחבר לשרת. כדאי לעבור בין Wi-Fi לסלולר, לכבות VPN אם יש, ולנסות שוב.'
+              : 'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.'
+          }
+          action={
+            <Button variant="primary" size="sm" onClick={() => window.location.reload()}>
+              נסה שוב
+            </Button>
           }
         />
       </Card>
